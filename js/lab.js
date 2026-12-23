@@ -204,14 +204,12 @@ function digger(ctx, cfg) {
   function draw() {
     const [p0, p1, p2, p3] = diggerTip(a), f = n => n.toFixed(1), pile = 1 - loads / (need + 1), bedFill = loads * 9;
     const ang = Math.atan2(p3[1] - p2[1], p3[0] - p2[0]) * 180 / Math.PI;
-    box.innerHTML = `<svg viewBox="0 0 330 180"><rect width="330" height="160" fill="#cfeefc"/><rect y="160" width="330" height="20" fill="#b98a4e"/>
-      <ellipse cx="${DIG.dirt[0]}" cy="160" rx="${30 * pile + 6}" ry="${24 * pile + 3}" fill="#7a4a21"/>
-      <g stroke="#2b2350" stroke-width="2.5" stroke-linejoin="round"><rect x="230" y="122" width="56" height="26" fill="#2f7fe0"/><rect x="232" y="${122 - bedFill}" width="52" height="${bedFill}" fill="#7a4a21" stroke="none"/><path d="M288 148V112H308L320 128V148Z" fill="#2f7fe0"/><rect x="296" y="117" width="12" height="11" fill="#cfeefc"/><circle cx="246" cy="152" r="8" fill="#2b2b33"/><circle cx="272" cy="152" r="8" fill="#2b2b33"/><circle cx="306" cy="152" r="8" fill="#2b2b33"/>
-      <rect x="34" y="142" width="100" height="18" rx="9" fill="#2b2b33"/><rect x="52" y="96" width="70" height="46" rx="6" fill="#f5b800"/><rect x="60" y="103" width="26" height="20" rx="3" fill="#cfeefc"/></g>
-      <g stroke-linecap="round" fill="none"><path d="M${f(p0[0])} ${f(p0[1])}L${f(p1[0])} ${f(p1[1])}" stroke="#2b2350" stroke-width="15"/><path d="M${f(p0[0])} ${f(p0[1])}L${f(p1[0])} ${f(p1[1])}" stroke="#f5b800" stroke-width="10"/>
-      <path d="M${f(p1[0])} ${f(p1[1])}L${f(p2[0])} ${f(p2[1])}" stroke="#2b2350" stroke-width="12"/><path d="M${f(p1[0])} ${f(p1[1])}L${f(p2[0])} ${f(p2[1])}" stroke="#ff8c32" stroke-width="7"/></g>
-      <g transform="translate(${f(p2[0])} ${f(p2[1])}) rotate(${f(ang)})"><path d="M-3 -9H24L16 11H-3Z" fill="${full ? "#7a4a21" : "#e8433f"}" stroke="#2b2350" stroke-width="2.5" stroke-linejoin="round"/></g>
-      <circle cx="${p0[0]}" cy="${p0[1]}" r="5" fill="#2b2350"/><circle cx="${f(p1[0])}" cy="${f(p1[1])}" r="5" fill="#2b2350"/><circle cx="${f(p2[0])}" cy="${f(p2[1])}" r="4" fill="#2b2350"/></svg>`;
+    const mid = (p, q, t, o = 0) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [p[0] + (q[0] - p[0]) * t + (q[1] - p[1]) / d * o, p[1] + (q[1] - p[1]) * t - (q[0] - p[0]) / d * o]; };
+    box.innerHTML = `<svg viewBox="0 0 330 180"><rect width="330" height="160" fill="#cfeefc"/><rect y="160" width="330" height="20" fill="#b98a4e"/><path d="M0 160H330" stroke="#8f6a38" stroke-width="2"/>
+      <ellipse cx="${DIG.dirt[0]}" cy="160" rx="${30 * pile + 6}" ry="${24 * pile + 3}" fill="#7a4a21"/><ellipse cx="${DIG.dirt[0] - 6}" cy="${160 - 10 * pile}" rx="${12 * pile + 2}" ry="${6 * pile + 1}" fill="#8f5a2b"/>
+      ${rigDumpSmall(230, 122, loads * 4)}${rigDiggerBase(112, 106)}
+      ${rigPiston([120, 130], mid(p0, p1, .5))}${rigLimb(p0, p1, 15, 10, "#f2b705")}${rigPiston(mid(p0, p1, .42, 8), mid(p1, p2, -.14, 3))}${rigLimb(mid(p1, p2, -.16), p2, 11, 7, "#ee8420")}
+      ${rigBucket(p2, ang, "#d42a2a", full)}${rigPin(p0)}${rigPin(p1)}${rigPin(p2, 2.8)}</svg>`;
     if (over) return;
     const [x, y] = p3;
     if (!full && Math.hypot(x - DIG.dirt[0], y - DIG.dirt[1]) < DIG.dirt[2]) { full = true; sfx.pop(); ctx.prompt("Scooped! Now lift it up and carry it over the blue truck."); draw(); }
@@ -446,13 +444,15 @@ const FT_PARTS = {
   hose: [[172, 76, 54, 50], "hose", "The hose carries the water to where it is needed.", "Which part carries the water to where it is needed?"],
   ladder: [[22, 46, 208, 22], "ladder", "The ladder reaches high places.", "Which part reaches high places?"]
 };
-const FT_ART = '<rect width="320" height="150" fill="#cfeefc"/><rect y="150" width="320" height="20" fill="#9aa0a8"/><g stroke="#2b2350" stroke-width="3" stroke-linejoin="round">' +
-  '<rect x="20" y="70" width="212" height="62" rx="6" fill="#e8433f"/><path d="M232 132V62H280Q300 62 302 92V132Z" fill="#e8433f"/><path d="M244 72H276Q288 72 290 94H244Z" fill="#cfeefc"/><rect x="250" y="48" width="22" height="14" rx="5" fill="#2f7fe0"/>' +
-  '<rect x="30" y="80" width="78" height="42" rx="5" fill="#f6a5a2"/><path d="M69 88Q80 102 80 107A11 11 0 0 1 58 107Q58 102 69 88Z" fill="#4aa3ec"/>' +
-  '<rect x="120" y="80" width="44" height="42" rx="5" fill="#c9cedb"/><circle cx="133" cy="94" r="7" fill="#fff"/><circle cx="151" cy="94" r="7" fill="#fff"/><path d="M128 112H156" stroke-width="5" stroke-linecap="round"/>' +
-  '<circle cx="199" cy="101" r="21" fill="#f5b800"/><circle cx="199" cy="101" r="13" fill="none"/><circle cx="199" cy="101" r="5" fill="#2b2350"/>' +
-  '<path d="M26 52H226M26 64H226" fill="none" stroke-width="4"/><path d="M40 52V64M62 52V64M84 52V64M106 52V64M128 52V64M150 52V64M172 52V64M194 52V64M216 52V64" stroke-width="3"/>' +
-  '<circle cx="70" cy="136" r="17" fill="#2b2b33"/><circle cx="70" cy="136" r="6" fill="#9aa0a8"/><circle cx="256" cy="136" r="17" fill="#2b2b33"/><circle cx="256" cy="136" r="6" fill="#9aa0a8"/></g>';
+const FT_ART = '<rect width="320" height="150" fill="#cfeefc"/><rect y="150" width="320" height="20" fill="#9aa0a8"/><path d="M0 150H320" stroke="#7d838c" stroke-width="2"/><g stroke="#26262b" stroke-width="2.4" stroke-linejoin="round">' +
+  '<rect x="16" y="126" width="290" height="10" fill="#3a3d46"/><rect x="20" y="70" width="212" height="62" rx="4" fill="#d42a2a"/><path d="M24 74H228" stroke="#f0605a" stroke-width="3" stroke-linecap="round"/>' +
+  '<path d="M232 132V62H278Q298 62 302 92V132Z" fill="#d42a2a"/><path d="M242 70H275Q288 71 291 94H242Z" fill="#a9d8f0"/><path d="M266 70V94" stroke-width="1.8"/><path d="M249 75L257 89" stroke="#fff" stroke-opacity=".75" stroke-linecap="round"/><path d="M242 102H296" stroke="#9c1717" stroke-width="1.8"/><rect x="282" y="106" width="8" height="3" rx="1" fill="#26262b" stroke="none"/>' +
+  '<rect x="248" y="48" width="26" height="14" rx="4" fill="#2f7fe0"/><rect x="261" y="48" width="13" height="14" rx="4" fill="#e8433f"/><rect x="296" y="98" width="7" height="10" rx="2" fill="#fff3a8" stroke-width="1.4"/><rect x="292" y="124" width="18" height="10" rx="3" fill="#c3c8d1"/>' +
+  '<rect x="30" y="80" width="78" height="42" rx="4" fill="#eaf6fd"/><path d="M32 96Q42 91 51 96T70 96T89 96T106 96V120H32Z" fill="#4aa3ec" stroke="none"/><path d="M36 86V116" stroke="#8d929c" stroke-width="1.6"/><path d="M34 90H39M34 100H39M34 110H39" stroke="#8d929c" stroke-width="1.4"/>' +
+  '<rect x="120" y="80" width="44" height="42" rx="3" fill="#3a3d46"/><circle cx="132" cy="92" r="6.5" fill="#fff"/><circle cx="151" cy="92" r="6.5" fill="#fff"/><path d="M132 92L135 88M151 92L147 89" stroke="#d42a2a" stroke-width="1.6" stroke-linecap="round"/><circle cx="130" cy="111" r="5" fill="#d5d9e0"/><circle cx="142" cy="111" r="5" fill="#d5d9e0"/><circle cx="154" cy="111" r="5" fill="#d5d9e0"/>' +
+  '<rect x="176" y="80" width="46" height="42" rx="3" fill="#5b5f6a"/><circle cx="199" cy="101" r="18" fill="#f2b705"/><circle cx="199" cy="101" r="13" fill="none" stroke="#c48a00" stroke-width="2"/><circle cx="199" cy="101" r="8" fill="none" stroke="#c48a00" stroke-width="2"/><circle cx="199" cy="101" r="4" fill="#d5d9e0"/><path d="M215 108Q224 112 222 120" fill="none" stroke="#f2b705" stroke-width="4" stroke-linecap="round"/><path d="M220 118l5 3" stroke="#d5d9e0" stroke-width="4" stroke-linecap="round"/>' +
+  '<rect x="112" y="62" width="30" height="9" fill="#3a3d46"/><path d="M26 52H226M26 64H226" fill="none" stroke-width="5.4" stroke-linecap="round"/><path d="M26 52H226M26 64H226" fill="none" stroke="#d5d9e0" stroke-width="2.8" stroke-linecap="round"/><path d="M40 52V64M62 52V64M84 52V64M106 52V64M128 52V64M150 52V64M172 52V64M194 52V64M216 52V64" stroke-width="2.6"/>' +
+  '<path d="M46 132A24 24 0 0 1 94 132ZM232 132A24 24 0 0 1 280 132Z" fill="#26262b" stroke="none"/></g>' + rigWheel(70, 134, 17) + rigWheel(256, 134, 17);
 function fireTruck(ctx, cfg) {
   const keys = Object.keys(FT_PARTS), seen = new Set(), asks = sample(keys, cfg.n || 4), total = keys.length + asks.length;
   let phase = 0, q = 0, busy = false;

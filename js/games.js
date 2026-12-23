@@ -89,14 +89,14 @@ function catcher(ctx, cfg) {
 /* ---- wash the muddy truck: rub off the mud, soap it up, rinse it clean ---- */
 function truckWash(ctx, cfg) {
   /* a fire truck is always one of the trucks to wash */
-  const list = shuffle(["🚒", ...sample(cfg.pics.filter(x => x !== "🚒"), (cfg.n || 3) - 1)]);
+  const list = shuffle(["fire", ...sample(cfg.pics.filter(x => x !== "fire"), (cfg.n || 3) - 1)]);
   const STEPS = [["🧽", "So muddy! Rub the mud away."], ["🧴", "Now rub on the soapy bubbles."], ["🚿", "Rinse the bubbles off with water."]];
   let r = 0;
   (function round() {
     ctx.pips(r, list.length);
     if (r >= list.length) return ctx.done();
     const steps = el("div", "washsteps", STEPS.map(s => `<span>${s[0]}</span>`).join("")), tip = el("span", "washtip");
-    const box = el("div", "wash", `<span class="veh">${list[r]}</span><canvas></canvas>`), cv = box.querySelector("canvas");
+    const box = el("div", "wash", `<span class="veh">${rig(list[r])}</span><canvas></canvas>`), cv = box.querySelector("canvas");
     box.append(tip);
     ctx.stage.replaceChildren(steps, box);
     const W = cv.width = box.clientWidth, H = cv.height = box.clientHeight, g = cv.getContext("2d", { willReadFrequently: true });
@@ -172,7 +172,7 @@ const FEED_FARM = basket("Who eats this?", [["r", "🐰", "Rabbit"], ["m", "🐭
 const FEED_WILD = basket("Who eats this?", [["m", "🐵", "Monkey"], ["s", "🐿️", "Squirrel"], ["b", "🐝", "Bee"], ["c", "🐮", "Cow"]], [["🍌", "banana", "m"], ["🌰", "nut", "s"], ["🌸", "flower", "b"], ["🌼", "flower", "b"], ["🌾", "grass", "c"], ["🥜", "nut", "s"], ["🍌", "banana", "m"], ["🌿", "grass", "c"]], 8);
 
 /* ---- onto the Games shelves ---- */
-const TRUCKS = ["🚚", "🚜", "🚒", "🚗", "🚌", "🚛", "🚐", "🚙"];
+const TRUCKS = ["fire", "digger", "dump", "dozer", "mixer", "loader", "roller"];
 addTo(2, A("play", "🧽", "Truck Wash", truckWash, { pics: TRUCKS, n: 2 }), A("play", "🧺", "Catch the Fruit", catcher, { pics: FOOD, n: 5, secs: 7, gap: 1700 }), A("play", "🥕", "Feed the Animals", sorting, FEED_FARM));
 addTo(3, A("play", "🏠", "Shape Puzzle", shapePuzzle, { pics: ["house", "boat", "truck"], n: 2 }), A("play", "🪨", "Load the Truck", loadTruck, { ...loadQ(5), n: 4, pile: 7 }), A("play", "🧽", "Muddy Trucks", truckWash, { pics: TRUCKS, n: 3 }), A("play", "🧺", "Catch More Fruit", catcher, { pics: FOOD, n: 8, secs: 5.5 }));
 addTo(4, A("play", "🚀", "Bigger Shape Puzzle", shapePuzzle, { pics: ["rocket", "flower", "train", "truck"], n: 2 }), A("play", "🪨", "Load the Big Truck", loadTruck, { ...loadQ(10), n: 4, pile: 12 }), A("play", "🧺", "Catch the Letter", catcher, { goal: letterBubble(l => l), n: 6, secs: 6 }), A("play", "🍌", "Feed the Wild Animals", sorting, FEED_WILD));
