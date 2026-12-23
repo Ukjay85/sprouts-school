@@ -113,7 +113,7 @@ const ART = [
 const AGES = [
   { age: 2, plant: "🌰", color: "#ef6a4c", acts: [
     A("life", "🫗", "Pouring", pouring, { near: 11, speed: .8 }), A("life", "🧼", "Wash Hands", ordering, steps([["Let's wash our hands! What comes first?", ["🚰", "🧼", "👐"], ["water on", "soap", "all clean"]]])),
-    A("life", "😊", "Feelings", lesson, { items: FEELINGS, n: 3 }), A("sense", "🎨", "Colors", lesson, { items: colorCards.slice(0, 4), n: 3 }),
+    A("sense", "🎨", "Colors", lesson, { items: colorCards.slice(0, 4), n: 3 }),
     A("sense", "🧺", "Color Baskets", sorting, colorSort(["red", "blue"], 6)), A("sense", "🎵", "Xylophone", xylophone), A("sense", "🧱", "Block Tower", ordering, tower(3)),
     A("lang", "🐮", "Who Says Moo?", quiz, { ...animalQ, n: 5 }), A("lang", "👃", "My Body", lesson, { items: BODY, n: 3 }), A("lang", "〰️", "First Lines", writingPad, { set: "lines" }),
     A("math", "🍓", "One, Two, Three", quiz, { ...countQ(3), n: 5 }), A("stem", "🔎", "Shadow Match", quiz, { ...shadowQ(2), n: 5 }),
@@ -121,7 +121,7 @@ const AGES = [
     A("play", "🧩", "Match Game", matching, sameMatch(CRITTERS, 3)), A("play", "🃏", "Memory", memory, same(CRITTERS, 2)), A("play", "🚚", "Truck Match", matching, sameMatch(VEHICLES, 3)),
     A("play", "🫧", "Bubble Pop", bubbles, { pics: CRITTERS, secs: 9 }), A("play", "🐰", "Peekaboo", peek, { say: "Tap the animals when they peek out!", pop: () => pick(CRITTERS), ms: 2600, n: 8 }), ...ART ] },
   { age: 3, plant: "🌱", color: "#dd8f00", acts: [
-    A("life", "🫗", "Pouring", pouring, { near: 9, speed: .9 }), A("life", "☂️", "What Do I Need?", quiz, needWrap), A("life", "😊", "Feelings", lesson, { items: FEELINGS, n: 4 }),
+    A("life", "🫗", "Pouring", pouring, { near: 9, speed: .9 }), A("life", "☂️", "What Do I Need?", quiz, needWrap),
     A("sense", "🧱", "Pink Tower", ordering, tower(5)), A("sense", "🧺", "Color Baskets", sorting, colorSort(["red", "blue", "yellow"], 8)), A("sense", "🔺", "Shapes", lesson, { items: shapeCards(["circle", "square", "triangle", "star", "heart"]), n: 4 }), A("sense", "🟦", "Shape Baskets", sorting, shapeSort), A("sense", "🎵", "Xylophone", xylophone),
     A("lang", "🔤", "Meet the Letters", lesson, { items: letterCards(l => l), n: 3 }), A("lang", "🐮", "Animal Sounds", quiz, animalQ), A("lang", "✏️", "Trace Lines", writingPad, { set: "lines" }),
     A("math", "🍎", "Count to 5", quiz, countQ(5)), A("math", "🍇", "Which Has More?", quiz, moreQ(5)), A("math", "👀", "Quick Look", quiz, { ...snapQ(3, 2500), n: 5 }),

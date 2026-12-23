@@ -71,23 +71,20 @@ const SAFE = [["🚸", "Before you cross the street, you…", "stop and look bot
 const safeQ = { make: () => { const [e, s, ok, no, yes] = pick(SAFE); return { say: s, show: e, opts: choices(ok, [ok, ...no], 3, wordOpt), yes }; } };
 
 /* ---------- onto the shelves ---------- */
-const being = A("life", "🤗", "Feelings: Being Kind", quiz, kindQ);
-addTo(2, A("math", "🐘", "Big and Little", quiz, { ...sizeQ(2), n: 5 }), A("life", "🤗", "Feelings: Being Kind", quiz, { ...kindQ, n: 3 }));
+addTo(2, A("math", "🐘", "Big and Little", quiz, { ...sizeQ(2), n: 5 }));
 addTo(3,
   A("math", "📍", "On, Under, Next To", quiz, { ...posQ, n: 5 }), A("math", "🐘", "Biggest and Smallest", quiz, { ...sizeQ(3), n: 5 }),
   A("lang", "🌗", "Opposites", matching, { say: "Match the opposites.", pairs: () => sample(OPPOSITES, 3) }),
-  A("stem", "🌦️", "Weather", lesson, { items: WEATHER, n: 4 }), A("life", "🧑‍🚒", "People Who Help Us", lesson, { items: helperCards, n: 4 }),
-  A("life", "💗", "Feelings: How Do They Feel?", quiz, { ...feelQ, n: 5 }), being);
+  A("stem", "🌦️", "Weather", lesson, { items: WEATHER, n: 4 }), A("life", "🧑‍🚒", "People Who Help Us", lesson, { items: helperCards, n: 4 }));
 addTo(4,
   A("math", "✏️", "Longer or Shorter?", quiz, lengthQ), A("math", "⚖️", "Heavy or Light?", quiz, heavyQ), A("math", "🍇", "Count to 20", quiz, { ...teenQ, n: 5 }),
   A("lang", "👏", "Clap the Word", quiz, clapQ), A("lang", "📚", "Story Order", ordering, steps(STORIES3)), A("lang", "🌗", "More Opposites", matching, { say: "Match the opposites.", pairs: () => sample(OPPOSITES, 4) }),
   A("stem", "🧥", "What Do I Wear?", sorting, WEAR), A("stem", "👃", "My Five Senses", lesson, { items: SENSES, n: 5 }), A("stem", "👂", "Which Sense?", quiz, senseQ),
-  A("life", "🚒", "Helpers and Their Tools", matching, helperMatch(4)), A("life", "👍", "Feelings: Kind or Not Kind?", sorting, KIND_SORT));
+  A("life", "🚒", "Helpers and Their Tools", matching, helperMatch(4)));
 addTo(5,
   A("math", "🐊", "Greater or Less?", quiz, cmpQ(20)), A("math", "💯", "Missing Number", quiz, missQ(50)),
   A("lang", "👀", "Sight Words", quiz, sightQ(SIGHT5)),
-  A("life", "📅", "Days of the Week", ordering, dayOrder), A("life", "🥦", "Healthy Foods", sorting, HEALTHY),
-  A("life", "💗", "Feelings: More Feelings", lesson, { items: FEELINGS2, n: 4 }), A("life", "🤝", "Feelings: What Would You Do?", quiz, { ...whatDoQ, n: 5 }));
+  A("life", "📅", "Days of the Week", ordering, dayOrder), A("life", "🥦", "Healthy Foods", sorting, HEALTHY));
 addTo(6,
   A("math", "🐊", "Greater or Less to 100", quiz, cmpQ(100)), A("math", "💯", "Missing Number to 100", quiz, missQ(100)), A("math", "📏", "Measure It", quiz, measureQ), A("math", "🪙", "Coins", lesson, { items: coinCards, n: 4 }),
   A("lang", "👀", "More Sight Words", quiz, sightQ(SIGHT6)), A("lang", "📚", "Story Questions", quiz, taleQ),
