@@ -149,14 +149,14 @@ function jigsaw(ctx, cfg) {
   (function round() {
     ctx.pips(r, pics.length);
     if (r >= pics.length) return ctx.done();
-    const [name, bg, things] = pics[r], wide = innerWidth > innerHeight * 1.15;
-    const S = Math.round(Math.max(220, Math.min(wide ? innerHeight - 250 : innerHeight * .38, wide ? innerWidth * .46 : innerWidth - 36, 440)));
-    const pw = S / C, ph = S / R, f = Math.min(1, (wide ? 96 : innerWidth < 500 ? (C * R > 12 ? 50 : 62) : 76) / Math.max(pw, ph));
+    const SW = ctx.stage.clientWidth || innerWidth, [name, bg, things] = pics[r], wide = SW > innerHeight * 1.15;
+    const S = Math.round(Math.max(220, Math.min(wide ? innerHeight - 250 : innerHeight * .38, wide ? SW * .46 : SW - 36, 440)));
+    const pw = S / C, ph = S / R, f = Math.min(1, (wide ? 96 : SW < 500 ? (C * R > 12 ? 50 : 62) : 76) / Math.max(pw, ph));
     const art = `<div class="jpic" style="width:${S}px;height:${S}px;font-size:${S}px;background:${bg}">${things.map(([e, x, y, k]) => `<span style="left:${x}%;top:${y}%;font-size:${k}em">${e}</span>`).join("")}</div>`;
     const wrap = el("div", "jig" + (wide ? " wide" : "")), board = el("div", "jboard"), tray = el("div", "jtray");
     board.style.cssText = `width:${S}px;height:${S}px`;
     if (cfg.ghost) board.innerHTML = `<div class="jghost">${art}</div>`;
-    tray.style.maxWidth = wide ? Math.min(440, innerWidth - S - 110) + "px" : S + 40 + "px";
+    tray.style.maxWidth = wide ? Math.min(440, SW - S - 110) + "px" : S + 40 + "px";
     let left = C * R;
     const slots = [];
     range(0, C * R - 1).forEach(i => {

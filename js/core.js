@@ -125,10 +125,15 @@ function playActivity(act, ageInfo, back) {
   const root = el("div", "play");
   let lastSaid = "";
   const again = () => playActivity(act, ageInfo, back);
-  root.append(topbar(act.name, back, btn("round", "🔊", () => say(lastSaid), "Hear it again")));
-  const prompt = el("p", "prompt"), pips = el("div", "pips"), stage = el("div", "stage");
+  /* The little ones get a picture-book screen: the game on top, Sprout and what
+     to do in a strip along the bottom. The big ones get Sprout in a side panel. */
+  root.classList.add(ageInfo.age <= 4 ? "dock" : "side");
+  const prompt = el("p", "prompt"), pips = el("div", "pips"), stage = el("div", "stage"), head = el("div", "phead"), foot = el("div", "pfoot"), ttl = el("h1");
   prompt.setAttribute("aria-live", "polite");
-  root.append(prompt, pips, stage);
+  ttl.textContent = act.name;
+  head.append(btn("round", "⬅️", back, "Go back"), ttl, pips, btn("round", "🔊", () => say(lastSaid), "Hear it again"));
+  foot.append(btn("ppup", `<img src="${SPROUT}" alt="">`, () => say(lastSaid), "Sprout says it again"), prompt);
+  root.append(head, stage, foot);
   screen(root, ageInfo.color, ageInfo.age <= 4);
 
   let alive = true;

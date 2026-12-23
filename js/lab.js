@@ -507,8 +507,8 @@ function sceneDiff(ctx, cfg) {
   (function round() {
     ctx.pips(r, scenes.length);
     if (r >= scenes.length) return ctx.done();
-    const [name, bg, things] = scenes[r], changed = new Set(sample(range(0, things.length - 1), k)), swaps = sample(SWAPS, k), wide = innerWidth > innerHeight;
-    const S = Math.round(Math.max(150, Math.min(wide ? (innerWidth - 60) / 2 : innerWidth - 36, wide ? innerHeight - 290 : (innerHeight - 350) / 2, 400)));
+    const SW = ctx.stage.clientWidth || innerWidth, [name, bg, things] = scenes[r], changed = new Set(sample(range(0, things.length - 1), k)), swaps = sample(SWAPS, k), wide = SW > innerHeight;
+    const S = Math.round(Math.max(150, Math.min(wide ? (SW - 96) / 2 : SW - 36, wide ? innerHeight - 290 : (innerHeight - 350) / 2, 400)));
     let left = k, si = 0;
     const count = el("div", "spleft"), wrap = el("div", "spwrap");
     const show = () => count.textContent = many("⭕", k - left) + many("⚪", left);
