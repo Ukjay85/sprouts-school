@@ -1,0 +1,617 @@
+"use strict";
+/* Lesson and game types. rooms.js fills these with content for each age. */
+
+/* ---- pictures drawn in code ---- */
+const COLORS = { red: "#e8433f", blue: "#2f7fe0", yellow: "#ffcb2b", green: "#43b05c", orange: "#ff8c32", purple: "#8d5bd0", pink: "#f77fb0", brown: "#91613c" };
+function shape(name, color = "#2f7fe0") {
+  const s = {
+    circle: '<circle cx="50" cy="50" r="42"/>',
+    square: '<rect x="12" y="12" width="76" height="76"/>',
+    triangle: '<path d="M50 8L94 88H6Z"/>',
+    rectangle: '<rect x="4" y="26" width="92" height="48"/>',
+    oval: '<ellipse cx="50" cy="50" rx="46" ry="29"/>',
+    star: '<path d="M50 4L63 37L98 39L71 61L80 95L50 76L20 95L29 61L2 39L37 37Z"/>',
+    heart: '<path d="M50 90C-20 44 14 4 50 30C86 4 120 44 50 90Z"/>',
+    diamond: '<path d="M50 4L86 50L50 96L14 50Z"/>',
+    pentagon: '<path d="M50 5L96 39L78 94H22L4 39Z"/>',
+    hexagon: '<path d="M26 9H74L98 50L74 91H26L2 50Z"/>'
+  }[name];
+  return `<svg viewBox="0 0 100 100" fill="${color}" aria-hidden="true">${s}</svg>`;
+}
+const SOLID = {
+  cube: '<path fill="#5aa9f2" d="M12 34L62 34V88H12Z"/><path fill="#9fd0fb" d="M12 34L34 14H86L62 34Z"/><path fill="#2f7fe0" d="M62 34L86 14V68L62 88Z"/>',
+  sphere: '<circle cx="50" cy="50" r="42" fill="#2f7fe0"/><circle cx="37" cy="35" r="13" fill="#9fd0fb"/>',
+  cone: '<path fill="#5aa9f2" d="M50 6L88 80H12Z"/><ellipse cx="50" cy="80" rx="38" ry="13" fill="#2f7fe0"/>',
+  cylinder: '<path fill="#5aa9f2" d="M18 20H82V80H18Z"/><ellipse cx="50" cy="80" rx="32" ry="12" fill="#5aa9f2"/><ellipse cx="50" cy="20" rx="32" ry="12" fill="#9fd0fb"/>'
+};
+const solid = n => `<svg viewBox="0 0 100 100" aria-hidden="true">${SOLID[n]}</svg>`;
+function clock(h, m) {
+  const pt = (deg, r) => `${50 + r * Math.sin(deg * Math.PI / 180)} ${50 - r * Math.cos(deg * Math.PI / 180)}`;
+  const nums = range(1, 12).map(n => { const [x, y] = pt(n * 30, 36).split(" "); return `<text x="${x}" y="${+y + 3.6}" font-size="10" font-weight="700" text-anchor="middle" fill="#2b2350">${n}</text>`; }).join("");
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#2b2350" stroke-width="5"/>${nums}<path d="M50 50L${pt(h * 30 + m / 2, 19)}" stroke="#e8433f" stroke-width="6" stroke-linecap="round"/><path d="M50 50L${pt(m * 6, 29)}" stroke="#2f7fe0" stroke-width="4" stroke-linecap="round"/></svg>`;
+}
+function pie(n, d) {
+  const p = a => `${50 + 44 * Math.sin(a * 2 * Math.PI)} ${50 - 44 * Math.cos(a * 2 * Math.PI)}`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${range(0, d - 1).map(i => `<path d="M50 50L${p(i / d)}A44 44 0 0 1 ${p((i + 1) / d)}Z" fill="${i < n ? "#ff8c32" : "#fff"}" stroke="#2b2350" stroke-width="3"/>`).join("")}</svg>`;
+}
+const wrong = e => { e.classList.remove("wob"); void e.offsetWidth; e.classList.add("wob"); sfx.soft(); };
+
+/* ---- Montessori three-period lesson: "This is…", "Show me…" ---- */
+function lesson(ctx, cfg) {
+  const items = sample(cfg.items, Math.min(cfg.n || 4, cfg.items.length)), total = items.length * 2;
+  let i = 0;
+  function meet() {
+    if (i >= items.length) { i = 0; items.sort(() => Math.random() - .5); return find(); }
+    const it = items[i];
+    ctx.pips(i, total);
+    ctx.stage.replaceChildren();
+    ctx.prompt(it.name, it.say || `This is ${it.name}.`);
+    ctx.stage.append(el("div", "big popin", it.html));
+    if (it.fact) { ctx.stage.append(el("p", "fact", it.fact)); ctx.prompt(it.name, `${it.name}. ${it.fact}`); }
+    ctx.stage.append(ib("➡️", "Next", () => { i++; sfx.pop(); meet(); }));
+  }
+  function find() {
+    quiz(ctx, {
+      n: items.length, from: items.length, total,
+      make: () => { const it = items[i++]; return { say: it.ask || `Show me ${it.name}.`, opts: choices(it, items, Math.min(3, items.length), x => ({ html: x.html, label: x.name })) }; }
+    });
+  }
+  meet();
+}
+/* Right answer plus others from the pool, in the shape quiz() wants. */
+function choices(right, pool, n, view) {
+  return shuffle([right, ...sample(pool.filter(x => x !== right), n - 1)]).map(x => ({ ...view(x), ok: x === right }));
+}
+function numbersNear(n, count = 3, min = 0) {
+  const s = new Set([n]);
+  while (s.size < count) { const k = n + rnd(-3, 3); if (k >= min) s.add(k); }
+  return shuffle([...s]).map(k => ({ html: String(k), ok: k === n }));
+}
+
+/* ---- pick the answer ---- */
+function quiz(ctx, cfg) {
+  const n = cfg.n || 6, from = cfg.from || 0, total = cfg.total || n;
+  let i = 0;
+  (function next() {
+    ctx.pips(from + i, total);
+    if (i >= n) return ctx.done();
+    const q = cfg.make(i);
+    let locked = false;
+    ctx.stage.replaceChildren();
+    const showEl = el("div", "show popin " + (q.cls || ""), q.show || "");
+    if (q.show) ctx.stage.append(showEl);
+    /* quick-look cards show for a moment, then hide */
+    const glimpse = () => { if (!q.flash) return; showEl.innerHTML = q.show; ctx.later(() => { if (!locked) showEl.innerHTML = '<span style="opacity:.35">❓</span>'; }, q.flash); };
+    if (q.flash) showEl.style.minHeight = "170px";
+    glimpse();
+    const row = el("div", "row");
+    q.opts.forEach(o => {
+      const b = btn("opt " + (o.cls || ""), o.html, () => {
+        if (locked) return;
+        if (o.ok) {
+          locked = true; b.classList.add("right"); sfx.good();
+          if (q.flash) showEl.innerHTML = q.show;
+          if (q.yes) say(q.yes);
+          i++; ctx.later(next, q.yes ? 2100 : 900);
+        } else { b.classList.add("no"); sfx.soft(); say(q.hint || (q.flash ? "Look again." : "Try another one.")); glimpse(); }
+      }, o.label);
+      row.append(b);
+    });
+    ctx.stage.append(row);
+    ctx.prompt(q.say, q.spoken);
+  })();
+}
+
+/* ---- put it in the right basket: drag it, or just tap the basket ---- */
+function sorting(ctx, cfg) {
+  const items = sample(cfg.items, cfg.n || 8);
+  let i = 0;
+  const hold = el("div", "row"), bins = el("div", "row");
+  hold.style.minHeight = "160px";
+  ctx.stage.append(hold, bins);
+  const binEls = cfg.bins.map(b => {
+    const e = btn("bin", `<span class="lab">${b.html}</span><span class="tx">${b.name}</span><span class="in"></span>`, () => drop(b.k, e), b.name);
+    if (b.color) e.style.setProperty("--b", b.color);
+    bins.append(e);
+    return e;
+  });
+  ctx.prompt(cfg.say);
+  let cur, busy = false;
+  function drop(k, e) {
+    if (busy || !cur) return;
+    const it = items[i];
+    if (it.k !== k) { wrong(e); cur.style.transform = ""; say(it.why || "Hmm, try the other basket."); return; }
+    busy = true; sfx.good();
+    e.querySelector(".in").insertAdjacentHTML("beforeend", it.html);
+    if (it.why) say(it.why);
+    cur.remove(); cur = null; i++;
+    ctx.later(next, it.why ? 1500 : 450);
+  }
+  function next() {
+    busy = false;
+    ctx.pips(i, items.length);
+    if (i >= items.length) return ctx.done();
+    const it = items[i];
+    cur = el("div", "dragger popin", it.html);
+    hold.replaceChildren(cur);
+    if (it.name) { const c = el("span", "tx"); c.textContent = it.name; c.style.fontSize = "22px"; cur.append(c); if (i) say(it.name); }
+    let sx, sy, me = cur;
+    me.onpointerdown = ev => { sx = ev.clientX; sy = ev.clientY; me.setPointerCapture(ev.pointerId); me.classList.remove("popin"); };
+    me.onpointermove = ev => { if (sx !== undefined) me.style.transform = `translate(${ev.clientX - sx}px,${ev.clientY - sy}px)`; };
+    me.onpointerup = me.onpointercancel = ev => {
+      if (sx === undefined) return;
+      sx = undefined;
+      const hit = binEls.findIndex(b => { const r = b.getBoundingClientRect(); return ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom; });
+      if (hit >= 0) drop(cfg.bins[hit].k, binEls[hit]); else me.style.transform = "";
+    };
+  }
+  next();
+}
+
+/* ---- tap things in order (tower, numbers, life cycles) ---- */
+function ordering(ctx, cfg) {
+  const n = cfg.n || 3;
+  let r = 0;
+  (function round() {
+    ctx.pips(r, n);
+    if (r >= n) return ctx.done();
+    const q = cfg.make(r);
+    let want = 0;
+    const tray = el("div", "traybox " + (cfg.tower ? "tower" : "")), src = el("div", "row");
+    shuffle(q.items.map((html, k) => ({ html, k }))).forEach(it => {
+      const b = btn("tile " + (cfg.tower ? "cube" : ""), it.html, () => {
+        if (b.classList.contains("used")) return;
+        if (it.k !== want) return wrong(b);
+        want++; sfx.pop();
+        b.classList.add("used");
+        tray.append(el("div", "tile popin", it.html));
+        if (q.names) say(q.names[it.k]);
+        if (want === q.items.length) { r++; sfx.good(); ctx.later(round, 1800); }
+      }, q.names ? q.names[it.k] : cfg.tower ? "Block, size " + (q.items.length - it.k) : "");
+      src.append(b);
+    });
+    ctx.stage.replaceChildren(tray, src);
+    ctx.prompt(q.say);
+  })();
+}
+
+/* ---- memory ---- */
+function memory(ctx, cfg) {
+  const pairs = cfg.pairs(), cards = shuffle(pairs.flatMap((p, k) => [{ h: p[0], k }, { h: p[1], k }]));
+  const g = el("div", "mem"), cols = cards.length <= 4 ? 2 : cards.length <= 6 ? 3 : 4;
+  g.style.gridTemplateColumns = `repeat(${cols},auto)`;
+  let open = [], left = pairs.length;
+  ctx.pips(0, pairs.length);
+  cards.forEach(c => {
+    const b = btn("card", `<span>${c.h}</span>`, () => {
+      if (open.length === 2 || b.classList.contains("up")) return;
+      b.classList.add("up"); sfx.pop(); open.push({ b, k: c.k });
+      if (open.length < 2) return;
+      const [x, y] = open;
+      if (x.k === y.k) {
+        x.b.classList.add("hit"); y.b.classList.add("hit"); open = []; left--; sfx.good();
+        ctx.pips(pairs.length - left, pairs.length);
+        if (!left) ctx.later(ctx.done, 900);
+      } else ctx.later(() => { x.b.classList.remove("up"); y.b.classList.remove("up"); open = []; }, 1000);
+    }, "Card");
+    g.append(b);
+  });
+  ctx.stage.append(g);
+  ctx.prompt(cfg.say || "Find the matching pairs.");
+}
+
+/* ---- bubbles ---- */
+function bubbles(ctx, cfg) {
+  const n = cfg.n || 10, sky = el("div", "sky");
+  let got = 0, goal = cfg.goal ? cfg.goal() : null, since = 0;
+  ctx.stage.append(sky);
+  ctx.pips(0, n);
+  ctx.prompt(goal ? goal.say : "Pop the bubbles!");
+  (function spawn() {
+    if (got >= n) return;
+    const hit = !goal || since > 1 || Math.random() < .45;
+    since = hit ? 0 : since + 1;
+    const b = btn("bub", goal ? (hit ? goal.yes() : goal.no()) : pick(cfg.pics), null, goal ? "" : "Bubble");
+    b.style.setProperty("--b", pick(Object.values(COLORS)));
+    b.style.left = rnd(2, 80) + "%";
+    b.style.animationDuration = (cfg.secs || 8) + Math.random() * 2 + "s";
+    b.addEventListener("animationend", ev => { if (ev.animationName === "rise") b.remove(); });
+    b.addEventListener("pointerdown", () => {
+      if (b.dataset.x || got >= n) return;
+      if (!hit) return sfx.soft();
+      b.dataset.x = 1; b.remove(); sfx.pop(); got++; ctx.pips(got, n);
+      if (got >= n) ctx.later(ctx.done, 500);
+    });
+    sky.append(b);
+    ctx.later(spawn, cfg.gap || 900);
+  })();
+}
+
+/* ---- peekaboo: tap who pops up ---- */
+function peek(ctx, cfg) {
+  const n = cfg.n || 10, g = el("div", "holes");
+  let got = 0, live = -1;
+  const holes = range(0, 8).map(i => {
+    const h = btn("hole", "", null, "Hole");
+    h.addEventListener("pointerdown", () => {
+      if (i !== live || got >= n) return;
+      if (cfg.ok && !cfg.ok(h.textContent)) return wrong(h);
+      live = -1; got++; sfx.pop(); h.textContent = "✨"; ctx.pips(got, n);
+      if (got >= n) ctx.later(ctx.done, 600);
+    });
+    g.append(h);
+    return h;
+  });
+  ctx.pips(0, n); ctx.stage.append(g); ctx.prompt(cfg.say);
+  (function up() {
+    if (got >= n) return;
+    holes.forEach(h => { h.textContent = ""; });
+    live = rnd(0, 8);
+    holes[live].textContent = String(cfg.pop());
+    ctx.later(up, cfg.ms || 1700);
+  })();
+}
+
+/* ---- xylophone ---- */
+const NOTES = [523, 587, 659, 698, 784, 880, 988, 1047];
+function xylophone(ctx, cfg) {
+  const x = el("div", "xylo"), cols = ["#e8433f", "#ff8c32", "#ffcb2b", "#43b05c", "#22b0a8", "#2f7fe0", "#8d5bd0", "#f77fb0"];
+  let seq = [], at = 0, listening = !cfg.copy;
+  const bars = NOTES.map((f, i) => {
+    const b = btn("", "", null, "Note " + (i + 1));
+    b.style.cssText = `--b:${cols[i]};height:${100 - i * 6}%`;
+    b.addEventListener("pointerdown", () => {
+      if (!listening) return;
+      hit(i);
+      if (!cfg.copy) return;
+      if (i !== seq[at]) { listening = false; at = 0; say("Listen again."); return void ctx.later(playSeq, 1300); }
+      if (++at === seq.length) { listening = false; ctx.pips(seq.length, cfg.copy); sfx.good(); if (seq.length >= cfg.copy) return void ctx.later(ctx.done, 700); ctx.later(grow, 1000); }
+    });
+    x.append(b);
+    return b;
+  });
+  function hit(i) { tone(NOTES[i], 0, .8, "triangle", .3); bars[i].classList.add("lit"); ctx.later(() => bars[i].classList.remove("lit"), 220); }
+  function playSeq() { listening = false; at = 0; seq.forEach((s, k) => ctx.later(() => hit(s), k * 600)); ctx.later(() => { listening = true; }, seq.length * 600); }
+  function grow() { seq.push(rnd(0, 7)); playSeq(); }
+  ctx.stage.append(x);
+  if (cfg.copy) { ctx.pips(0, cfg.copy); ctx.prompt("Listen. Then play it back!"); ctx.later(grow, 1800); }
+  else { ctx.prompt("Tap the bars to make music!"); ctx.freeplay(); }
+}
+
+/* ---- pouring ---- */
+function pouring(ctx, cfg) {
+  const n = 3; let r = 0;
+  (function round() {
+    ctx.pips(r, n);
+    if (r >= n) return ctx.done();
+    const goal = rnd(35, 78), jug = el("div", "jug"), w = el("div", "w"), line = el("div", "line");
+    jug.style.setProperty("--b", pick(["#5cbdf0", "#ff9e4a", "#f58bb4", "#9adb6c"]));
+    line.style.bottom = `calc(${goal}% - 18px)`;
+    jug.append(w, line);
+    let lvl = 0, on = false, over = false;
+    const b = ib("🫗", "Hold to pour", () => {}, "hold");
+    const start = e => { if (e.type === "keydown" && (e.key !== " " || e.repeat)) return; if (!over && !on) { on = true; flow(); } };
+    const stop = () => {
+      if (!on) return;
+      on = false;
+      if (Math.abs(lvl - goal) <= cfg.near) { over = true; r++; sfx.good(); say("Just right!"); ctx.later(round, 1300); }
+      else if (lvl > goal) { over = true; say("Oops, a bit too much. Let's pour it out and try again."); ctx.later(() => { lvl = 0; w.style.height = "0"; over = false; }, 1600); }
+      else say("A little more.");
+    };
+    function flow() { if (!on || !ctx.alive()) return; lvl = Math.min(100, lvl + cfg.speed); w.style.height = lvl + "%"; if (lvl >= 100) return stop(); ctx.later(flow, 40); }
+    b.addEventListener("pointerdown", start); b.addEventListener("keydown", start);
+    ["pointerup", "pointerleave", "pointercancel", "keyup", "blur"].forEach(t => b.addEventListener(t, stop));
+    b.addEventListener("contextmenu", e => e.preventDefault());
+    ctx.stage.replaceChildren(jug, b);
+    ctx.prompt("Pour up to the dotted lines. Let go to stop.");
+  })();
+}
+
+/* ---- color lab ---- */
+const MIX = { "blue+yellow": "green", "red+yellow": "orange", "blue+red": "purple" };
+function colorLab(ctx) {
+  const goals = shuffle(["green", "orange", "purple"]);
+  let r = 0;
+  (function round() {
+    ctx.pips(r, 3);
+    if (r >= 3) return ctx.done();
+    const goal = goals[r], fl = el("div", "flask"), row = el("div", "row");
+    let inIt = [], busy = false;
+    ["red", "yellow", "blue"].forEach(c => {
+      const b = btn("blob", "", () => {
+        if (busy || inIt.includes(c)) return;
+        inIt.push(c); sfx.pop();
+        if (inIt.length === 1) { fl.style.background = COLORS[c]; return say(c); }
+        busy = true;
+        const m = MIX[inIt.slice().sort().join("+")];
+        fl.style.background = COLORS[m];
+        say(`${inIt.join(" and ")} make ${m}!`);
+        if (m === goal) { r++; ctx.later(() => sfx.good(), 400); ctx.later(round, 2600); }
+        else ctx.later(() => { fl.style.background = "#fff"; inIt = []; busy = false; say(`Now try to make ${goal}.`); }, 2800);
+      }, c);
+      b.style.setProperty("--b", COLORS[c]);
+      row.append(b);
+    });
+    ctx.stage.replaceChildren(fl, row);
+    ctx.prompt(`Mix two colors to make ${goal}.`);
+  })();
+}
+
+/* ---- sink or float: guess first, then test ---- */
+const WATER = [["🪨", "rock", 0], ["🍎", "apple", 1], ["🔑", "key", 0], ["🦆", "rubber duck", 1], ["🍃", "leaf", 1], ["🪙", "coin", 0], ["🪵", "wood log", 1], ["🥄", "metal spoon", 0], ["🏐", "ball", 1], ["🔩", "bolt", 0]];
+function sinkFloat(ctx) {
+  const items = sample(WATER, 5); let i = 0;
+  (function round() {
+    ctx.pips(i, 5);
+    if (i >= 5) return ctx.done();
+    const [pic, name, f] = items[i], tank = el("div", "tank"), it = el("span", "", pic), row = el("div", "row");
+    let used = false;
+    tank.append(it);
+    [["⬆️", "Float", 1], ["⬇️", "Sink", 0]].forEach(([ic, t, v]) => row.append(ib(ic, t, () => {
+      if (used) return;
+      used = true;
+      it.style.top = f ? "38px" : "184px";
+      ctx.later(() => { if (v === f) sfx.good(); else sfx.pop(); say(`${v === f ? "Yes!" : "Surprise!"} The ${name} ${f ? "floats" : "sinks"}.`); }, 1100);
+      i++; ctx.later(round, 3600);
+    })));
+    ctx.stage.replaceChildren(tank, row);
+    ctx.prompt(`Will the ${name} sink or float?`);
+  })();
+}
+
+/* ---- build the word (movable alphabet) ---- */
+function buildWord(ctx, cfg) {
+  const list = sample(cfg.words, cfg.n || 5); let i = 0;
+  (function round() {
+    ctx.pips(i, list.length);
+    if (i >= list.length) return ctx.done();
+    const [word, pic] = list[i], tray = el("div", "traybox"), src = el("div", "row"); let at = 0;
+    const slots = [...word].map(() => el("div", "tile", "&nbsp;"));
+    tray.append(...slots);
+    const extra = sample([..."abcdefghilmnoprstuw"].filter(c => !word.includes(c)), cfg.extra);
+    shuffle([...word, ...extra]).forEach(c => {
+      const b = btn("tile", c, () => {
+        if (b.classList.contains("used") || at >= word.length) return;
+        if (c !== word[at]) return wrong(b);
+        slots[at++].textContent = c; b.classList.add("used"); sfx.pop();
+        if (at === word.length) { i++; sfx.good(); say(`${word}!`); ctx.later(round, 1700); }
+      });
+      b.style.color = "aeiou".includes(c) ? "#1f5fc0" : "#d03030";
+      src.append(b);
+    });
+    ctx.stage.replaceChildren(el("div", "show popin", pic), tray, src);
+    ctx.prompt("Build the word.", `Build the word ${word}.`);
+  })();
+}
+
+/* ---- golden beads ---- */
+function beadSVG(v) {
+  const cols = v === 100 ? 10 : 1, rows = v === 1 ? 1 : 10, s = 11;
+  let c = "";
+  for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) c += `<circle cx="${x * s + 6}" cy="${y * s + 6}" r="5" fill="#f4b41a" stroke="#b67a00" stroke-width="1"/>`;
+  return `<svg width="${cols * s + 2}" height="${rows * s + 2}" aria-hidden="true">${c}</svg>`;
+}
+function goldenBeads(ctx, cfg) {
+  const n = 4; let r = 0;
+  (function round() {
+    ctx.pips(r, n);
+    if (r >= n) return ctx.done();
+    const goal = rnd(cfg.min, cfg.max), mat = el("div", "beads"), row = el("div", "row"), count = { 100: 0, 10: 0, 1: 0 };
+    let locked = false;
+    const draw = () => {
+      mat.replaceChildren();
+      [100, 10, 1].forEach(v => range(1, count[v]).forEach(() => mat.append(btn("bd", beadSVG(v), () => { if (!locked) { count[v]--; sfx.soft(); draw(); } }, `Take away ${v}`))));
+    };
+    [100, 10, 1].filter(v => v <= cfg.max).forEach(v => row.append(btn("pill", "➕ " + v, () => { if (!locked && count[v] < 9) { count[v]++; sfx.pop(); draw(); } })));
+    row.append(btn("pill", "✅ Check", () => {
+      if (locked) return;
+      const have = count[100] * 100 + count[10] * 10 + count[1];
+      if (have === goal) { locked = true; r++; sfx.good(); say(`Yes! ${goal}.`); ctx.later(round, 1700); }
+      else { wrong(mat); say(`You have ${have}. ${have < goal ? "Add some more." : "Take some away."}`); }
+    }));
+    draw();
+    ctx.stage.replaceChildren(el("div", "show", String(goal)), mat, row);
+    ctx.prompt(`Build ${goal} with golden beads. Tap a bead to take it away.`);
+  })();
+}
+
+/* ---- balance scale ---- */
+function balance(ctx, cfg) {
+  const n = 4; let r = 0;
+  (function round() {
+    ctx.pips(r, n);
+    if (r >= n) return ctx.done();
+    const sol = range(1, cfg.parts).map(() => rnd(1, cfg.max)), goal = sol.reduce((a, b) => a + b);
+    const ws = shuffle([...sol, rnd(1, cfg.max), rnd(1, cfg.max)]);
+    const sc = el("div", "scale"), beam = el("div", "beam"), L = el("div", "pan", `📦 ${goal}`), R = el("div", "pan"), row = el("div", "row");
+    beam.append(L, R); sc.append(beam, el("div", "post"));
+    let on = new Set(), locked = false;
+    const draw = () => {
+      const v = [...on].map(k => ws[k]), s = v.reduce((a, b) => a + b, 0);
+      R.textContent = v.join(" + ");
+      beam.style.transform = `rotate(${Math.max(-9, Math.min(9, (s - goal) * 1.5))}deg)`;
+      if (s === goal) { locked = true; r++; sfx.good(); say(`Balanced! ${v.join(" plus ")} equals ${goal}.`); ctx.later(round, 2700); }
+    };
+    ws.forEach((w, k) => { const b = btn("weight", w, () => { if (locked) return; on.has(k) ? on.delete(k) : on.add(k); b.classList.toggle("used", on.has(k)); sfx.pop(); draw(); }, "Weight " + w); row.append(b); });
+    ctx.stage.replaceChildren(sc, row);
+    draw();
+    ctx.prompt(`Add weights to balance ${goal}.`);
+  })();
+}
+
+/* ---- bridge of number rods ---- */
+function bridge(ctx, cfg) {
+  const n = 4; let r = 0;
+  (function round() {
+    ctx.pips(r, n);
+    if (r >= n) return ctx.done();
+    const L = cfg.len, a = rnd(2, L - 2), rods = shuffle([a, L - a, ...range(1, cfg.extra).map(() => rnd(1, L - 1))]);
+    const u = Math.min(44, Math.floor((Math.min(innerWidth, 900) - 70) / L)), river = el("div", "river"), row = el("div", "row");
+    river.style.cssText = `--u:${u}px;width:${u * L + 10}px`; row.style.setProperty("--u", u + "px");
+    let sum = 0, locked = false, placed = [];
+    rods.forEach(v => {
+      const b = btn("rod", v, () => {
+        if (locked || b.classList.contains("used")) return;
+        if (sum + v > L) { wrong(b); return say("That one is too long for the gap."); }
+        sum += v; placed.push(v); b.classList.add("used"); sfx.pop();
+        const p = btn("rod", v, () => { if (locked) return; sum -= v; placed.splice(placed.indexOf(v), 1); p.remove(); b.classList.remove("used"); }, `Take back ${v}`);
+        p.style.width = v * u + "px"; river.append(p);
+        if (sum === L) { locked = true; r++; sfx.good(); say(`${placed.join(" plus ")} makes ${L}. The bridge is strong!`); ctx.later(round, 2700); }
+      }, "Rod " + v);
+      b.style.width = v * u + "px"; row.append(b);
+    });
+    const across = el("div", "row", "🚗"); across.style.fontSize = "52px";
+    ctx.stage.replaceChildren(across, river, row);
+    ctx.prompt(`Fill the gap to build a bridge ${L} long. Tap a rod to take it back.`);
+  })();
+}
+
+/* ---- code the robot ---- */
+const DIRS = { U: [0, -1], R: [1, 0], D: [0, 1], L: [-1, 0] };
+function robot(ctx, cfg) {
+  const S = cfg.size, n = 3, ring = ["U", "R", "D", "L"]; let r = 0;
+  function level() {
+    for (;;) {
+      const cells = shuffle(range(0, S * S - 1)), start = cells[0], goal = cells[1], rocks = new Set(cells.slice(2, 2 + cfg.rocks));
+      const dist = { [start]: 0 }, q = [start];
+      while (q.length) { const c = q.shift(); for (const d of ring) { const x = c % S + DIRS[d][0], y = (c / S | 0) + DIRS[d][1], k = y * S + x; if (x < 0 || y < 0 || x >= S || y >= S || rocks.has(k) || k in dist) continue; dist[k] = dist[c] + 1; q.push(k); } }
+      if (dist[goal] >= 3) return { start, goal, rocks };
+    }
+  }
+  (function round() {
+    ctx.pips(r, n);
+    if (r >= n) return ctx.done();
+    const { start, goal, rocks } = level(), g = el("div", "grid"), prog = el("div", "prog"), row = el("div", "row");
+    g.style.gridTemplateColumns = `repeat(${S},auto)`;
+    const cells = range(0, S * S - 1).map(k => { const c = el("div", "cell", rocks.has(k) ? "🚧" : k === goal ? "🏗️" : ""); g.append(c); return c; });
+    let pos = start, dir = 1, code = [], running = false;
+    const face = { U: "⬆️", D: "⬇️", L: "⬅️", R: "➡️", F: "⬆️", TL: "↩️", TR: "↪️" };
+    const truck = '<b style="display:inline-block;transform:scaleX(-1);font-weight:400">🚚</b>';
+    const bot = el("span", "", cfg.turns ? truck + '<small style="font-size:.5em">▶</small>' : truck);
+    if (cfg.turns) bot.style.whiteSpace = "nowrap";
+    const put = () => { cells[pos].append(bot); if (cfg.turns) bot.style.transform = `scale(.8) rotate(${(dir - 1) * 90}deg)`; };
+    const draw = at => prog.replaceChildren(...code.map((c, k) => el("i", k === at ? "now" : "", face[c])));
+    const reset = () => { pos = start; dir = 1; running = false; put(); draw(); };
+    (cfg.turns ? [["F", "⬆️ Go"], ["TL", "↩️ Turn left"], ["TR", "↪️ Turn right"]] : [["L", "⬅️"], ["U", "⬆️"], ["D", "⬇️"], ["R", "➡️"]])
+      .forEach(([c, t]) => row.append(btn("pill", t, () => { if (!running && code.length < 24) { code.push(c); sfx.pop(); draw(); } }, { L: "Left", U: "Up", D: "Down", R: "Right" }[c])));
+    row.append(btn("pill", "⌫", () => { if (!running) { code.pop(); draw(); } }, "Take back"), btn("pill go", "▶️ Run", () => { if (!running && code.length) { running = true; step(0); } }));
+    function step(k) {
+      if (pos === goal) { r++; sfx.good(); say("The truck made it to the building site!"); return void ctx.later(round, 1700); }
+      if (k >= code.length) { say("Not there yet. Fix your code and try again!"); return void ctx.later(reset, 1300); }
+      draw(k);
+      const c = code[k];
+      if (c === "TL") dir += 3; else if (c === "TR") dir += 1;
+      else {
+        const [dx, dy] = DIRS[c === "F" ? ring[dir % 4] : c], x = pos % S + dx, y = (pos / S | 0) + dy;
+        if (x < 0 || y < 0 || x >= S || y >= S || rocks.has(y * S + x)) { wrong(g); say("Bump! Let's fix the code."); return void ctx.later(reset, 1300); }
+        pos = y * S + x; sfx.pop();
+      }
+      dir %= 4; put();
+      ctx.later(() => step(k + 1), 480);
+    }
+    put();
+    ctx.stage.replaceChildren(g, prog, row);
+    ctx.prompt("Write code to drive the truck to the building site. Then press Run!");
+  })();
+}
+
+/* ---- maze ---- */
+function maze(ctx, cfg) {
+  const S = cfg.size, open = range(0, S * S - 1).map(() => new Set()), seen = new Set([0]), st = [0];
+  while (st.length) {
+    const c = st[st.length - 1], x = c % S, y = c / S | 0;
+    const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < S && b < S && !seen.has(b * S + a));
+    if (!nb.length) { st.pop(); continue; }
+    const [a, b] = pick(nb), k = b * S + a;
+    open[c].add(k); open[k].add(c); seen.add(k); st.push(k);
+  }
+  const W = Math.min(520, innerWidth - 40, Math.max(300, innerHeight - 240)), cv = el("canvas", "board"), g = cv.getContext("2d"), q = W / S, dpr = devicePixelRatio || 1;
+  cv.width = cv.height = W * dpr; cv.style.width = cv.style.height = W + "px"; g.scale(dpr, dpr);
+  cv.tabIndex = 0; cv.setAttribute("aria-label", "Maze. Use arrow keys or drag.");
+  let path = [0], won = false;
+  const [who, home] = cfg.pics, mid = k => [(k % S + .5) * q, ((k / S | 0) + .5) * q];
+  function draw() {
+    g.clearRect(0, 0, W, W);
+    g.lineWidth = q * .34; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#ffd34d";
+    g.beginPath(); path.forEach((k, i) => g[i ? "lineTo" : "moveTo"](...mid(k))); g.stroke();
+    g.strokeStyle = "#2b2350"; g.lineWidth = 6; g.beginPath(); g.rect(3, 3, W - 6, W - 6);
+    for (let k = 0; k < S * S; k++) { const x = k % S, y = k / S | 0; if (x < S - 1 && !open[k].has(k + 1)) { g.moveTo((x + 1) * q, y * q); g.lineTo((x + 1) * q, (y + 1) * q); } if (y < S - 1 && !open[k].has(k + S)) { g.moveTo(x * q, (y + 1) * q); g.lineTo((x + 1) * q, (y + 1) * q); } }
+    g.stroke();
+    g.font = `${q * .6}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#000";
+    g.fillText(home, ...mid(S * S - 1)); g.fillText(who, ...mid(path[path.length - 1]));
+  }
+  function go(k) {
+    const cur = path[path.length - 1];
+    if (won || !open[cur].has(k)) return false;
+    if (path[path.length - 2] === k) path.pop(); else path.push(k);
+    draw();
+    if (k === S * S - 1) { won = true; sfx.good(); ctx.later(ctx.done, 800); }
+    return true;
+  }
+  const move = ev => {
+    if (!ev.buttons) return;
+    const b = cv.getBoundingClientRect(), tx = Math.floor((ev.clientX - b.left) / q), ty = Math.floor((ev.clientY - b.top) / q);
+    for (let i = 0; i < S; i++) {
+      const c = path[path.length - 1], dx = tx - c % S, dy = ty - (c / S | 0);
+      if (!dx && !dy) break;
+      const h = c + Math.sign(dx), v = c + Math.sign(dy) * S;
+      if (!(Math.abs(dx) >= Math.abs(dy) ? (dx && go(h)) || (dy && go(v)) : (dy && go(v)) || (dx && go(h)))) break;
+    }
+  };
+  cv.addEventListener("pointerdown", ev => { cv.setPointerCapture(ev.pointerId); move(ev); });
+  cv.addEventListener("pointermove", move);
+  cv.addEventListener("keydown", ev => { const d = { ArrowUp: -S, ArrowDown: S, ArrowLeft: -1, ArrowRight: 1 }[ev.key]; if (d) { ev.preventDefault(); go(path[path.length - 1] + d); } });
+  draw(); ctx.stage.append(cv); ctx.prompt(cfg.say);
+}
+
+/* ---- dot to dot ---- */
+const DOTS = [
+  ["a star", "⭐", "#ffcb2b", [[50, 8], [61, 38], [93, 38], [67, 58], [77, 90], [50, 70], [23, 90], [33, 58], [7, 38], [39, 38]]],
+  ["a house", "🏠", "#ff8c32", [[15, 48], [50, 12], [85, 48], [76, 48], [76, 90], [58, 90], [58, 66], [42, 66], [42, 90], [24, 90], [24, 48]]],
+  ["a boat", "⛵", "#5cbdf0", [[50, 8], [80, 56], [56, 56], [56, 66], [92, 66], [76, 90], [24, 90], [8, 66], [48, 66], [48, 30]]],
+  ["a fish", "🐟", "#f77fb0", [[10, 50], [26, 30], [48, 24], [68, 40], [92, 20], [84, 50], [92, 80], [68, 60], [48, 76], [26, 70]]],
+  ["a tree", "🌲", "#43b05c", [[50, 6], [72, 34], [61, 34], [82, 64], [57, 64], [57, 92], [43, 92], [43, 64], [18, 64], [39, 34], [28, 34]]]
+];
+function dotToDot(ctx, cfg) {
+  const pics = sample(DOTS, 2); let r = 0;
+  (function round() {
+    ctx.pips(r, 2);
+    if (r >= 2) return ctx.done();
+    const [name, pic, col, pts] = pics[r], box = el("div", "dots", '<svg viewBox="0 0 100 100"><polyline fill="none" stroke="#2b2350" stroke-width="2" stroke-linejoin="round"/></svg>'), ln = box.querySelector("polyline"), by = cfg.by || 1;
+    let at = 0;
+    const upd = k => ln.setAttribute("points", pts.slice(0, k).map(p => p.join()).join(" "));
+    pts.forEach(([x, y], k) => {
+      const b = btn("dot", (k + 1) * by, () => {
+        if (k !== at) return void (k > at && wrong(b));
+        at++; b.classList.add("on"); say(String((k + 1) * by)); tone(NOTES[k % 8], 0, .25, "triangle"); upd(at);
+        if (at === pts.length) {
+          box.querySelectorAll(".dot").forEach(d => d.remove());
+          ln.setAttribute("points", ln.getAttribute("points") + " " + pts[0].join()); ln.setAttribute("fill", col);
+          r++; ctx.later(() => say(`It's ${name}!`), 500); ctx.later(round, 2600);
+        }
+      });
+      b.style.left = x + "%"; b.style.top = y + "%"; box.append(b);
+    });
+    ctx.stage.replaceChildren(box);
+    ctx.prompt(by === 1 ? "Tap the dots in order. Start at 1!" : `Count by ${by}s to join the dots!`);
+  })();
+}
+
+/* ---- painting ---- */
+function painting(ctx) {
+  const W = Math.min(900, innerWidth - 36), H = Math.max(300, Math.min(480, innerHeight - 330)), cv = el("canvas", "board"), g = cv.getContext("2d"), dpr = devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; g.scale(dpr, dpr);
+  let col = COLORS.red, stamp = null, last = null;
+  const at = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height]; };
+  const dab = (a, b) => { g.strokeStyle = col; g.lineWidth = 16; g.lineCap = "round"; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); };
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); const p = at(e); if (stamp) { g.font = '64px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(stamp, ...p); sfx.pop(); } else { last = p; dab(p, p); } });
+  cv.addEventListener("pointermove", e => { if (last) { const p = at(e); dab(last, p); last = p; } });
+  ["pointerup", "pointercancel"].forEach(t => cv.addEventListener(t, () => { last = null; }));
+  const row = el("div", "tools"), all = [];
+  const add = (b, f) => { b.addEventListener("click", () => { f(); all.forEach(x => x.classList.toggle("on", x === b)); }); all.push(b); row.append(b); };
+  Object.entries(COLORS).forEach(([n, c]) => { const b = btn("ink", "", null, n); b.style.setProperty("--b", c); add(b, () => { col = c; stamp = null; }); });
+  ["🌸", "🐟", "⭐", "🦋"].forEach(s => add(btn("pill", s, null, "Stamp " + s), () => { stamp = s; }));
+  row.append(ib("🧽", "Clear", () => g.clearRect(0, 0, W, H)));
+  all[0].classList.add("on");
+  ctx.stage.append(cv, row); ctx.prompt("Paint anything you like!"); ctx.freeplay();
+}
