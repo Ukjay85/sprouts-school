@@ -510,11 +510,12 @@ function balance(ctx, cfg) {
 
 /* ---- bridge of number rods ---- */
 function bridge(ctx, cfg) {
-  const n = 4; let r = 0;
+  /* a different bridge length every round, so the answer is not always the same number */
+  const n = 4, lens = shuffle(range(cfg.len - 3, cfg.len)); let r = 0;
   (function round() {
     ctx.pips(r, n);
     if (r >= n) return ctx.done();
-    const L = cfg.len, a = rnd(2, L - 2), rods = shuffle([a, L - a, ...range(1, cfg.extra).map(() => rnd(1, L - 1))]);
+    const L = lens[r], a = rnd(2, L - 2), rods = shuffle([a, L - a, ...range(1, cfg.extra).map(() => rnd(1, L - 1))]);
     const u = Math.min(44, Math.floor((Math.min(innerWidth, 900) - 70) / L)), river = el("div", "river"), row = el("div", "row");
     river.style.cssText = `--u:${u}px;width:${u * L + 10}px`; row.style.setProperty("--u", u + "px");
     let sum = 0, locked = false, placed = [];
@@ -529,7 +530,7 @@ function bridge(ctx, cfg) {
       }, "Rod " + v);
       b.style.width = v * u + "px"; row.append(b);
     });
-    const across = el("div", "row", "🚗"); across.style.fontSize = "52px";
+    const across = el("div", "row", "🚗"); across.style.fontSize = "clamp(76px, 15vw, 112px)"; across.style.lineHeight = "1";
     ctx.stage.replaceChildren(across, river, row);
     ctx.prompt(`Fill the gap to build a bridge ${L} long. Tap a rod to take it back.`);
   })();
@@ -571,19 +572,19 @@ function robot(ctx, cfg) {
     if (cfg.turns) bot.style.whiteSpace = "nowrap";
     const put = () => { cells[pos].append(bot); if (cfg.turns) bot.style.transform = `scale(.8) rotate(${(dir - 1) * 90}deg)`; };
     const draw = at => prog.replaceChildren(...code.map((c, k) => el("i", k === at ? "now" : "", face[c])));
-    const reset = () => { pos = start; dir = 1; running = false; put(); draw(); };
+    const reset = () => { pos = start; dir = 1; running = false; code = []; put(); draw(); };
     (cfg.turns ? [["F", "⬆️ Go"], ["TL", "↩️ Turn left"], ["TR", "↪️ Turn right"]] : [["L", "⬅️"], ["U", "⬆️"], ["D", "⬇️"], ["R", "➡️"]])
       .forEach(([c, t]) => row.append(btn("pill", t, () => { if (!running && code.length < 24) { code.push(c); sfx.pop(); draw(); } }, { L: "Left", U: "Up", D: "Down", R: "Right" }[c])));
     row.append(btn("pill", "⌫", () => { if (!running) { code.pop(); draw(); } }, "Take back"), btn("pill", "🗑️", () => { if (!running && code.length) { code = []; sfx.soft(); draw(); } }, "Start over"), btn("pill go", "▶️ Run", () => { if (!running && code.length) { running = true; step(0); } }));
     function step(k) {
       if (pos === goal) { r++; sfx.good(); say("The truck made it to the building site!"); return void ctx.later(round, 1700); }
-      if (k >= code.length) { say("Not there yet. Fix your code and try again!"); return void ctx.later(reset, 1300); }
+      if (k >= code.length) { say("Not there yet. Let's write new code!"); return void ctx.later(reset, 1300); }
       draw(k);
       const c = code[k];
       if (c === "TL") dir += 3; else if (c === "TR") dir += 1;
       else {
         const [dx, dy] = DIRS[c === "F" ? ring[dir % 4] : c], x = pos % S + dx, y = (pos / S | 0) + dy;
-        if (x < 0 || y < 0 || x >= S || y >= S || rocks.has(y * S + x)) { wrong(g); say("Bump! Let's fix the code."); return void ctx.later(reset, 1300); }
+        if (x < 0 || y < 0 || x >= S || y >= S || rocks.has(y * S + x)) { wrong(g); say("Bump! Let's write new code."); return void ctx.later(reset, 1300); }
         pos = y * S + x; sfx.pop();
       }
       dir %= 4; put();
