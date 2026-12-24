@@ -129,7 +129,7 @@ function truckWash(ctx, cfg) {
     }
     function check() {
       if (busy) return;
-      const ok = step === 1 ? cells.size >= COLS * ROWS * .8 : paint() <= base * .1;
+      const ok = step === 1 ? cells.size >= COLS * ROWS * .8 : paint() <= base * .28;
       if (!ok) return;
       if (step !== 1) g.clearRect(0, 0, W, H);
       sfx.pop();

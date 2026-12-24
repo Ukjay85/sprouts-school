@@ -908,3 +908,8 @@ svg.rig { width: 1.5em; height: auto; display: inline-block; vertical-align: -.2
 .play.g-setTable .tmat i { font-size: clamp(28px, 5.2vmin, 52px); }
 .play.g-setTable .ttable { padding: clamp(10px, 2vmin, 20px) clamp(14px, 3vmin, 32px); }
 .play.g-setTable .stage { gap: clamp(10px, 2vh, 20px); }
+.pvpile { height: clamp(92px, 21vh, 150px); min-height: 0; flex: none; overflow: hidden; align-content: center; align-items: center; }
+.pvpile .bd { padding: 4px; }
+.pvcol.v100 .bd svg { width: clamp(26px, 5.4vmin, 42px); height: auto; }
+.pvcol.v10 .bd svg { height: clamp(78px, 17vh, 118px); width: auto; }
+.pvcol.v1 .bd svg { width: clamp(20px, 3.4vmin, 28px); height: auto; }

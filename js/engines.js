@@ -38,6 +38,7 @@ const wrong = e => { e.classList.remove("wob"); void e.offsetWidth; e.classList.
 
 /* ---- Montessori three-period lesson: "This is…", "Show me…" ---- */
 function lesson(ctx, cfg) {
+  const an = n => cfg.art ? (/^[aeiou]/.test(n) ? "an " : "a ") + n : n;
   const items = sample(cfg.items, Math.min(cfg.n || 4, cfg.items.length)), total = items.length * 2;
   let i = 0;
   function meet() {
@@ -45,17 +46,17 @@ function lesson(ctx, cfg) {
     const it = items[i];
     ctx.pips(i, total);
     ctx.stage.replaceChildren();
-    ctx.prompt(it.name, it.say || `This is ${it.name}.`);
+    ctx.prompt(it.name, it.say || `This is ${an(it.name)}.`);
     const card = el("div", "big popin", it.html);
     card.onclick = () => { sfx.pop(); say(it.name); card.animate([{ transform: "scale(1)" }, { transform: "scale(1.08) rotate(-2deg)" }, { transform: "scale(1)" }], 320); };
     ctx.stage.append(card);
-    if (it.fact) { ctx.stage.append(el("p", "fact", it.fact)); ctx.prompt(it.name, `${it.name}. ${it.fact}`); }
+    if (it.fact) { ctx.stage.append(el("p", "fact", it.fact)); ctx.prompt(it.name, `${an(it.name)}. ${it.fact}`); }
     ctx.stage.append(ib("➡️", "Next", () => { i++; sfx.pop(); meet(); }));
   }
   function find() {
     quiz(ctx, {
       n: items.length, from: items.length, total,
-      make: () => { const it = items[i++]; return { say: it.ask || `Show me ${it.name}.`, opts: choices(it, items, Math.min(3, items.length), x => ({ html: x.html, label: x.name })) }; }
+      make: () => { const it = items[i++]; return { say: it.ask || (cfg.art ? `Show me the ${it.name}.` : `Show me ${it.name}.`), opts: choices(it, items, Math.min(3, items.length), x => ({ html: x.html, label: x.name })) }; }
     });
   }
   meet();
@@ -72,12 +73,15 @@ function numbersNear(n, count = 3, min = 0) {
 
 /* ---- pick the answer ---- */
 function quiz(ctx, cfg) {
-  const n = cfg.n || 6, from = cfg.from || 0, total = cfg.total || n;
+  const n = cfg.n || 6, from = cfg.from || 0, total = cfg.total || n, asked = [];
+  const qkey = q => (q.say || "") + "|" + (q.show || "") + "|" + ((q.opts.find(o => o.ok) || {}).html || "");
   let i = 0;
   (function next() {
     ctx.pips(from + i, total);
     if (i >= n) return ctx.done();
-    const q = cfg.make(i);
+    let q = cfg.make(i);
+    for (let t = 0; t < 8 && asked.includes(qkey(q)); t++) q = cfg.make(i);
+    asked.push(qkey(q));
     let locked = false;
     ctx.stage.replaceChildren();
     const showEl = el("div", "show popin " + (q.cls || ""), q.show || "");
@@ -122,7 +126,7 @@ function sorting(ctx, cfg) {
   function drop(k, e) {
     if (busy || !cur) return;
     const it = items[i];
-    if (it.k !== k) { wrong(e); cur.style.transform = ""; say(it.why || "Hmm, try the other basket."); return; }
+    if (it.k !== k) { wrong(e); cur.style.transform = ""; say(it.why || (cfg.bins.length > 2 ? "Hmm, try another basket." : "Hmm, try the other basket.")); return; }
     busy = true; sfx.good();
     /* the thing flies into the basket, the basket counts it and gives a little jump */
     const from = cur.getBoundingClientRect(), to = e.getBoundingClientRect(), fly = el("div", "sfly", it.html);
@@ -307,7 +311,7 @@ function pouring(ctx, cfg) {
     line.style.bottom = `calc(${goal}% - 18px)`;
     jug.append(w, line);
     let lvl = 0, on = false, over = false;
-    const b = ib("🫗", "Hold to pour", () => {}, "hold");
+    const b = btn("hold", `<span class="ic">🫗</span><span class="tx">Hold to pour</span>`, () => {}, "Hold to pour");
     const start = e => { if (e.type === "keydown" && (e.key !== " " || e.repeat)) return; if (!over && !on) { on = true; flow(); } };
     const stop = () => {
       if (!on) return;
@@ -412,7 +416,7 @@ function beadSVG(v) {
   const cols = v === 100 ? 10 : 1, rows = v === 1 ? 1 : 10, s = 11;
   let c = "";
   for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) c += `<circle cx="${x * s + 6}" cy="${y * s + 6}" r="5" fill="#f4b41a" stroke="#b67a00" stroke-width="1"/>`;
-  return `<svg width="${cols * s + 2}" height="${rows * s + 2}" aria-hidden="true">${c}</svg>`;
+  return `<svg viewBox="0 0 ${cols * s + 2} ${rows * s + 2}" width="${cols * s + 2}" height="${rows * s + 2}" aria-hidden="true">${c}</svg>`;
 }
 function goldenBeads(ctx, cfg) {
   const n = 4; let r = 0;
@@ -426,7 +430,7 @@ function goldenBeads(ctx, cfg) {
     mat.classList.add("pv"); mat.style.setProperty("--n", vals.length);
     const draw = () => {
       mat.replaceChildren(...vals.map(v => {
-        const col = el("div", "pvcol"), pile = el("div", "pvpile");
+        const col = el("div", "pvcol v" + v), pile = el("div", "pvpile");
         range(1, count[v]).forEach(() => pile.append(btn("bd", beadSVG(v), () => { if (!locked) { count[v]--; sfx.soft(); draw(); } }, `Take away ${v}`)));
         col.append(el("div", "pvhead", `<b>${count[v]}</b><span>${NAME[v]}</span>`), pile, btn("pvadd", "➕ " + beadSVG(v), () => { if (!locked && count[v] < 9) { count[v]++; sfx.pop(); draw(); } }, "Add " + v));
         return col;
@@ -675,12 +679,15 @@ function towerGame(ctx, cfg) {
     function layout() {
       if (over || !box.isConnected) return;
       W = box.clientWidth || innerWidth; H = box.clientHeight || 420;
-      const tall = W < H * .9, cx = W / 2, room = (by = tall ? H * .54 : H * .66) - 54;
+      const tall = W < H * .9, cx = W / 2, room = (by = tall ? H * .5 : H * .66) - 54;
+      /* on tall screens the loose blocks wait in rows under the tower: keep them short enough that no row hides another */
+      const below = H - by - 30, fitH = need => tall ? below / Math.min(3, Math.ceil(need / (W * .9)) + 1) - 12 : 1e4;
       if (stairs) {
-        const bw = Math.min(W * (tall ? .9 : .4) / n, 92), hm = Math.min(room * .7, H * .27);
+        const bw = Math.min(W * (tall ? .9 : .4) / n, 92), hm = Math.min(room * .7, H * .27, fitH(n * (bw + 8)));
         sz = range(0, n - 1).map(k => ({ w: bw - 4, h: hm * ratio(n - 1 - k), x: cx - n * bw / 2 + k * bw + 2 }));
       } else {
-        const big = Math.min(room / (flat * .68 * n), W * (tall ? .3 : .2), 200);
+        let big = Math.min(room / (flat * .68 * n), W * (tall ? .3 : .2), 200);
+        big = Math.min(big, fitH(n * (big * .68 + 12)) / flat);
         sz = range(0, n - 1).map(k => ({ w: big * ratio(k), h: big * ratio(k) * flat }));
         sz.forEach(z => z.x = cx - z.w / 2);
       }
@@ -690,7 +697,7 @@ function towerGame(ctx, cfg) {
       mat.style.cssText = `left:${cx - half - 26}px;top:${by}px;width:${half * 2 + 52}px`;
       /* loose blocks wait on the floor: beside the tower on wide screens, below it on tall ones */
       const maxH = Math.max(...sz.map(z => z.h)), zones = tall ? [[W * .04, W * .96]] : [[W * .03, cx - half - 44], [cx + half + 44, W * .97]];
-      const rows = tall ? range(1, 3).map(i => Math.min(H - 4, by + 26 + i * (maxH + 12))) : [by + 8, H - 8];
+      const rows = tall ? range(1, 3).map(i => by + 26 + i * (maxH + 12)) : [by + 8, H - 8];
       const cur = rows.map(() => zones.map(z => z[0]));
       blocks.forEach(b => {
         const z = sz[b.k];

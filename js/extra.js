@@ -28,7 +28,7 @@ const STORIES3 = [["We plant a seed. What happens first?", ["🌰", "🌱", "�
 /* ---------- ages 2 to 4: the world around us ---------- */
 const WEATHER = [card("☀️", "sunny", "The sun is out and it is warm."), card("☁️", "cloudy", "Clouds cover the sky."), card("🌧️", "rainy", "Water drops fall from the clouds."), card("🌬️", "windy", "The air is moving fast."), card("❄️", "snowy", "It is cold and snow falls down.")];
 const WEAR = basket("What do we wear in this weather?", [["s", "☀️", "Sunny"], ["r", "🌧️", "Rainy"], ["c", "❄️", "Snowy"]], [["🕶️", "sunglasses", "s"], ["🩳", "shorts", "s"], ["👒", "sun hat", "s"], ["🩴", "sandals", "s"], ["☂️", "umbrella", "r"], ["🥾", "rain boots", "r"], ["🧤", "mittens", "c"], ["🧣", "scarf", "c"], ["🧥", "warm coat", "c"]], 8);
-const SENSES = [card("👁️", "see", "We see with our eyes."), card("👂", "hear", "We hear with our ears."), card("👃", "smell", "We smell with our nose."), card("👅", "taste", "We taste with our tongue."), card("✋", "touch", "We touch and feel with our hands.")];
+const SENSES = [card("👁️", "see", "We see with our eyes.", "Which one do we see with?"), card("👂", "hear", "We hear with our ears.", "Which one do we hear with?"), card("👃", "smell", "We smell with our nose.", "Which one do we smell with?"), card("👅", "taste", "We taste with our tongue.", "Which one do we taste with?"), card("✋", "touch", "We touch and feel with our hands.", "Which one do we touch with?")];
 const SENSE_USE = [["🌸", "smell a flower", "👃"], ["🎵", "hear music", "👂"], ["🍦", "taste ice cream", "👅"], ["🌈", "see a rainbow", "👁️"], ["🧸", "feel a soft teddy bear", "✋"], ["🔔", "hear a bell", "👂"], ["🍋", "taste a lemon", "👅"], ["📖", "see the pictures in a book", "👁️"], ["🧼", "smell the soap", "👃"], ["🐱", "feel a cat's soft fur", "✋"]];
 const senseQ = { make: () => { const [e, what, s] = pick(SENSE_USE); return { say: `What do you use to ${what}?`, show: e, opts: choices(s, SENSES.map(c => c.html), 3, x => ({ html: x })), yes: `Yes! That is how you ${what}.` }; } };
 const HELPERS = [["🧑‍🚒", "firefighter", "A firefighter puts out fires and keeps people safe.", "🚒"], ["🧑‍⚕️", "doctor", "A doctor helps us stay healthy.", "🩺"], ["🧑‍🏫", "teacher", "A teacher helps us learn.", "📚"], ["👷", "builder", "A builder makes houses and roads.", "🏗️"], ["🧑‍🌾", "farmer", "A farmer grows our food.", "🚜"], ["🧑‍🍳", "cook", "A cook makes meals for people.", "🍳"], ["🧑‍🔧", "mechanic", "A mechanic fixes cars and trucks.", "🔧"]];
@@ -75,7 +75,7 @@ addTo(2, A("math", "🐘", "Big and Little", quiz, { ...sizeQ(2), n: 5 }));
 addTo(3,
   A("math", "📍", "On, Under, Next To", quiz, { ...posQ, n: 5 }), A("math", "🐘", "Biggest and Smallest", quiz, { ...sizeQ(3), n: 5 }),
   A("lang", "🌗", "Opposites", matching, { say: "Match the opposites.", pairs: () => sample(OPPOSITES, 3) }),
-  A("stem", "🌦️", "Weather", lesson, { items: WEATHER, n: 4 }), A("life", "🧑‍🚒", "People Who Help Us", lesson, { items: helperCards, n: 4 }));
+  A("stem", "🌦️", "Weather", lesson, { items: WEATHER, n: 4 }), A("life", "🧑‍🚒", "People Who Help Us", lesson, { art: true, items: helperCards, n: 4 }));
 addTo(4,
   A("math", "✏️", "Longer or Shorter?", quiz, lengthQ), A("math", "⚖️", "Heavy or Light?", quiz, heavyQ), A("math", "🍇", "Count to 20", quiz, { ...teenQ, n: 5 }),
   A("lang", "👏", "Clap the Word", quiz, clapQ), A("lang", "📚", "Story Order", ordering, steps(STORIES3)), A("lang", "🌗", "More Opposites", matching, { say: "Match the opposites.", pairs: () => sample(OPPOSITES, 4) }),
@@ -86,7 +86,7 @@ addTo(5,
   A("lang", "👀", "Sight Words", quiz, sightQ(SIGHT5)),
   A("life", "📅", "Days of the Week", ordering, dayOrder), A("life", "🥦", "Healthy Foods", sorting, HEALTHY));
 addTo(6,
-  A("math", "🐊", "Greater or Less to 100", quiz, cmpQ(100)), A("math", "💯", "Missing Number to 100", quiz, missQ(100)), A("math", "📏", "Measure It", quiz, measureQ), A("math", "🪙", "Coins", lesson, { items: coinCards, n: 4 }),
+  A("math", "🐊", "Greater or Less to 100", quiz, cmpQ(100)), A("math", "💯", "Missing Number to 100", quiz, missQ(100)), A("math", "📏", "Measure It", quiz, measureQ), A("math", "🪙", "Coins", lesson, { art: true, items: coinCards, n: 4 }),
   A("lang", "👀", "More Sight Words", quiz, sightQ(SIGHT6)), A("lang", "📚", "Story Questions", quiz, taleQ),
   A("life", "📅", "Which Day?", quiz, nextQ(DAYS, "day")), A("life", "🚸", "Staying Safe", quiz, safeQ));
 addTo(7,

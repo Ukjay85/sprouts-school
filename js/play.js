@@ -44,7 +44,7 @@ function garden(ctx, cfg) {
           s++; busy = s >= GROW_STEPS.length; sky.classList.remove("on");
           pic.classList.remove("popin"); void pic.offsetWidth; pic.classList.add("popin");
           if (s < GROW_STEPS.length) { pic.textContent = GROW_STEPS[s][2]; ask(); }
-          else { pic.textContent = flower; pic.classList.add("grown"); sfx.good(); say(`You grew a ${name}!`); r++; ctx.later(round, 2200); }
+          else { pic.textContent = flower; pic.classList.add("grown"); sfx.good(); say(name === "corn" ? "You grew corn!" : `You grew a ${name}!`); r++; ctx.later(round, 2200); }
         }, 1000);
       }, word);
       b.dataset.k = k;
@@ -192,7 +192,7 @@ function jigsaw(ctx, cfg) {
 }
 
 /* ---------- spot the difference ---------- */
-const SPOT_POOL = [..."🐶🐱🐰🐸🐥🦆🐞🦋🐝🌻🌷🌳🍎🍓🚗🚌🚜🚒🚂⛵☀️☁️⭐🏠"];
+const SPOT_POOL = [..."🐶🐱🐰🐸🐥🦆🐞🦋🐝🌻🌷🌳🍎🍓🚗🚌🚜🚒🚂⛵⭐🏠"].concat(["☀️", "☁️"]);
 function spotDiff(ctx, cfg) {
   const n = cfg.n || 3, cells = cfg.cells, k = cfg.diffs;
   let r = 0;
@@ -251,7 +251,7 @@ function setTable(ctx, cfg) {
 }
 
 /* ---------- my body: touch the right part ---------- */
-const BODYMAP = { head: [50, 14, 9, "head"], eye: [44, 22, 4.5, "eye"], ear: [31.5, 24, 5, "ear"], nose: [50, 27, 3.6, "nose"], mouth: [50, 33.5, 4.6, "mouth"], neck: [50, 43, 4, "neck"], shoulder: [35, 49, 5, "shoulder"], elbow: [22.5, 62, 5, "elbow"], hand: [16, 76, 6, "hand"], tummy: [50, 66, 9, "tummy"], knee: [42, 97, 5.5, "knee"], foot: [41, 117, 7, "foot"] };
+const BODYMAP = { head: [50, 13, 11, "head"], eye: [43.5, 21.5, 5, "eye"], ear: [30.5, 24, 6, "ear"], nose: [50, 27.5, 4, "nose"], mouth: [50, 34.5, 5.5, "mouth"], neck: [50, 43, 5, "neck"], shoulder: [35, 49, 6.5, "shoulder"], elbow: [22.5, 62, 7, "elbow"], hand: [15.5, 77, 8, "hand"], tummy: [50, 66, 12, "tummy"], knee: [42, 97, 7, "knee"], foot: [41, 117, 8.5, "foot"] };
 const BODYMAP_ART = '<g stroke="#2b2350" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">' +
   '<path d="M36 47Q28 52 23 62Q18 70 14 76" fill="none" stroke="#f3c59b" stroke-width="9"/><path d="M64 47Q72 52 77 62Q82 70 86 76" fill="none" stroke="#f3c59b" stroke-width="9"/>' +
   '<circle cx="15" cy="77" r="5.5" fill="#f3c59b"/><circle cx="85" cy="77" r="5.5" fill="#f3c59b"/>' +
@@ -270,8 +270,11 @@ function bodyTap(ctx, cfg) {
   const fig = el("div", "bfig", `<svg viewBox="0 0 100 124">${BODYMAP_ART}${zones}</svg>`);
   ctx.stage.replaceChildren(fig);
   fig.addEventListener("click", ev => {
-    const k = ev.target.dataset && ev.target.dataset.k;
-    if (!k || busy) return;
+    let k = ev.target.dataset && ev.target.dataset.k;
+    if (busy) return;
+    /* a tap anywhere on the face counts as the head; a tap on the child that misses every spot still gets an answer */
+    if (asks[r] === "head" && ["eye", "nose", "mouth", "ear"].includes(k)) k = "head";
+    if (!k) { if (ev.target.closest("svg") && ev.target.tagName !== "svg") { wrong(fig); say(`Find the ${asks[r]}.`); } return; }
     if (k !== asks[r]) { wrong(fig); return say(`That is the ${k}. Find the ${asks[r]}.`); }
     busy = true; sfx.good(); fig.querySelectorAll(`[data-k="${k}"]`).forEach(z => z.classList.add("hit")); say(`Yes! The ${k}.`); r++;
     ctx.later(() => { fig.querySelectorAll(".hit").forEach(z => z.classList.remove("hit")); busy = false; ask(); }, 1700);
@@ -312,7 +315,7 @@ function setClock(ctx, cfg) {
     ctx.pips(r, n);
     if (r >= n) return ctx.done();
     const th = rnd(1, 12), tm = pick(plan[r]);
-    let h = 12, m = 0, busy = false;
+    let h = th === 12 && tm === 0 ? 6 : 12, m = 0, busy = false;
     const face = el("div", "show clockset"), ctl = el("div", "row");
     const draw = () => face.innerHTML = clock(h, m);
     ctl.append(ib("🔴", "Hour", () => { if (busy) return; h = h % 12 + 1; draw(); sfx.pop(); }));
@@ -338,7 +341,7 @@ function graph(ctx, cfg) {
     const kinds = sample(["🚒", "🚜", "🚚", "🚗", "🚌", "🚂"], cfg.kinds), counts = sample(range(1, H), cfg.kinds), heights = kinds.map(() => 0);
     const pile = el("div", "gpile", shuffle(kinds.flatMap((k, i) => Array(counts[i]).fill(k))).map(e => `<span>${e}</span>`).join("")), chart = el("div", "gchart");
     chart.style.setProperty("--h", H);
-    let stage2 = false, busy = false;
+    let stage2 = false, busy = false, tick = 0;
     const most = Math.random() < .5, target = counts.indexOf(most ? Math.max(...counts) : Math.min(...counts));
     const cols = kinds.map((k, i) => {
       const col = el("div", "gcol"), cells = range(1, H).reverse().map(v => { const c = btn("gcell", "", () => { if (stage2 || busy) return; heights[i] = heights[i] === v ? v - 1 : v; paint(); sfx.pop(); say(String(heights[i])); check(); }, `${v}`); c.dataset.v = v; return c; });
@@ -352,9 +355,14 @@ function graph(ctx, cfg) {
     });
     function paint() { cols.forEach((cells, i) => cells.forEach(c => c.classList.toggle("on", +c.dataset.v <= heights[i]))); }
     function check() {
-      if (heights.some((h, i) => h !== counts[i])) return;
+      if (heights.some((h, i) => h !== counts[i])) {
+        /* every bar has been built but one is off: say so, and show which */
+        const mine = ++tick;
+        if (heights.every(h => h > 0)) ctx.later(() => { if (mine !== tick || stage2) return; const i = heights.findIndex((h, j) => h !== counts[j]); if (i < 0) return; wrong(cols[i][0].parentNode); say("Count this one again."); }, 2600);
+        return;
+      }
       stage2 = true; chart.classList.add("ask"); sfx.good();
-      ctx.later(() => ctx.prompt(`Great graph! Now tap the one there ${most ? "are the most" : "are the fewest"} of.`), 900);
+      ctx.later(() => ctx.prompt(`Great graph! Which one has the ${most ? "most" : "fewest"}? Tap it.`), 900);
     }
     ctx.stage.replaceChildren(pile, chart);
     ctx.prompt("Count each kind. Tap the boxes to build a bar for each one.");
@@ -429,7 +437,7 @@ addTo(3,
   A("play", "🚒", "Fire Truck Ladder", rescue, { ...rescueQ, floors: 3, n: 3 }),
   A("play", "🧩", "Jigsaw", jigsaw, { cols: 2, rows: 2, n: 2, ghost: true }),
   A("play", "🔍", "Spot the Difference", spotDiff, { cells: 6, diffs: 2, n: 3 }),
-  A("play", "🦴", "Sprout's Maze", maze, { size: 3, pics: ["🐶", "🦴"] }),
+  A("play", "🦴", "Sprout's Maze", maze, { size: 3, pics: ["🐶", "🦴"], say: "Help Sprout get to her bone." }),
   A("play", "🐧", "Move Like an Animal", moveBreak, { n: 3, times: 5 }),
   A("life", "🪥", "Getting Ready", ordering, steps(READY)),
   A("life", "🎒", "What Do We Pack?", quiz, { ...packQ, n: 5 }),
@@ -452,7 +460,7 @@ addTo(5,
   A("play", "🚒", "Fire Truck Ladder: Sums", rescue, { ...rescueSumQ, floors: 6, n: 4, numbers: true }),
   A("play", "🛣️", "Build the Road", roadBuild, { kind: "bends", gaps: 3, n: 3 }),
   A("play", "🦩", "Move Your Body", moveBreak, { n: 3, times: 10 }),
-  A("play", "🚜", "Digger Maze", maze, { size: 6, pics: ["🚜", "🪨"] }),
+  A("play", "🚜", "Digger Maze", maze, { size: 6, pics: ["🚜", "🪨"], say: "Drive the digger to the rocks." }),
   A("life", "🕐", "Set the Clock", setClock, { plan: [[0], [0], [0], [15, 30], [15, 45]] }),
   A("math", "🍕", "Equal Parts", quiz, { ...partQ(false), n: 6 }),
   A("math", "📊", "Picture Graph", graph, { kinds: 3, max: 5, n: 3 }),
