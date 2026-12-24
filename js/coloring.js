@@ -8,6 +8,9 @@
 const CRAYONS = [["red", "#e8433f"], ["orange", "#ff8c32"], ["yellow", "#ffd21f"], ["light green", "#8fd14f"], ["green", "#3fae58"], ["teal", "#22b0a8"], ["sky blue", "#6cc4f5"], ["blue", "#2f7fe0"],
   ["indigo", "#3d3aa6"], ["violet", "#8f4fd0"], ["pink", "#f77fb0"], ["peach", "#f6c9a0"], ["brown", "#91613c"], ["gray", "#9aa0a8"], ["black", "#2b2b33"], ["white", "#ffffff"]];
 
+/* a five-point star, big enough for a small finger to tap */
+const star = (x, y, r) => `<path d="M${range(0, 9).map(i => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; return `${(x + q * Math.cos(a)).toFixed(1)} ${(y + q * Math.sin(a)).toFixed(1)}`; }).join("L")}Z"/>`;
+
 /* ---- more level 2 pages (the first four of each book are in more.js) ---- */
 BOOKS.animals.push(
   ["bird", '<rect x="10" y="170" width="180" height="10"/><path d="M54 104L18 88L26 116L16 134L56 124Z"/><ellipse cx="100" cy="112" rx="48" ry="38"/><circle cx="150" cy="78" r="24"/><path d="M172 72L194 80L172 88Z"/><path d="M70 106Q100 80 128 112Q100 134 70 106Z"/><path class="ln" d="M92 148V170M110 148V170"/><circle class="dot" cx="156" cy="72" r="3.5"/>'],
@@ -28,7 +31,7 @@ BOOKS.garden.push(
   ["apple", ground(178) + '<rect x="97" y="56" width="6" height="34"/><ellipse cx="124" cy="60" rx="20" ry="9" transform="rotate(-25 124 60)"/><path d="M70 82C38 72 22 112 42 152C58 182 84 178 100 170C116 178 142 182 158 152C178 112 162 72 130 82C116 86 108 90 100 90C92 90 84 86 70 82Z"/>']
 );
 BOOKS.shapes.push(
-  ["rocket", '<circle cx="30" cy="40" r="7"/><circle cx="168" cy="70" r="7"/><circle cx="36" cy="120" r="7"/><path d="M70 110L40 162L70 148Z"/><path d="M130 110L160 162L130 148Z"/><path d="M82 140H118L100 188Z"/><path d="M100 14Q136 60 130 142H70Q64 60 100 14Z"/><circle cx="100" cy="76" r="16"/>'],
+  ["rocket", star(30, 40, 15) + star(168, 70, 15) + star(36, 120, 13) + star(166, 24, 11) + star(170, 176, 12) + '<path d="M70 110L40 162L70 148Z"/><path d="M130 110L160 162L130 148Z"/><path d="M82 140H118L100 188Z"/><path d="M100 14Q136 60 130 142H70Q64 60 100 14Z"/><circle cx="100" cy="76" r="16"/>'],
   ["ice cream cone", '<path d="M64 100H136L100 192Z"/><circle cx="78" cy="84" r="28"/><circle cx="122" cy="84" r="28"/><circle cx="100" cy="52" r="30"/><circle cx="100" cy="18" r="9"/><path class="ln" d="M76 116L112 162M124 116L88 162"/>'],
   ["kite", '<circle cx="30" cy="150" r="14"/><circle cx="50" cy="146" r="18"/><circle cx="72" cy="152" r="12"/><path d="M100 16L156 84H100Z"/><path d="M100 16L44 84H100Z"/><path d="M44 84L100 170V84Z"/><path d="M156 84L100 170V84Z"/><path class="ln" d="M100 170Q120 180 112 192"/><path d="M104 172L118 166L116 182Z"/>'],
   ["caterpillar", SUN + ground(160) + '<circle cx="36" cy="136" r="22"/><circle cx="72" cy="126" r="22"/><circle cx="108" cy="136" r="22"/><circle cx="142" cy="126" r="22"/><circle cx="172" cy="104" r="26"/><path class="ln" d="M164 80Q160 62 150 62M180 80Q186 62 196 64M164 114Q172 122 182 114"/><circle class="dot" cx="164" cy="98" r="3.5"/><circle class="dot" cx="180" cy="98" r="3.5"/>']
@@ -76,6 +79,29 @@ BOOKS.build.push(
 );
 BOOKS.go.push(
   ["busy road", CLOUD + ground(120) + '<rect x="-4" y="128" width="208" height="46"/><path class="ln" d="M6 151H30M50 151H74M94 151H118M138 151H162M182 151H200"/>' + part("apple tree", 16, 46, .4) + part("airplane", 96, 0, .42) + part("bus", 4, 86, .42) + part("car", 104, 96, .4), 3]
+);
+
+/* ---- a small step up for the 2 to 4 room: the same big shapes, with six to
+   eight parts to color instead of four or five ---- */
+BOOKS.animals.push(
+  ["kitten", ground(176) + '<path d="M138 152Q188 146 178 96Q174 82 164 92Q170 130 132 134Z"/><ellipse cx="100" cy="140" rx="46" ry="40"/><path d="M62 62L58 20L94 44Z"/><path d="M138 62L142 20L106 44Z"/><circle cx="100" cy="76" r="42"/><rect x="72" y="112" width="56" height="12" rx="6"/><path class="ln" d="M100 88V94M100 94Q92 102 86 96M100 94Q108 102 114 96M70 86H48M130 86H152"/><circle class="dot" cx="84" cy="70" r="4"/><circle class="dot" cx="116" cy="70" r="4"/>'],
+  ["owl", '<rect x="10" y="160" width="180" height="14" rx="7"/><ellipse cx="100" cy="102" rx="56" ry="64"/><path d="M48 84Q20 128 56 154Q66 120 48 84Z"/><path d="M152 84Q180 128 144 154Q134 120 152 84Z"/><circle cx="78" cy="74" r="20"/><circle cx="122" cy="74" r="20"/><path d="M91 90H109L100 108Z"/><circle class="dot" cx="78" cy="74" r="5"/><circle class="dot" cx="122" cy="74" r="5"/>']
+);
+BOOKS.go.push(
+  ["sailboat", SUN + '<path d="M28 122H172L150 164H50Z"/><path d="M-2 152Q24 140 50 152T100 152T150 152T202 152V202H-2Z"/><rect x="97" y="24" width="6" height="98"/><path d="M107 50L162 114H107Z"/><path d="M93 44L44 114H93Z"/><path d="M103 24H128L120 32L128 40H103Z"/>'],
+  ["helicopter", '<rect x="26" y="46" width="148" height="9" rx="4.5"/><rect x="96" y="55" width="8" height="14"/><path d="M122 94L186 82V100L126 118Z"/><circle cx="184" cy="90" r="14"/><ellipse cx="84" cy="106" rx="56" ry="40"/><path d="M38 102A46 34 0 0 1 84 72V102Z"/><rect x="36" y="160" width="104" height="9" rx="4.5"/><path class="ln" d="M64 143V160M108 144V160"/>']
+);
+BOOKS.build.push(
+  ["tow truck", ground(166) + '<rect x="14" y="118" width="110" height="26"/><path d="M96 118L34 62L46 52L114 118Z"/><path class="ln" d="M40 58V88"/><circle cx="40" cy="96" r="8"/><path d="M124 84H160L184 108V144H124Z"/><path d="M130 92H156L170 108H130Z"/>' + wheel(46, 150) + wheel(160, 150)]
+);
+BOOKS.garden.push(
+  ["watering can", ground(162) + '<path d="M62 102Q22 100 22 130Q22 158 62 154V142Q36 144 36 130Q36 114 62 114Z"/><path d="M128 122L176 74L186 86L128 148Z"/><rect x="60" y="92" width="70" height="70" rx="8"/><rect x="56" y="84" width="78" height="12" rx="6"/><circle cx="95" cy="130" r="14"/><circle cx="186" cy="112" r="6"/><circle cx="174" cy="134" r="6"/>'],
+  ["snail", SUN + ground(170) + '<circle cx="166" cy="128" r="22"/><rect x="24" y="146" width="150" height="24" rx="12"/><circle cx="88" cy="106" r="52"/><circle cx="88" cy="106" r="34"/><circle cx="88" cy="106" r="16"/><path class="ln" d="M160 108Q156 86 146 84M174 108Q180 86 190 86M160 134Q168 142 178 134"/><circle class="dot" cx="160" cy="122" r="3.5"/><circle class="dot" cx="176" cy="122" r="3.5"/>']
+);
+BOOKS.shapes.push(
+  ["lighthouse", '<circle cx="34" cy="34" r="18"/>' + ground(170) + '<path d="M76 72H124L136 170H64Z"/><path d="M72 104H128L132 138H68Z"/><rect x="80" y="44" width="40" height="28"/><path d="M70 44L100 16L130 44Z"/><path d="M90 170V152A10 10 0 0 1 110 152V170Z"/>'],
+  ["bucket and ball", SUN + ground(170) + '<path class="ln" d="M36 98Q66 50 96 98"/><path d="M30 104H102L94 170H38Z"/><rect x="26" y="96" width="80" height="13" rx="6.5"/><circle cx="148" cy="130" r="40"/><path d="M148 90Q118 130 148 170Q178 130 148 90Z"/>'],
+  ["night sky", '<path d="M70 20A52 52 0 1 0 122 96A42 42 0 0 1 70 20Z"/>' + star(150, 36, 20) + star(176, 96, 14) + star(128, 132, 18) + star(40, 150, 20) + star(92, 170, 13) + star(170, 168, 16)]
 );
 
 /* ---- color by number: which crayon each part takes, in drawing order.
