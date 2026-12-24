@@ -136,6 +136,18 @@ const STICKERS = [..."🐬🦋🌈🐙🍓🐼🐝🦁🐢🐳🦊🌻🐧🐸�
 store.stickers = store.stickers.filter(s => STICKERS.includes(s));
 const SHARE = ["Tell someone what you did!", "Can you show a grown-up?", "What will you try next?"];
 
+/* A little burst of colored dots from whatever the child just got right. */
+function burst(node) {
+  if (!node || !node.isConnected) return;
+  const r = node.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  ["#f2685f", "#ffd21f", "#22b0a8", "#8f6fe0", "#f77fb0", "#ee8420", "#5fb04a", "#3f9be8", "#ffd21f", "#f2685f"].forEach((c, i, a) => {
+    const d = el("i", "bdot"), ang = i / a.length * 6.283, far = 60 + Math.random() * 70;
+    d.style.cssText = `left:${x}px;top:${y}px;background:${c}`;
+    document.body.append(d);
+    const an = d.animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(ang) * far}px), calc(-50% + ${Math.sin(ang) * far}px)) scale(.3)`, opacity: 0 }], { duration: 620, easing: "cubic-bezier(.2,.7,.3,1)" });
+    an ? an.onfinish = () => d.remove() : d.remove();
+  });
+}
 function confetti() {
   for (let i = 0; i < 26; i++) {
     const c = el("div", "conf", pick(["🌸", "⭐", "🍃", "🎈", "🌼", "💜"]));
@@ -173,7 +185,8 @@ function playActivity(act, ageInfo, back) {
   /* The little ones get a picture-book screen: the game on top, Sprout and what
      to do in a strip along the bottom. The big ones get Sprout in a side panel. */
   root.classList.add(ageInfo.age <= 4 ? "dock" : "side");
-  if (act.eng) root.classList.add("g-" + act.eng, "a-" + act.area);
+  root.classList.add("g-" + (act.eng || "x"), "a-" + act.area);
+  if (!["coloring", "painting", "writingPad"].includes(act.eng)) root.classList.add("sc");
   const prompt = el("p", "prompt"), pips = el("div", "pips"), stage = el("div", "stage"), head = el("div", "phead"), foot = el("div", "pfoot"), ttl = el("h1");
   prompt.setAttribute("aria-live", "polite");
   ttl.textContent = act.name;

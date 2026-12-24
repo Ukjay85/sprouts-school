@@ -131,29 +131,49 @@ function town(gr) {
   screen(r, gr.color, false);
 }
 
+/* Things that grow beside the trail: drawn, so they match the game scenes. */
+const TRAIL_PAL = ["#f2685f", "#ee8420", "#ffd21f", "#5fb04a", "#22b0a8", "#3f9be8", "#8f6fe0", "#f77fb0"];
+const TRAIL_DECO = [
+  `<svg viewBox="0 0 60 80"><rect x="26" y="46" width="8" height="30" rx="3" fill="#a9703c"/><circle cx="30" cy="30" r="22" fill="#4fa63f"/><circle cx="18" cy="38" r="14" fill="#5fb04a"/><circle cx="43" cy="38" r="14" fill="#6cc04f"/><circle cx="24" cy="22" r="5" fill="#8ad66a" opacity=".7"/></svg>`,
+  `<svg viewBox="0 0 60 80"><path d="M30 78V44" stroke="#3f9a3c" stroke-width="5" stroke-linecap="round"/><path d="M30 62q-14-2-16-14q14 0 16 14zM30 66q14-2 16-14q-14 0-16 14z" fill="#5fb04a"/><g fill="#f77fb0"><circle cx="30" cy="16" r="9"/><circle cx="17" cy="26" r="9"/><circle cx="43" cy="26" r="9"/><circle cx="22" cy="40" r="9"/><circle cx="38" cy="40" r="9"/></g><circle cx="30" cy="29" r="8" fill="#ffd21f"/></svg>`,
+  `<svg viewBox="0 0 60 80"><path d="M30 6L50 40H38L54 64H6L22 40H10Z" fill="#3f9a56"/><path d="M30 6L40 23H20Z" fill="#58b56c"/><rect x="26" y="64" width="8" height="12" rx="2" fill="#a9703c"/></svg>`,
+  `<svg viewBox="0 0 60 80"><ellipse cx="30" cy="58" rx="27" ry="18" fill="#4fa63f"/><circle cx="16" cy="50" r="12" fill="#5fb04a"/><circle cx="42" cy="48" r="14" fill="#6cc04f"/><g><circle cx="14" cy="52" r="4" fill="#f2685f"/><circle cx="30" cy="44" r="4" fill="#ffd21f"/><circle cx="46" cy="54" r="4" fill="#8f6fe0"/><circle cx="26" cy="62" r="4" fill="#fff"/><circle cx="40" cy="66" r="4" fill="#f77fb0"/></g></svg>`,
+  `<svg viewBox="0 0 60 80"><path d="M30 78V40" stroke="#3f9a3c" stroke-width="5" stroke-linecap="round"/><path d="M30 60q-13-1-15-12q13 0 15 12z" fill="#5fb04a"/><g fill="#ffd21f"><ellipse cx="30" cy="10" rx="6" ry="10"/><ellipse cx="30" cy="42" rx="6" ry="10"/><ellipse cx="14" cy="26" rx="10" ry="6"/><ellipse cx="46" cy="26" rx="10" ry="6"/><ellipse cx="19" cy="15" rx="7" ry="7"/><ellipse cx="41" cy="15" rx="7" ry="7"/><ellipse cx="19" cy="37" rx="7" ry="7"/><ellipse cx="41" cy="37" rx="7" ry="7"/></g><circle cx="30" cy="26" r="10" fill="#8a5a2b"/></svg>`,
+  `<svg viewBox="0 0 60 80"><ellipse cx="30" cy="66" rx="24" ry="10" fill="#b9bfca"/><ellipse cx="24" cy="62" rx="14" ry="9" fill="#cfd4dc"/><path d="M48 78V60M52 78V64M8 78V62" stroke="#3f9a3c" stroke-width="3" stroke-linecap="round"/></svg>`
+];
+
 function trail(gr, k) {
   const A = areaOf(k), acts = gr.acts.filter(x => x.act.area === k), r = el("div", "tr"), head = el("div", "bkhead"), sc = el("div", "trscroll"), inner = el("div", "trin");
   head.append(btn("round", "⬅️", () => town(gr), "Back to town"), el("h1", "", `<span class="ic">${A.icon}</span>${A.title}`), ...starChip());
-  const STEP = 176, X0 = 120, pt = i => [X0 + i * STEP, 280 + 92 * Math.sin(i * 1.3)], W = X0 * 2 + (acts.length - 1) * STEP;
+  const STEP = 208, X0 = 140, H = 600, CY = 312, pt = i => [X0 + i * STEP, CY + 84 * Math.sin(i * 1.3)], W = X0 * 2 + (acts.length - 1) * STEP;
   let d = "", next = acts.findIndex(x => !isDone(x)), lv = 0;
   acts.forEach((_, i) => { const [x, y] = pt(i); if (!i) return d = `M${x} ${y}`; const [px, py] = pt(i - 1); d += `C${px + STEP / 2} ${py} ${x - STEP / 2} ${y} ${x} ${y}`; });
   inner.style.width = W + "px";
-  inner.innerHTML = `<svg width="${W}" height="520"><path d="${d}" fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e0c98a" stroke-width="26" stroke-linecap="round" stroke-dasharray="2 40"/></svg>`;
+  inner.innerHTML = `<svg width="${W}" height="${H}"><path d="${d}" fill="none" stroke="#3f8f3a" stroke-opacity=".35" stroke-width="76" stroke-linecap="round" transform="translate(0 7)"/><path d="${d}" fill="none" stroke="#c9a465" stroke-width="68" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f3deab" stroke-width="56" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 34"/></svg>`;
   acts.forEach((x, i) => {
     const [px, py] = pt(i);
-    if (i % 3 === 1) { const t = el("span", "trdeco", pick(["🌳", "🌼", "🌷", "🌲", "🌻"])); t.style.left = px + STEP / 2 + "px"; t.style.top = (py > 280 ? 96 : 452) + "px"; inner.append(t); }
+    const t = el("span", "trdeco", TRAIL_DECO[(i * 5 + 2) % TRAIL_DECO.length]);
+    t.style.left = px + STEP / 2 + "px"; t.style.top = (py > CY ? 96 + 26 * (i % 2) : 530 - 22 * (i % 2)) + "px"; inner.append(t);
     const s = btn("trstone" + (isDone(x) ? " done" : "") + (i === next ? " now" : ""), `<span class="ic">${x.act.icon}</span><span class="nm">${x.act.name}</span>`,
       () => playActivity(x.act, { ...x.a, color: gr.color }, () => trail(gr, k)), x.act.name);
-    s.style.left = px + "px"; s.style.top = py + "px";
+    s.style.left = px + "px"; s.style.top = py + "px"; s.style.setProperty("--k", TRAIL_PAL[i % TRAIL_PAL.length]);
     inner.append(s);
-    if (x.lv !== lv) { lv = x.lv; const f = el("span", "trflag", String(lv)); f.style.left = px - 58 + "px"; f.style.top = py - 58 + "px"; f.setAttribute("aria-label", "Level " + lv); inner.append(f); }
-    if (i === next) { const p = el("img", "trpup"); p.src = SPROUT; p.alt = ""; p.style.left = px + "px"; p.style.top = py - 62 + "px"; inner.append(p); }
+    if (x.lv !== lv) { lv = x.lv; const f = el("span", "trflag", String(lv)); f.style.left = px - 70 + "px"; f.style.top = py - 70 + "px"; f.setAttribute("aria-label", "Level " + lv); inner.append(f); }
+    if (i === next) { const p = el("img", "trpup"); p.src = SPROUT; p.alt = ""; p.style.left = px + "px"; p.style.top = py - 70 + "px"; inner.append(p); }
   });
   sc.append(inner);
   r.style.setProperty("--c", A.color);
   r.append(head, sc);
   screen(r, gr.color, false);
-  sc.scrollLeft = pt(Math.max(0, next))[0] - sc.clientWidth / 2;
+  /* The trail grows or shrinks to fill the height of the screen. */
+  const fit = center => {
+    if (!inner.isConnected) return removeEventListener("resize", onSize);
+    const z = Math.max(.55, Math.min(1.6, sc.clientHeight / H, sc.clientWidth / (STEP * 2.9)));
+    inner.style.zoom = z;
+    if (center) sc.scrollLeft = pt(Math.max(0, next))[0] * z - sc.clientWidth / 2;
+  }, onSize = () => fit(false);
+  fit(true);
+  addEventListener("resize", onSize);
 }
 
 function stickers() {

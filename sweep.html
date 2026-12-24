@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprout&#39;s School</title>
+<meta name="claude:search" content="Sprout&#39;s School is a colorful preschool learning app for ages 2 to 7. A child picks an age and chooses Montessori-style lessons and games from classroom shelves: letters, numbers, science, coloring books, matching, memory, mazes and a lined writing pad for tracing print and cursive letters. Also known as an early learning app, kindergarten games or toddler learning games.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&family=Playwrite+US+Trad&display=swap">
+<link rel="stylesheet" href="style.css?v=1798084186">
+</head>
+<body>
+<main id="app"></main>
+<script src="js/core.js?v=1798084186"></script>
+<script src="js/rigs.js?v=1798084186"></script>
+<script src="js/engines.js?v=1798084186"></script>
+<script src="js/more.js?v=1798084186"></script>
+<script src="js/coloring.js?v=1798084186"></script>
+<script src="js/writing.js?v=1798084186"></script>
+<script src="js/rooms.js?v=1798084186"></script>
+<script src="js/extra.js?v=1798084186"></script>
+<script src="js/games.js?v=1798084186"></script>
+<script src="js/play.js?v=1798084186"></script>
+<script src="js/lab.js?v=1798084186"></script>
+<script src="js/main.js?v=1798084186"></script>
+<style>*{animation:none!important;transition:none!important}</style><script>
+Element.prototype.animate=function(){};
+store.voice=false; store.sound=false; window.print=()=>{};
+const errs=[]; window.onerror=(m,src,l)=>{errs.push(m+'@'+l)};
+const all=[]; GROUPS.forEach((g,gi)=>g.acts.forEach(w=>all.push([gi,w])));
+const out=[]; let i=0;
+function step(){
+  if(i>=all.length){ const p=document.createElement('pre'); p.id='res'; p.textContent='N='+all.length+'\n'+out.join('\n')+'\nEND'; document.body.replaceChildren(p); return; }
+  const [gi,w]=all[i++]; errs.length=0;
+  try{ playActivity(w.act,{...w.a,color:GROUPS[gi].color},()=>{}); }catch(e){ errs.push('THROW '+e.message); }
+  setTimeout(()=>{
+    const f=[]; const de=document.documentElement;
+    if(w.act.eng!=='writingPad'){ if(de.scrollWidth>innerWidth+2) f.push('pageW+'+(de.scrollWidth-innerWidth)); if(de.scrollHeight>innerHeight+2) f.push('pageH+'+(de.scrollHeight-innerHeight)); }
+    const st=document.querySelector('.stage');
+    if(st && w.act.eng!=='writingPad'){ const r=st.getBoundingClientRect(); let worst=0,who='';
+      st.querySelectorAll('button,.opt,.card,.show,.big,.otile,.oslot,svg,.fact').forEach(e=>{ const b=e.getBoundingClientRect(); if(!b.width) return; const o=Math.max(r.left-b.left,b.right-r.right,r.top-b.top,b.bottom-r.bottom); if(o>worst){worst=o;who=e.className&&e.className.baseVal!==undefined?'svg':(e.className||e.tagName)} });
+      if(worst>6) f.push('out '+Math.round(worst)+' '+String(who).slice(0,24));
+      if(!st.children.length) f.push('EMPTY'); }
+    if(errs.length) f.push('ERR '+errs.join(';').slice(0,120));
+    if(f.length) out.push(gi+'|'+w.act.name+' ['+w.act.eng+'] '+f.join(', '));
+    step();
+  },250);
+}
+step();
+</script></body></html>

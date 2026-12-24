@@ -46,7 +46,9 @@ function lesson(ctx, cfg) {
     ctx.pips(i, total);
     ctx.stage.replaceChildren();
     ctx.prompt(it.name, it.say || `This is ${it.name}.`);
-    ctx.stage.append(el("div", "big popin", it.html));
+    const card = el("div", "big popin", it.html);
+    card.onclick = () => { sfx.pop(); say(it.name); card.animate([{ transform: "scale(1)" }, { transform: "scale(1.08) rotate(-2deg)" }, { transform: "scale(1)" }], 320); };
+    ctx.stage.append(card);
     if (it.fact) { ctx.stage.append(el("p", "fact", it.fact)); ctx.prompt(it.name, `${it.name}. ${it.fact}`); }
     ctx.stage.append(ib("➡️", "Next", () => { i++; sfx.pop(); meet(); }));
   }
@@ -89,7 +91,7 @@ function quiz(ctx, cfg) {
       const b = btn("opt " + (o.cls || ""), o.html, () => {
         if (locked) return;
         if (o.ok) {
-          locked = true; b.classList.add("right"); sfx.good();
+          locked = true; b.classList.add("right"); sfx.good(); burst(b);
           if (q.flash) showEl.innerHTML = q.show;
           if (q.yes) say(q.yes);
           i++; ctx.later(next, q.yes ? 2100 : 900);
@@ -155,22 +157,31 @@ function ordering(ctx, cfg) {
   (function round() {
     ctx.pips(r, n);
     if (r >= n) return ctx.done();
-    const q = cfg.make(r);
+    const q = cfg.make(r), N = q.items.length;
     let want = 0;
-    const tray = el("div", "traybox " + (cfg.tower ? "tower" : "")), src = el("div", "row");
+    const wrap = el("div", "ord"), strip = el("div", "ostrip"), src = el("div", "osrc");
+    wrap.style.setProperty("--n", N);
+    const kind = h => /^<small/.test(h) ? " txt" : /</.test(h) ? "" : h.length > 3 && /^[\w' ]+$/.test(h) ? " txt" : /^\d{2,}$/.test(h) ? " num2" : "";
+    if (q.items.some(h => kind(h) === " txt")) { wrap.classList.add("words"); wrap.style.setProperty("--n", Math.min(N, 4)); }
+    const slots = q.items.map((_, i) => { const s = el("div", "oslot", `<b>${i + 1}</b>`); strip.append(s); return s; });
     shuffle(q.items.map((html, k) => ({ html, k }))).forEach(it => {
-      const b = btn("tile " + (cfg.tower ? "cube" : ""), it.html, () => {
+      const b = btn("otile" + kind(it.html), it.html, () => {
         if (b.classList.contains("used")) return;
         if (it.k !== want) return wrong(b);
+        const slot = slots[want], from = b.getBoundingClientRect(), put = el("div", "otile set" + kind(it.html), it.html);
         want++; sfx.pop();
         b.classList.add("used");
-        tray.append(el("div", "tile popin", it.html));
+        slot.classList.add("full"); slot.append(put);
+        const to = put.getBoundingClientRect();
+        put.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(1.08)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.3,1.3,.5,1)" });
+        ctx.later(() => burst(slot), 300);
         if (q.names) say(q.names[it.k]);
-        if (want === q.items.length) { r++; sfx.good(); ctx.later(round, 1800); }
-      }, q.names ? q.names[it.k] : cfg.tower ? "Block, size " + (q.items.length - it.k) : "");
+        if (want === N) { r++; ctx.later(() => { sfx.good(); strip.classList.add("win"); }, 500); ctx.later(round, 2200); }
+      }, q.names ? q.names[it.k] : "");
       src.append(b);
     });
-    ctx.stage.replaceChildren(tray, src);
+    wrap.append(strip, src);
+    ctx.stage.replaceChildren(wrap);
     ctx.prompt(q.say);
   })();
 }
@@ -614,4 +625,94 @@ function painting(ctx) {
   row.append(ib("🧽", "Clear", () => g.clearRect(0, 0, W, H)));
   all[0].classList.add("on");
   ctx.stage.append(cv, row); ctx.prompt("Paint anything you like!"); ctx.freeplay();
+}
+
+/* ---- pink tower: build it biggest first, a bird lands on top, then knock it down.
+   The second round is a rainbow tower (little ones) or a staircase a ball bounces down. ---- */
+const BLOCK_PAL = ["#f2685f", "#ee8420", "#ffd21f", "#5fb04a", "#22b0a8", "#3f9be8", "#8f6fe0", "#f77fb0"];
+function towerGame(ctx, cfg) {
+  const n = cfg.n, modes = n >= 5 ? ["tower", "stairs"] : ["tower", "rainbow"];
+  let r = 0;
+  (function round() {
+    ctx.pips(r, modes.length);
+    if (r >= modes.length) return ctx.done();
+    const mode = modes[r], stairs = mode === "stairs", box = el("div", "twr"), mat = el("span", "twmat");
+    ctx.stage.replaceChildren(box); box.append(mat);
+    ctx.prompt(mode === "tower" ? "Build the tower. Start with the biggest block!" : stairs ? "Build the stairs. Start with the shortest block!" : "Now a rainbow tower. Biggest block first!");
+    let want = 0, hinted = 0, over = false, W = 0, H = 0, by = 0, sz = [];
+    const order = shuffle(range(0, n - 1)), ratio = k => 1 - k * (.64 / (n - 1)), flat = n > 6 ? .6 : .8;
+    const blocks = order.map(k => {
+      const b = btn("tb", "", () => {
+        if (b.classList.contains("set") || over) return;
+        if (k !== want) { wrong(b); if (Date.now() - hinted > 2500) { hinted = Date.now(); say(stairs ? "Find a shorter block." : "Find a bigger block."); } return; }
+        want++; sfx.pop(); b.classList.add("set"); b.style.left = sz[k].x + "px"; b.style.top = sz[k].y + "px"; b.style.zIndex = 5;
+        ctx.later(() => burst(b), 350);
+        if (want === n) ctx.later(finish, 700);
+      }, stairs ? "Block, height " + (k + 1) : "Block, size " + (n - k));
+      b.style.setProperty("--k", mode === "tower" ? "#f58bb4" : BLOCK_PAL[k % BLOCK_PAL.length]);
+      b.k = k; box.append(b);
+      return b;
+    });
+    /* Work out every size and place from the room we have; runs again if the screen changes. */
+    function layout() {
+      if (over || !box.isConnected) return;
+      W = box.clientWidth || innerWidth; H = box.clientHeight || 420;
+      const tall = W < H * .9, cx = W / 2, room = (by = tall ? H * .54 : H * .66) - 54;
+      if (stairs) {
+        const bw = Math.min(W * (tall ? .9 : .4) / n, 92), hm = Math.min(room * .7, H * .27);
+        sz = range(0, n - 1).map(k => ({ w: bw - 4, h: hm * ratio(n - 1 - k), x: cx - n * bw / 2 + k * bw + 2 }));
+      } else {
+        const big = Math.min(room / (flat * .68 * n), W * (tall ? .3 : .2), 200);
+        sz = range(0, n - 1).map(k => ({ w: big * ratio(k), h: big * ratio(k) * flat }));
+        sz.forEach(z => z.x = cx - z.w / 2);
+      }
+      let y = by; sz.forEach(z => { z.y = stairs ? by - z.h : (y -= z.h); });
+      const half = stairs ? (sz[n - 1].x + sz[n - 1].w - cx) : sz[0].w / 2;
+      box.style.setProperty("--fl", (by - 40) / H * 100 + "%");
+      mat.style.cssText = `left:${cx - half - 26}px;top:${by}px;width:${half * 2 + 52}px`;
+      /* loose blocks wait on the floor: beside the tower on wide screens, below it on tall ones */
+      const maxH = Math.max(...sz.map(z => z.h)), zones = tall ? [[W * .04, W * .96]] : [[W * .03, cx - half - 44], [cx + half + 44, W * .97]];
+      const rows = tall ? range(1, 3).map(i => Math.min(H - 4, by + 26 + i * (maxH + 12))) : [by + 8, H - 8];
+      const cur = rows.map(() => zones.map(z => z[0]));
+      blocks.forEach(b => {
+        const z = sz[b.k];
+        b.style.width = z.w + "px"; b.style.height = z.h + "px";
+        let spot = null;
+        rows.forEach((ry, ri) => zones.forEach((zn, zi) => { if (!spot && cur[ri][zi] + z.w <= zn[1]) spot = [ri, zi]; }));
+        if (!spot) spot = [rows.length - 1, zones.length - 1];
+        const [ri, zi] = spot, hx = Math.min(cur[ri][zi], W - z.w - 4);
+        cur[ri][zi] += z.w + 12;
+        if (b.classList.contains("set")) { b.style.left = z.x + "px"; b.style.top = z.y + "px"; }
+        else { b.style.left = hx + "px"; b.style.top = rows[ri] - z.h + "px"; b.style.zIndex = ri + 1; }
+      });
+    }
+    layout();
+    if (window.ResizeObserver) { const ro = new ResizeObserver(layout); ro.observe(box); ctx.onExit && ctx.onExit(() => ro.disconnect()); }
+    function finish() {
+      sfx.good();
+      if (stairs) {
+        const ball = el("span", "twball", "⚽"); box.append(ball);
+        const hop = k => { const z = sz[k]; ball.style.left = z.x + z.w / 2 + "px"; ball.style.top = z.y + "px"; };
+        hop(n - 1);
+        ctx.prompt("Stairs! Watch the ball bounce down.");
+        range(1, n - 1).forEach(j => ctx.later(() => { hop(n - 1 - j); sfx.pop(); }, 500 + j * 330));
+        ctx.later(() => { r++; round(); }, 1400 + n * 330);
+        return;
+      }
+      const bird = el("span", "twbird", "🐦"), top = sz[n - 1]; box.append(bird);
+      bird.style.left = W + 40 + "px"; bird.style.top = "0px";
+      ctx.later(() => { bird.style.left = top.x + top.w / 2 + "px"; bird.style.top = top.y + "px"; }, 60);
+      ctx.prompt("You built it! Tap the tower to knock it down.");
+      box.classList.add("ready");
+      const crash = () => {
+        if (over || !box.isConnected) return; over = true; box.classList.remove("ready"); sfx.pop();
+        bird.style.left = -80 + "px"; bird.style.top = "-40px";
+        blocks.forEach(b => { const z = sz[b.k], dir = b.k % 2 ? 1 : -1; b.style.left = Math.max(4, Math.min(W - z.w - 4, z.x + dir * (30 + Math.random() * W * .3))) + "px"; b.style.top = by - z.h + 20 + (b.k % 3) * 14 + "px"; b.style.transform = `rotate(${dir * rnd(20, 200)}deg)`; });
+        range(1, 3).forEach(j => ctx.later(sfx.pop, j * 130));
+        ctx.later(() => { r++; round(); }, 1900);
+      };
+      ctx.later(() => { box.onclick = crash; }, 500);
+      ctx.later(crash, 9000);
+    }
+  })();
 }
