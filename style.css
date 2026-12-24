@@ -1017,14 +1017,22 @@ svg.rig { width: 1.5em; height: auto; display: inline-block; vertical-align: -.2
 .cpan svg { display: block; width: 100%; height: 100%; }
 .cpan.stir { animation: cstir .6s; }
 @keyframes cstir { 30% { transform: translate(-32.3%, -50%) rotate(-9deg); } 70% { transform: translate(-32.3%, -50%) rotate(9deg); } }
-.cfood { position: absolute; left: 32.3%; top: 50%; width: 48%; transform: translate(-50%, -50%); display: flex; flex-wrap: wrap; justify-content: center; font-size: calc(var(--sh) * .23); line-height: 1; pointer-events: none; transition: filter 1s; }
-.cfood.cooked { filter: sepia(.4) saturate(1.3) brightness(.9); }
-.cfood.sizz span { animation: csizz .28s ease-in-out infinite alternate; }
-.cfood.sizz span:nth-child(2n) { animation-delay: .14s; }
-@keyframes csizz { to { transform: translateY(-3px) rotate(6deg); } }
+.cfood { position: absolute; left: 32.3%; top: 50%; width: 45.5%; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; transition: filter 1s; }
+.mix { display: block; width: 100%; height: 100%; overflow: visible; }
+.mix .pw { transition: transform .55s ease-out; }
+.mix .pc { transform-box: fill-box; transform-origin: center; }
+.cfood.cooked { filter: sepia(.32) saturate(1.35) brightness(.9) contrast(1.06); }
+.cfood.sizz .pw:nth-child(3n) .pc { animation: csizz .28s ease-in-out infinite alternate; }
+.cfood.sizz .pw:nth-child(6n) .pc { animation-delay: .14s; }
+@keyframes csizz { to { transform: translateY(-.8px) rotate(8deg); } }
+.csteam { position: absolute; left: 20%; top: 26%; width: 7%; aspect-ratio: 1 / 2.4; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,255,255,.85), rgba(255,255,255,0) 70%); opacity: 0; pointer-events: none; }
+.csteam:nth-of-type(2) { left: 31%; top: 20%; } .csteam:nth-of-type(3) { left: 40%; top: 28%; }
+.cfood.sizz ~ .csteam { animation: csteam 1.6s ease-out infinite; }
+.cfood.sizz ~ .csteam:nth-of-type(2) { animation-delay: .5s; } .cfood.sizz ~ .csteam:nth-of-type(3) { animation-delay: 1s; }
+@keyframes csteam { 0% { opacity: 0; transform: translateY(20%) scaleX(.8); } 30% { opacity: .8; } 100% { opacity: 0; transform: translateY(-110%) scaleX(1.5); } }
 .cplate { position: absolute; right: 4%; top: 52%; height: 58%; aspect-ratio: 1; transform: translateY(-50%) scale(0); border-radius: 50%; background: radial-gradient(circle, #fff 0 50%, #d9f0ff 52% 100%); border: 4px solid var(--ink); display: flex; flex-wrap: wrap; align-content: center; justify-content: center; font-size: calc(var(--sh) * .13); line-height: 1; transition: transform .4s; }
 .cplate.show { transform: translateY(-50%) scale(1); }
-.cplate span { filter: sepia(.4) saturate(1.3) brightness(.9); }
+.cplate svg.mix { width: 88%; height: 88%; filter: sepia(.32) saturate(1.35) brightness(.9) contrast(1.06); }
 .cmeter { position: absolute; top: 7px; left: 60%; right: 4%; height: 14px; background: #fff; border: 3px solid var(--ink); border-radius: 9px; overflow: hidden; }
 .cmeter b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd21f, #43b05c); }
 .cknobs { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; flex: none; }

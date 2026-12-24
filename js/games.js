@@ -267,20 +267,21 @@ const INGREDIENTS = {
   corn: ING('<path d="M30 4C40 4 44 20 44 34S38 54 30 54S16 48 16 34S20 4 30 4Z" fill="#ffd21f"/><path d="M23 12V46M30 8V50M37 12V46M18 22H42M17 32H43M19 42H41" stroke-width="1.6" opacity=".6"/><path d="M16 34C8 38 8 50 18 56Q26 56 30 54Q20 50 16 34ZM44 34C52 38 52 50 42 56Q34 56 30 54Q40 50 44 34Z" fill="#3fae58"/>'),
   broccoli: ING('<path d="M24 34H36L38 54H22Z" fill="#8fd36b"/><path d="M12 34A9 9 0 0 1 12 18A10 10 0 0 1 28 10A10 10 0 0 1 46 14A9 9 0 0 1 50 32A8 8 0 0 1 40 38H20A8 8 0 0 1 12 34Z" fill="#3fae58"/><path d="M22 20Q26 16 30 18M36 22Q40 20 42 24" stroke-width="2.2" opacity=".6"/>')
 };
-/* how each ingredient looks once it is in the pan: cracked, sliced, shredded or scooped */
-const CHOPPED = {
-  egg: ING('<path d="M10 32C6 20 16 10 28 12S44 8 52 20S56 40 46 48S28 54 18 50S13 42 10 32Z" fill="#fff"/><circle cx="31" cy="31" r="10" fill="#ffb81f"/><path d="M26 27Q28 24 31 24" stroke="#fff" stroke-width="2.6"/>'),
-  butter: ING('<path d="M6 40C4 30 14 26 24 28S44 24 52 32S56 48 44 50S10 52 6 40Z" fill="#fff3b8" stroke-width="2.4"/><path d="M18 26L30 18H46L34 26Z" fill="#fff0a6"/><path d="M18 26H34V38H18Z" fill="#ffd84a"/><path d="M34 26L46 18V30L34 38Z" fill="#f0bd1e"/>'),
-  cheese: ING('<path d="M8 20Q18 12 26 22" stroke-width="8"/><path d="M8 20Q18 12 26 22" stroke="#ffc531" stroke-width="4"/><path d="M30 12Q40 18 52 12" stroke-width="8"/><path d="M30 12Q40 18 52 12" stroke="#ffc531" stroke-width="4"/><path d="M10 38Q22 30 30 40" stroke-width="8"/><path d="M10 38Q22 30 30 40" stroke="#ffc531" stroke-width="4"/><path d="M34 30Q44 38 54 30" stroke-width="8"/><path d="M34 30Q44 38 54 30" stroke="#ffc531" stroke-width="4"/><path d="M16 52Q28 44 44 52" stroke-width="8"/><path d="M16 52Q28 44 44 52" stroke="#ffc531" stroke-width="4"/>'),
-  tomato: ING('<circle cx="20" cy="20" r="12" fill="#e8433f"/><circle cx="20" cy="20" r="7.5" fill="#ff8f86" stroke-width="1.6"/><path d="M17 18v4M23 18v4" stroke="#fff3c9" stroke-width="2.2"/><circle cx="42" cy="26" r="12" fill="#e8433f"/><circle cx="42" cy="26" r="7.5" fill="#ff8f86" stroke-width="1.6"/><path d="M39 24v4M45 24v4" stroke="#fff3c9" stroke-width="2.2"/><circle cx="26" cy="44" r="12" fill="#e8433f"/><circle cx="26" cy="44" r="7.5" fill="#ff8f86" stroke-width="1.6"/><path d="M23 42v4M29 42v4" stroke="#fff3c9" stroke-width="2.2"/>'),
-  onion: ING('<circle cx="20" cy="22" r="10" stroke-width="8.5"/><circle cx="20" cy="22" r="10" stroke="#d9a8ee" stroke-width="3.5"/><circle cx="40" cy="24" r="8" stroke-width="8.5"/><circle cx="40" cy="24" r="8" stroke="#d9a8ee" stroke-width="3.5"/><circle cx="30" cy="42" r="11" stroke-width="8.5"/><circle cx="30" cy="42" r="11" stroke="#d9a8ee" stroke-width="3.5"/>'),
-  carrot: ING('<circle cx="18" cy="20" r="10" fill="#ff8c32"/><circle cx="18" cy="20" r="4.5" fill="#ffb469" stroke-width="1.6"/><circle cx="42" cy="20" r="10" fill="#ff8c32"/><circle cx="42" cy="20" r="4.5" fill="#ffb469" stroke-width="1.6"/><circle cx="30" cy="36" r="10" fill="#ff8c32"/><circle cx="30" cy="36" r="4.5" fill="#ffb469" stroke-width="1.6"/><circle cx="14" cy="44" r="10" fill="#ff8c32"/><circle cx="14" cy="44" r="4.5" fill="#ffb469" stroke-width="1.6"/><circle cx="46" cy="46" r="10" fill="#ff8c32"/><circle cx="46" cy="46" r="4.5" fill="#ffb469" stroke-width="1.6"/>'),
-  mushroom: ING('<g transform="translate(18 22) rotate(-15)"><path d="M-4 0H4L5 11H-5Z" fill="#fff6e0"/><path d="M-12 1C-12 -8 -6 -12 0 -12S12 -8 12 1Z" fill="#e0c9a0"/></g><g transform="translate(42 22) rotate(18)"><path d="M-4 0H4L5 11H-5Z" fill="#fff6e0"/><path d="M-12 1C-12 -8 -6 -12 0 -12S12 -8 12 1Z" fill="#e0c9a0"/></g><g transform="translate(30 44) rotate(0)"><path d="M-4 0H4L5 11H-5Z" fill="#fff6e0"/><path d="M-12 1C-12 -8 -6 -12 0 -12S12 -8 12 1Z" fill="#e0c9a0"/></g>'),
-  potato: ING('<rect x="10" y="10" width="16" height="16" rx="4" fill="#e6c48a" transform="rotate(10 18 18)"/><rect x="34" y="12" width="16" height="16" rx="4" fill="#e6c48a" transform="rotate(-12 42 20)"/><rect x="20" y="30" width="16" height="16" rx="4" fill="#e6c48a" transform="rotate(25 28 38)"/><rect x="40" y="36" width="16" height="16" rx="4" fill="#e6c48a" transform="rotate(5 48 44)"/><rect x="4" y="38" width="16" height="16" rx="4" fill="#e6c48a" transform="rotate(-8 12 46)"/>'),
-  rice: ING('<path d="M6 44C8 26 20 16 30 16S52 26 54 44Q30 52 6 44Z" fill="#fff"/><path d="M18 30L22 32M30 24L34 26M40 32L44 33M26 38L30 39M36 42L40 42M14 40L18 41" stroke-width="2.2"/>'),
-  corn: ING('<path d="M14 12C20 12 20 23 14 24C8 23 8 12 14 12Z" fill="#ffd21f" stroke-width="2.2" transform="rotate(20 14 18)"/><path d="M30 8C36 8 36 19 30 20C24 19 24 8 30 8Z" fill="#ffd21f" stroke-width="2.2" transform="rotate(-10 30 14)"/><path d="M46 14C52 14 52 25 46 26C40 25 40 14 46 14Z" fill="#ffd21f" stroke-width="2.2" transform="rotate(30 46 20)"/><path d="M20 28C26 28 26 39 20 40C14 39 14 28 20 28Z" fill="#ffd21f" stroke-width="2.2" transform="rotate(-25 20 34)"/><path d="M38 28C44 28 44 39 38 40C32 39 32 28 38 28Z" fill="#ffd21f" stroke-width="2.2" transform="rotate(10 38 34)"/><path d="M12 42C18 42 18 53 12 54C6 53 6 42 12 42Z" fill="#ffd21f" stroke-width="2.2" transform="rotate(5 12 48)"/><path d="M30 44C36 44 36 55 30 56C24 55 24 44 30 44Z" fill="#ffd21f" stroke-width="2.2" transform="rotate(-15 30 50)"/><path d="M48 42C54 42 54 53 48 54C42 53 42 42 48 42Z" fill="#ffd21f" stroke-width="2.2" transform="rotate(25 48 48)"/>'),
-  broccoli: ING('<g transform="translate(18 22) scale(1.1)"><path d="M-3 4H3L4 13H-4Z" fill="#8fd36b"/><path d="M-9 4A5 5 0 0 1 -8 -5A6 6 0 0 1 0 -10A6 6 0 0 1 8 -5A5 5 0 0 1 9 4Z" fill="#3fae58"/></g><g transform="translate(42 22) scale(1.0)"><path d="M-3 4H3L4 13H-4Z" fill="#8fd36b"/><path d="M-9 4A5 5 0 0 1 -8 -5A6 6 0 0 1 0 -10A6 6 0 0 1 8 -5A5 5 0 0 1 9 4Z" fill="#3fae58"/></g><g transform="translate(30 44) scale(1.2)"><path d="M-3 4H3L4 13H-4Z" fill="#8fd36b"/><path d="M-9 4A5 5 0 0 1 -8 -5A6 6 0 0 1 0 -10A6 6 0 0 1 8 -5A5 5 0 0 1 9 4Z" fill="#3fae58"/></g>')
+/* in the pan the food is loose pieces, scattered and mixed together: [how many, one piece] */
+const PIECES = {
+  rice: [60, () => '<ellipse rx="2.7" ry="1.25" fill="#fff" stroke-width=".8"/>'],
+  egg: [12, i => `<path d="M-5.5 0C-6-4-1-6 3-4.5S7 1 4.5 4S-4.5 5-5.5 0Z" fill="${i % 3 ? "#ffd95a" : "#fff6dc"}"/><path d="M-3-1.5Q-1-3.5 2-2.5" stroke="#fff" stroke-width="1.1" opacity=".8"/>`],
+  butter: [5, i => i ? '<path d="M-8 0C-9-5-2-7 3-6S10-1 7 4S-6 6-8 0Z" fill="rgba(255,232,120,.72)" stroke-width=".7"/><path d="M-4-2Q0-4 4-2" stroke="#fff" stroke-width="1.2" opacity=".8"/>' : '<rect x="-4.5" y="-3.5" width="9" height="7" rx="1.6" fill="#ffd84a"/><path d="M-3-1.5H2" stroke="#fff6c0" stroke-width="1.3"/>'],
+  cheese: [14, () => '<path d="M-6 1Q0-4 6 1" stroke-width="3.8"/><path d="M-6 1Q0-4 6 1" stroke="#ffc531" stroke-width="2.1"/>'],
+  tomato: [9, () => '<path d="M-6 2.5A6.2 6.2 0 0 1 6 2.5Z" fill="#e8433f"/><path d="M-3.6 1.4A3.8 3.8 0 0 1 3.6 1.4" stroke="#ff9d94" stroke-width="1.4"/><path d="M-1.4 0v1M1.4 0v1" stroke="#fff3c9" stroke-width="1"/>'],
+  onion: [11, () => '<path d="M-5 2A5 5 0 0 1 5 2" stroke-width="4.2"/><path d="M-5 2A5 5 0 0 1 5 2" stroke="#ecd0f7" stroke-width="2.3"/>'],
+  carrot: [10, () => '<circle r="4.7" fill="#ff8c32"/><circle r="2" fill="#ffb469" stroke-width=".8"/><path d="M-3.2-1.6Q-1.6-3.4 1-3.4" stroke="#ffd0a0" stroke-width="1"/>'],
+  mushroom: [8, () => '<path d="M-2.2 0H2.2L2.8 6H-2.8Z" fill="#fff6e0"/><path d="M-6.5.5C-6.5-5-3-7 0-7S6.5-5 6.5.5Z" fill="#dcc39a"/><path d="M-4-2.5Q-2-5 1.5-5" stroke="#fff3dc" stroke-width="1.1"/>'],
+  potato: [10, () => '<rect x="-4.2" y="-4.2" width="8.4" height="8.4" rx="1.6" fill="#e9c98f"/><path d="M-2.6 2.8H2.6M2.8-2V2" stroke="#b9853f" stroke-width="1.3"/>'],
+  corn: [26, () => '<path d="M0-2.8C2.8-2.8 2.8 2.4 0 2.8C-2.8 2.4-2.8-2.8 0-2.8Z" fill="#ffd21f" stroke-width=".9"/>'],
+  broccoli: [8, () => '<path d="M-1.6 2H1.6L2.2 7H-2.2Z" fill="#8fd36b"/><path d="M-5.6 2A3.2 3.2 0 0 1-5-3.4A3.8 3.8 0 0 1 0-6.4A3.8 3.8 0 0 1 5-3.4A3.2 3.2 0 0 1 5.6 2Z" fill="#3fae58"/><path d="M-2.5-2.5Q-1-4 1-3.5" stroke="#8fd36b" stroke-width="1"/>']
 };
+const scatter = g => { const q = 26 * Math.sqrt(Math.random()), a = Math.random() * 6.283; g.style.transform = `translate(${(q * Math.cos(a)).toFixed(1)}px,${(q * Math.sin(a)).toFixed(1)}px) rotate(${rnd(0, 359)}deg) scale(${(.7 + Math.random() * .25).toFixed(2)})`; };
 const RECIPES = [
   ["cheesy eggs", ["egg", "butter", "cheese"], 2], ["tomato eggs", ["egg", "tomato", "onion"], 2], ["veggie rice", ["rice", "carrot", "corn"], 3],
   ["mushroom rice", ["rice", "mushroom", "onion"], 3], ["fried potatoes", ["potato", "butter", "onion"], 3], ["cheesy potatoes", ["potato", "cheese", "broccoli"], 2],
@@ -297,7 +298,7 @@ function stove(ctx, cfg) {
     const [name, need, target] = recs[r], want = cfg.free ? 3 : need.length;
     const card = el("div", "corder", cfg.free ? `<span>🧾</span><span class="ht">Pick ${want}</span><span class="ht">🔥 ${HEAT[target]}</span>` : `<span>🧾</span>${need.map(k => `<span>${INGREDIENTS[k]}</span>`).join("")}<span class="ht">🔥 ${HEAT[target]}</span>`);
     const top = el("div", "cstove", '<div class="cburner"></div><div class="cmeter"><b></b></div><div class="cplate"></div>');
-    const pan = btn("cpan", PAN_SVG + '<span class="cfood"></span>', onPan, "Pan"), food = pan.querySelector(".cfood"), plate = top.querySelector(".cplate"), bar = top.querySelector(".cmeter b");
+    const pan = btn("cpan", PAN_SVG + '<span class="cfood"><svg class="mix" viewBox="-34 -34 68 68" fill="none" stroke="#2b2350" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><circle r="32" fill="rgba(255,214,110,.14)" stroke="none"/></svg></span><i class="csteam"></i><i class="csteam"></i><i class="csteam"></i>', onPan, "Pan"), food = pan.querySelector(".cfood"), plate = top.querySelector(".cplate"), bar = top.querySelector(".cmeter b"), mix = food.firstChild;
     const knobs = el("div", "cknobs"), knob = el("div", "cknob", "<i></i>"), shelf = el("div", "cshelf"), added = [];
     let phase = 0, lvl = 0, prog = 0, stirred = !cfg.stir, waitStir = false, nag = 0;
     top.append(pan); top.dataset.heat = 0; knobs.append(knob);
@@ -313,9 +314,9 @@ function stove(ctx, cfg) {
     }
     function onPan() {
       if (phase === 0) { phase = 1; pan.classList.add("on"); sfx.soft(); ctx.prompt(`Turn the knob to ${HEAT[target]}.`); return mark(); }
-      if (phase === 3 && waitStir) { waitStir = false; stirred = true; sfx.pop(); pan.classList.add("stir"); ctx.later(() => pan.classList.remove("stir"), 600); return ctx.prompt("Sizzle! Watch it cook."); }
+      if (phase === 3 && waitStir) { waitStir = false; stirred = true; sfx.pop(); mix.querySelectorAll(".pw").forEach(scatter); pan.classList.add("stir"); ctx.later(() => pan.classList.remove("stir"), 600); return ctx.prompt("Sizzle! Watch it cook."); }
       if (phase === 5) {
-        phase = 6; plate.append(...food.children); food.className = "cfood"; sfx.good(); r++;
+        phase = 6; plate.append(mix); food.className = "cfood"; sfx.good(); r++;
         say(cfg.free ? "Yum! Your own recipe!" : `Yum! ${name[0].toUpperCase() + name.slice(1)}!`);
         return void ctx.later(round, 2400);
       }
@@ -335,7 +336,9 @@ function stove(ctx, cfg) {
       const b = btn("cing", pic, () => {
         if (phase !== 2 || added.includes(k)) return void (phase === 2 || wrong(b));
         if (!cfg.free && !need.includes(k)) { wrong(b); return say("That is not in this recipe."); }
-        added.push(k); b.classList.add("used"); food.append(el("span", "", CHOPPED[k])); sfx.pop();
+        added.push(k); b.classList.add("used"); /* drop the pieces in among what is already there, so everything ends up mixed */
+        const [cnt, piece] = PIECES[k];
+        range(0, cnt - 1).forEach(i => { const kids = mix.children, ref = kids[rnd(0, kids.length - 1)]; ref.insertAdjacentHTML("afterend", `<g class="pw"><g class="pc">${piece(i)}</g></g>`); scatter(ref.nextElementSibling); }); sfx.pop();
         if (added.length === want) { phase = 3; ctx.prompt("Sizzle! Watch it cook."); tick(); }
       }, k);
       shelf.append(b);
