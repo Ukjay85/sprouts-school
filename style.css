@@ -920,3 +920,14 @@ svg.rig { width: 1.5em; height: auto; display: inline-block; vertical-align: -.2
 /* Shape Builder for 5-7: one solid shadow of the whole picture, no outline for each piece */
 .pzboard.sil .pzslot:not(.full) svg { stroke: none !important; fill: #c3cbe0 !important; }
 .xylo ~ .again { margin-top: 10px; }
+
+/* dot to dot: drawn with a finger */
+.dots { touch-action: none; user-select: none; -webkit-user-select: none; }
+.dots .dguide { stroke: #d9dcea; stroke-width: 1.4; stroke-dasharray: 2 2.4; }
+.dots .dline { stroke: var(--ink); stroke-width: 2.4; fill-opacity: .9; transition: fill .5s; }
+.dots .drub { stroke: var(--k); stroke-width: 2.4; pointer-events: none; }
+.dots.done { animation: ddone .6s; }
+@keyframes ddone { 40% { transform: scale(1.05) rotate(-1.5deg); } }
+.play.g-dotToDot .dot { border: 3px solid #fff; box-shadow: 0 3px 0 rgba(43, 35, 80, .25); touch-action: none; }
+.play.g-dotToDot .dot.next { background: var(--p-coral); animation: dnext 1s ease-in-out infinite; z-index: 2; }
+@keyframes dnext { 50% { transform: scale(1.22); } }

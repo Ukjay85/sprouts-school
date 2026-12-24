@@ -87,7 +87,7 @@ function writingPad(ctx, cfg = {}) {
     const t = text();
     if (set === "lines") return ctx.prompt(`Trace the lines: ${LINE_NAMES[t]}.`);
     if (set === "name") return ctx.prompt("Write your name!");
-    const kind = set.endsWith("upper") ? "big " : set.endsWith("lower") ? "little " : "";
+    const kind = set === "num" ? "number " : set.endsWith("upper") ? "big " : set.endsWith("lower") ? "little " : "";
     ctx.prompt(`Trace the ${PADS[set].cur ? "cursive " : ""}${kind}${t}. Then write your own.`);
   }
   function fresh(talk = true) {

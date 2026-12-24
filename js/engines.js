@@ -604,30 +604,54 @@ const DOTS = [
   ["a house", "🏠", "#ff8c32", [[15, 48], [50, 12], [85, 48], [76, 48], [76, 90], [58, 90], [58, 66], [42, 66], [42, 90], [24, 90], [24, 48]]],
   ["a boat", "⛵", "#5cbdf0", [[50, 8], [80, 56], [56, 56], [56, 66], [92, 66], [76, 90], [24, 90], [8, 66], [48, 66], [48, 30]]],
   ["a fish", "🐟", "#f77fb0", [[10, 50], [26, 30], [48, 24], [68, 40], [92, 20], [84, 50], [92, 80], [68, 60], [48, 76], [26, 70]]],
-  ["a tree", "🌲", "#43b05c", [[50, 6], [72, 34], [61, 34], [82, 64], [57, 64], [57, 92], [43, 92], [43, 64], [18, 64], [39, 34], [28, 34]]]
+  ["a tree", "🌲", "#43b05c", [[50, 6], [72, 34], [61, 34], [82, 64], [57, 64], [57, 92], [43, 92], [43, 64], [18, 64], [39, 34], [28, 34]]],
+  ["a heart", "❤️", "#f2685f", [[50, 30], [62, 14], [80, 12], [92, 26], [90, 46], [72, 68], [50, 90], [28, 68], [10, 46], [8, 26], [20, 12], [38, 14]]],
+  ["a truck", "🚚", "#ee8420", [[6, 30], [58, 30], [58, 44], [78, 44], [94, 62], [94, 80], [80, 80], [72, 90], [64, 80], [36, 80], [28, 90], [20, 80], [6, 80]]],
+  ["a rocket", "🚀", "#8f6fe0", [[50, 6], [66, 28], [66, 62], [82, 82], [62, 78], [56, 92], [44, 92], [38, 78], [18, 82], [34, 62], [34, 28]]],
+  ["a tulip", "🌷", "#f77fb0", [[44, 92], [44, 62], [28, 52], [22, 20], [37, 34], [50, 14], [63, 34], [78, 20], [72, 52], [56, 62], [56, 92]]],
+  ["a car", "🚗", "#22b0a8", [[6, 62], [20, 58], [32, 38], [66, 38], [80, 58], [94, 62], [94, 78], [82, 78], [74, 88], [66, 78], [36, 78], [28, 88], [20, 78], [6, 78]]]
 ];
 function dotToDot(ctx, cfg) {
   const pics = sample(DOTS, 2); let r = 0;
   (function round() {
     ctx.pips(r, 2);
     if (r >= 2) return ctx.done();
-    const [name, pic, col, pts] = pics[r], box = el("div", "dots", '<svg viewBox="0 0 100 100"><polyline fill="none" stroke="#2b2350" stroke-width="2" stroke-linejoin="round"/></svg>'), ln = box.querySelector("polyline"), by = cfg.by || 1;
-    let at = 0;
-    const upd = k => ln.setAttribute("points", pts.slice(0, k).map(p => p.join()).join(" "));
+    const [name, pic, col, pts] = pics[r], by = cfg.by || 1;
+    const box = el("div", "dots", '<svg viewBox="0 0 100 100"><polyline class="dguide" fill="none"/><polyline class="dline" fill="none" stroke-linejoin="round" stroke-linecap="round"/><line class="drub" stroke-linecap="round"/></svg>');
+    const ln = box.querySelector(".dline"), rub = box.querySelector(".drub"), btns = [];
+    let at = 0, down = false;
+    box.style.setProperty("--k", col);
+    /* a faint path shows the way for the youngest; older children follow the numbers */
+    if (ctx.age <= 4) box.querySelector(".dguide").setAttribute("points", pts.concat([pts[0]]).map(p => p.join()).join(" "));
+    const upd = () => { ln.setAttribute("points", pts.slice(0, at).map(p => p.join()).join(" ")); btns.forEach((b, k) => b.classList.toggle("next", k === at)); };
+    const hide = () => rub.setAttribute("opacity", 0);
+    function reach(k) {
+      at++; btns[k].classList.add("on"); say(String((k + 1) * by)); tone(NOTES[k % 8], 0, .25, "triangle"); upd(); burst(btns[k]);
+      if (at === pts.length) {
+        down = false; hide();
+        btns.forEach(d => d.remove());
+        ln.setAttribute("points", ln.getAttribute("points") + " " + pts[0].join()); ln.setAttribute("fill", col); box.classList.add("done");
+        sfx.good(); r++; ctx.later(() => say(`It's ${name}!`), 500); ctx.later(round, 2800);
+      }
+    }
     pts.forEach(([x, y], k) => {
-      const b = btn("dot", (k + 1) * by, () => {
-        if (k !== at) return void (k > at && wrong(b));
-        at++; b.classList.add("on"); say(String((k + 1) * by)); tone(NOTES[k % 8], 0, .25, "triangle"); upd(at);
-        if (at === pts.length) {
-          box.querySelectorAll(".dot").forEach(d => d.remove());
-          ln.setAttribute("points", ln.getAttribute("points") + " " + pts[0].join()); ln.setAttribute("fill", col);
-          r++; ctx.later(() => say(`It's ${name}!`), 500); ctx.later(round, 2600);
-        }
-      });
-      b.style.left = x + "%"; b.style.top = y + "%"; box.append(b);
+      const b = btn("dot", (k + 1) * by, () => { if (k === at) reach(k); else if (k > at) wrong(b); });
+      b.style.left = x + "%"; b.style.top = y + "%"; box.append(b); btns.push(b);
     });
+    /* drag a finger from dot to dot: the line follows, and joins when it gets there */
+    const where = ev => { const q = box.getBoundingClientRect(); return [(ev.clientX - q.left) / q.width * 100, (ev.clientY - q.top) / q.height * 100]; };
+    const track = ev => {
+      if (!down || at >= pts.length) return;
+      const [x, y] = where(ev);
+      if (Math.hypot(x - pts[at][0], y - pts[at][1]) < 7) reach(at);
+      if (at && at < pts.length) { const p = pts[at - 1]; rub.setAttribute("x1", p[0]); rub.setAttribute("y1", p[1]); rub.setAttribute("x2", x); rub.setAttribute("y2", y); rub.setAttribute("opacity", 1); }
+    };
+    box.addEventListener("pointerdown", ev => { down = true; track(ev); });
+    box.addEventListener("pointermove", track);
+    ["pointerup", "pointercancel", "pointerleave"].forEach(t => box.addEventListener(t, () => { down = false; hide(); }));
+    hide(); upd();
     ctx.stage.replaceChildren(box);
-    ctx.prompt(by === 1 ? "Tap the dots in order. Start at 1!" : `Count by ${by}s to join the dots!`);
+    ctx.prompt(by === 1 ? "Draw from dot to dot. Start at 1!" : `Count by ${by}s. Draw from dot to dot!`);
   })();
 }
 
