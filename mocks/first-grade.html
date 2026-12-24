@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprout's School: the 7–8 room, look ideas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
+<style>
+* { box-sizing: border-box; margin: 0; }
+:root { --ink: #2b2350; --teal: #0f9c93; --blue: #2f6fd0; --red: #d8433b; --gold: #f2b705; --purple: #7a52c7; --orange: #ee8420; --green: #3f9a4a; --paper: #fffdf5; }
+body { font-family: "Grandstander", "Trebuchet MS", sans-serif; font-weight: 700; color: var(--ink); background: #e9e6f2; padding: 24px; }
+body.one { padding: 0; background: #fff; }
+h2 { font-size: 26px; margin: 34px 0 10px; }
+h2 small { font-weight: 500; font-size: 17px; display: block; }
+.scr { width: 1024px; height: 768px; position: relative; overflow: hidden; border-radius: 22px; box-shadow: 0 10px 30px rgba(43,35,80,.25); }
+body.one .scr { border-radius: 0; box-shadow: none; }
+body.one h2, body.one .scr:not(.show) { display: none; }
+.abs { position: absolute; }
+svg { display: block; }
+
+/* shared top bar */
+.bar { position: absolute; left: 0; right: 0; top: 0; height: 84px; display: flex; align-items: center; gap: 14px; padding: 0 22px; z-index: 5; }
+.rnd { width: 60px; height: 60px; border-radius: 50%; background: #fff; border: 4px solid var(--ink); display: grid; place-items: center; font-size: 26px; box-shadow: 0 4px 0 rgba(43,35,80,.25); flex: none; }
+.ttl { font-size: 32px; font-weight: 800; }
+.chip { background: #fff; border: 4px solid var(--ink); border-radius: 30px; padding: 6px 16px; font-size: 20px; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 0 rgba(43,35,80,.2); }
+.grow { flex: 1; }
+.pips { display: flex; gap: 8px; }
+.pips i { width: 44px; height: 14px; border-radius: 8px; background: rgba(255,255,255,.75); border: 3px solid var(--ink); }
+.pips i.on { background: var(--gold); }
+
+/* small Sprout with a read-it-to-me button */
+.helper { position: absolute; left: 18px; bottom: 14px; display: flex; align-items: flex-end; gap: 6px; z-index: 6; }
+.helper img { width: 104px; display: block; filter: drop-shadow(0 4px 0 rgba(43,35,80,.18)); }
+.readme { background: #fff; border: 4px solid var(--ink); border-radius: 26px; padding: 9px 16px; font-size: 19px; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 0 rgba(43,35,80,.25); margin-bottom: 16px; }
+
+/* ============ 1. THE ORCHARD TRAIL ============ */
+.orch { background: linear-gradient(#79c2ef 0, #bfe6fb 46%, #e8f6ff 58%); }
+.orch .far { position: absolute; left: -8%; right: -8%; top: 250px; height: 300px; background: #86cc6c; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.orch .mid { position: absolute; left: -30%; width: 110%; top: 300px; height: 500px; background: #6cbd5a; border-radius: 50% 50% 0 0 / 40% 40% 0 0; }
+.orch .near { position: absolute; left: 0; right: 0; top: 372px; bottom: 0; background: linear-gradient(#5fb350, #4ea447); }
+.node { position: absolute; width: 132px; height: 132px; margin: -66px 0 0 -66px; border-radius: 50%; background: var(--c); box-shadow: 0 9px 0 var(--d), 0 16px 18px rgba(43,35,80,.25); display: grid; place-items: center; }
+.node::before { content: ""; position: absolute; inset: 13px; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #fff 55%, #f1ecff); }
+.node b { position: relative; font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+.node .lab { position: absolute; top: 146px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--d); color: #fff; font-size: 20px; padding: 6px 16px; border-radius: 14px; box-shadow: 0 4px 0 rgba(43,35,80,.22); }
+.node .st { position: absolute; top: -14px; right: -10px; font-size: 20px; background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 1px 7px; letter-spacing: -2px; }
+.node.now { box-shadow: 0 0 0 8px #ffe27a, 0 9px 0 8px var(--d), 0 18px 20px rgba(43,35,80,.3); }
+.lvl { display: flex; gap: 10px; margin-right: 8px; }
+.lvl span { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.7); border: 4px solid rgba(43,35,80,.35); display: grid; place-items: center; font-size: 26px; }
+.lvl span.on { background: #fff; border-color: var(--ink); box-shadow: 0 0 0 5px var(--teal); }
+
+/* ============ 2. READ AND ANSWER ============ */
+.read { background: linear-gradient(#d9eefb, #eaf6ee); }
+.read .desk { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(#c9a26e, #b88d58); border-top: 6px solid #9a7444; }
+.book { position: absolute; left: 150px; top: 96px; width: 724px; height: 470px; background: var(--paper); border: 5px solid var(--ink); border-radius: 14px 22px 22px 14px; box-shadow: 0 10px 0 rgba(43,35,80,.2), 0 20px 26px rgba(43,35,80,.2);
+  background-image: linear-gradient(90deg, transparent 62px, #f3a09a 62px, #f3a09a 65px, transparent 65px), repeating-linear-gradient(transparent 0 51px, #bcd9f2 51px 54px); background-position: 0 0, 0 22px; }
+.book .rings { position: absolute; left: -20px; top: 26px; bottom: 26px; width: 36px; display: flex; flex-direction: column; justify-content: space-between; }
+.book .rings i { height: 16px; border-radius: 8px; background: linear-gradient(#e3e6ec, #9ea4b0); border: 3px solid var(--ink); }
+.story { position: absolute; left: 92px; top: 24px; right: 236px; font-size: 30px; line-height: 54px; font-weight: 700; }
+.story u { text-decoration: none; background: #ffe27a; border-radius: 8px; padding: 0 5px; }
+.book .pic { position: absolute; right: 24px; top: 34px; width: 200px; height: 196px; border-radius: 16px; background: linear-gradient(#bfe6fb 62%, #caa36b 62%); border: 4px solid var(--ink); overflow: hidden; }
+.book .pic svg { position: absolute; left: 10px; bottom: 26px; width: 180px; }
+.q { position: absolute; left: 92px; right: 30px; top: 296px; font-size: 30px; font-weight: 800; color: var(--blue); line-height: 54px; }
+.ans { position: absolute; left: 92px; right: 30px; top: 366px; display: flex; gap: 16px; }
+.ans span { flex: 1; height: 78px; border-radius: 18px; background: #fff; border: 4px solid var(--ink); display: grid; place-items: center; text-align: center; font-size: 25px; line-height: 1.1; white-space: nowrap; box-shadow: 0 6px 0 rgba(43,35,80,.22); }
+.ans span.pick { background: #dff5e2; border-color: var(--green); box-shadow: 0 6px 0 #2f7f3a; }
+.pencil { position: absolute; right: 70px; bottom: 44px; width: 250px; transform: rotate(-8deg); }
+
+/* ============ 3. BRIDGE CHALLENGE ============ */
+.brg { background: linear-gradient(#79c2ef 0, #cdebfb 52%); }
+.brg .hills { position: absolute; left: -10%; right: -10%; top: 250px; height: 240px; background: #86cc6c; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.brg .scene { position: absolute; left: 0; top: 84px; width: 1024px; height: 500px; }
+.brg .truck { position: absolute; left: 44px; top: 274px; width: 190px; }
+.guess { position: absolute; left: 252px; top: 108px; background: #fff; border: 4px solid var(--ink); border-radius: 22px; padding: 12px 18px; font-size: 22px; box-shadow: 0 5px 0 rgba(43,35,80,.2); display: flex; align-items: center; gap: 12px; }
+.guess span { border: 4px solid var(--ink); border-radius: 14px; padding: 5px 16px; font-size: 22px; background: #eef7ff; }
+.guess span.pick { background: #ffe27a; }
+.tray { position: absolute; left: 0; right: 0; bottom: 0; height: 184px; background: linear-gradient(#f6efe2, #ecdfc8); border-top: 6px solid #cdb890; display: flex; align-items: center; justify-content: center; gap: 22px; padding-left: 200px; padding-right: 24px; }
+.piece { width: 150px; height: 124px; background: #fff; border: 4px solid var(--ink); border-radius: 20px; box-shadow: 0 6px 0 rgba(43,35,80,.22); display: grid; place-items: center; position: relative; }
+.piece small { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 18px; }
+.piece em { position: absolute; top: -14px; right: -12px; font-style: normal; background: var(--blue); color: #fff; border: 4px solid var(--ink); border-radius: 50%; width: 42px; height: 42px; display: grid; place-items: center; font-size: 20px; }
+.piece svg { width: 110px; margin-bottom: 20px; }
+.test { width: 176px; height: 124px; border-radius: 22px; background: var(--green); color: #fff; border: 4px solid var(--ink); box-shadow: 0 6px 0 #2f7f3a; display: grid; place-items: center; font-size: 30px; font-weight: 800; }
+.stars { font-size: 24px; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+
+<h2>1. The orchard trail <small>The path climbs from the garden to an orchard with a treehouse classroom. Fewer decorations, deeper colors, and words on every stop.</small></h2>
+<div class="scr orch" id="s1">
+  <svg class="abs" style="left:60px;top:106px" width="170" viewBox="0 0 170 70"><g fill="#fff"><ellipse cx="50" cy="44" rx="42" ry="22"/><ellipse cx="92" cy="34" rx="46" ry="30"/><ellipse cx="128" cy="48" rx="34" ry="18"/></g></svg>
+  <svg class="abs" style="left:520px;top:120px" width="130" viewBox="0 0 170 70"><g fill="#fff" opacity=".9"><ellipse cx="50" cy="44" rx="42" ry="22"/><ellipse cx="92" cy="34" rx="46" ry="30"/><ellipse cx="128" cy="48" rx="34" ry="18"/></g></svg>
+  <div class="far"></div><div class="mid"></div><div class="near"></div>
+  <svg class="abs" style="left:0;top:0" width="1024" height="768" viewBox="0 0 1024 768" id="orchArt"></svg>
+  <div class="bar">
+    <div class="rnd">⬅️</div><div class="rnd" style="background:var(--teal)">📖</div><div class="ttl">Reading</div><div class="grow"></div>
+    <div class="lvl"><span class="on">🌸</span><span>🍏</span><span>🍎</span></div><div class="chip">⭐ 14</div>
+  </div>
+  <div id="nodes"></div>
+  <div class="helper"><img src="../assets/sprout.png" alt=""><div class="readme">🔊</div></div>
+</div>
+
+<h2>2. A reading page <small>"Read and Answer". A notebook on a desk. The child reads; Sprout only reads aloud when tapped.</small></h2>
+<div class="scr read" id="s2">
+  <div class="bar">
+    <div class="rnd">⬅️</div><div class="ttl">Read and Answer</div><div class="grow"></div>
+    <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+  </div>
+  <div class="desk"></div>
+  <div class="book">
+    <div class="rings"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="story">The <u>dump truck</u> is full of sand. It drives up the hill. It tips the sand out by the new road.</div>
+    <div class="pic" id="pic"></div>
+    <div class="q">Where does the truck tip the sand?</div>
+    <div class="ans"><span>on the hill</span><span class="pick">by the new road</span><span>in the pond</span></div>
+  </div>
+  <svg class="pencil" viewBox="0 0 250 34"><g stroke="#2b2350" stroke-width="3" stroke-linejoin="round"><path d="M40 4H206V30H40Z" fill="#f2b705"/><path d="M40 13H206M40 21H206" stroke="#c48a00" stroke-width="2"/><path d="M206 4H226V30H206Z" fill="#c9ced6"/><path d="M226 5Q246 5 246 17Q246 29 226 29Z" fill="#f08a8a"/><path d="M40 4L6 17L40 30Z" fill="#f4d9b0"/><path d="M16 13L6 17L16 21Z" fill="#2b2350"/></g></svg>
+  <div class="helper"><img src="../assets/sprout.png" alt=""><div class="readme">🔊 Read it to me</div></div>
+</div>
+
+<h2>3. A thinking game <small>"Bridge Challenge". Guess first, build, then test. A bridge that works earns a star; fewer pieces earns more.</small></h2>
+<div class="scr brg" id="s3">
+  <svg class="abs" style="left:700px;top:104px" width="150" viewBox="0 0 170 70"><g fill="#fff"><ellipse cx="50" cy="44" rx="42" ry="22"/><ellipse cx="92" cy="34" rx="46" ry="30"/><ellipse cx="128" cy="48" rx="34" ry="18"/></g></svg>
+  <div class="hills"></div>
+  <svg class="scene" viewBox="0 0 1024 500">
+    <!-- river -->
+    <path d="M250 500V352Q512 332 774 352V500Z" fill="#4aa3ec"/><path d="M290 400q30-12 60 0t60 0M470 440q30-12 60 0t60 0M620 396q30-12 60 0t60 0" stroke="#bfe6fb" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <!-- banks -->
+    <g stroke="#2b2350" stroke-width="4" stroke-linejoin="round"><path d="M-4 306H250Q262 306 262 318V504H-4Z" fill="#b98a4e"/><path d="M1028 306H774Q762 306 762 318V504H1028Z" fill="#b98a4e"/></g>
+    <path d="M-4 306H256M768 306H1028" stroke="#5fb350" stroke-width="14" stroke-linecap="round"/>
+    <!-- supports already placed -->
+    <g stroke="#2b2350" stroke-width="4" stroke-linejoin="round"><rect x="420" y="318" width="26" height="150" rx="5" fill="#c3c8d1"/><rect x="410" y="456" width="46" height="18" rx="5" fill="#8d929c"/></g>
+    <!-- ghost slot for the next support -->
+    <rect x="588" y="318" width="26" height="150" rx="5" fill="rgba(255,255,255,.35)" stroke="#2b2350" stroke-width="4" stroke-dasharray="10 8"/>
+    <!-- truss -->
+    <g stroke="#2b2350" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M256 300L340 226L424 300L508 226L592 300" fill="none" stroke="#2b2350" stroke-width="15"/><path d="M256 300L340 226L424 300L508 226L592 300" fill="none" stroke="#d8433b" stroke-width="8"/>
+      <path d="M340 226H508" stroke="#2b2350" stroke-width="15"/><path d="M340 226H508" stroke="#d8433b" stroke-width="8"/>
+      <path d="M592 300L676 226L760 300M508 226H676" fill="none" stroke="#2b2350" stroke-width="4" stroke-dasharray="10 8" opacity=".55"/>
+      <rect x="250" y="296" width="524" height="22" rx="6" fill="#8a5a2b"/><path d="M290 296V318M340 296V318M390 296V318M440 296V318M490 296V318M540 296V318M590 296V318M640 296V318M690 296V318M740 296V318" stroke-width="2.5" opacity=".6"/>
+    </g>
+    <g fill="#f2f4f7" stroke="#2b2350" stroke-width="3"><circle cx="256" cy="300" r="8"/><circle cx="340" cy="226" r="8"/><circle cx="424" cy="300" r="8"/><circle cx="508" cy="226" r="8"/><circle cx="592" cy="300" r="8"/></g>
+    <!-- drop target hint -->
+    <text x="601" y="508" font-size="1"> </text>
+  </svg>
+  <div class="truck" id="truck"></div>
+  <div class="bar">
+    <div class="rnd">⬅️</div><div class="ttl">Bridge Challenge</div><div class="grow"></div>
+    <div class="chip"><span class="stars">⭐⭐☆</span></div><div class="chip">Pieces used: 7</div>
+  </div>
+  <div class="guess">Will it hold the truck? <span class="pick">Yes</span><span>No</span></div>
+  <div class="tray">
+    <div class="piece"><em>3</em><svg viewBox="0 0 110 40"><g stroke="#2b2350" stroke-linecap="round"><path d="M8 20H102" stroke-width="15"/><path d="M8 20H102" stroke="#d8433b" stroke-width="8"/></g><g fill="#f2f4f7" stroke="#2b2350" stroke-width="3"><circle cx="8" cy="20" r="7"/><circle cx="102" cy="20" r="7"/></g></svg><small>Beam</small></div>
+    <div class="piece"><em>1</em><svg viewBox="0 0 110 60"><g stroke="#2b2350" stroke-width="4" stroke-linejoin="round"><rect x="44" y="4" width="22" height="44" rx="4" fill="#c3c8d1"/><rect x="34" y="44" width="42" height="13" rx="4" fill="#8d929c"/></g></svg><small>Support</small></div>
+    <div class="piece"><em>2</em><svg viewBox="0 0 110 40"><g stroke="#2b2350" stroke-width="4"><rect x="6" y="10" width="98" height="20" rx="5" fill="#8a5a2b"/><path d="M30 10V30M55 10V30M80 10V30" stroke-width="2.5" opacity=".6"/></g></svg><small>Deck</small></div>
+    <div class="test">▶ Test</div>
+  </div>
+  <div class="helper"><img src="../assets/sprout.png" alt=""><div class="readme">🔊</div></div>
+</div>
+
+<script src="../js/rigs.js"></script>
+<script>
+/* apple tree: blossom or fruit */
+function tree(x, y, s, kind) {
+  const dots = [[-26, -8], [20, -22], [4, 12], [-8, -34], [30, 8], [-34, 16]].map(([a, b]) => kind === "apple"
+    ? `<circle cx="${a}" cy="${b - 70}" r="7" fill="#d8433b" stroke="#2b2350" stroke-width="2"/>`
+    : `<circle cx="${a}" cy="${b - 70}" r="7" fill="#ffd9e6" stroke="#e58aa6" stroke-width="2"/><circle cx="${a}" cy="${b - 70}" r="2.4" fill="#f2b705"/>`).join("");
+  return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="40" ry="8" fill="rgba(43,35,80,.14)"/><path d="M-9 0Q-5 -30 -8 -52H8Q5 -30 9 0Z" fill="#8a5a2b" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/>
+    <g stroke="#2b2350" stroke-width="3"><circle cx="-24" cy="-62" r="30" fill="#3f9a4a"/><circle cx="24" cy="-62" r="30" fill="#3f9a4a"/><circle cx="0" cy="-88" r="34" fill="#4fae58"/></g><circle cx="0" cy="-66" r="30" fill="#4fae58"/>${dots}</g>`;
+}
+/* the treehouse classroom on the hill */
+const house = `<g transform="translate(846 326)"><ellipse cx="0" cy="6" rx="84" ry="14" fill="rgba(43,35,80,.14)"/>
+  <path d="M-18 0Q-10 -70 -16 -150H16Q10 -70 18 0Z" fill="#8a5a2b" stroke="#2b2350" stroke-width="4" stroke-linejoin="round"/>
+  <g stroke="#2b2350" stroke-width="4"><circle cx="-70" cy="-176" r="52" fill="#3f9a4a"/><circle cx="72" cy="-176" r="54" fill="#3f9a4a"/><circle cx="0" cy="-222" r="62" fill="#4fae58"/></g><circle cx="0" cy="-180" r="56" fill="#4fae58"/>
+  <g stroke="#2b2350" stroke-width="4" stroke-linejoin="round"><rect x="-74" y="-126" width="148" height="14" rx="5" fill="#c9a26e"/><rect x="-52" y="-196" width="104" height="72" rx="6" fill="#f6e3b9"/><path d="M-64 -194L0 -240L64 -194Z" fill="#d8433b"/><rect x="-12" y="-166" width="26" height="42" rx="5" fill="#2f6fd0"/><rect x="22" y="-174" width="22" height="22" rx="4" fill="#bfe6fb"/><rect x="-44" y="-174" width="22" height="22" rx="4" fill="#bfe6fb"/>
+  <path d="M38 -112V0M62 -112V0M38 -92H62M38 -70H62M38 -48H62M38 -26H62" fill="none" stroke-linecap="round"/></g></g>`;
+/* the path */
+const P = [[210, 470], [390, 560], [570, 470], [730, 540], [870, 430]];
+const d = "M210 470 C290 550 320 580 390 560 S500 450 570 470 S660 570 730 540 S830 460 870 430 S885 370 850 330";
+document.getElementById("orchArt").innerHTML =
+  [[250, 372, .62, "b"], [380, 352, .56, "b"], [498, 364, .6, "b"], [612, 350, .55, "b"], [700, 372, .62, "b"]].map(t => tree(...t)).join("") +
+  `<path d="${d}" fill="none" stroke="#c9a26e" stroke-width="54" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f1dfb6" stroke-width="42" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 30"/>` +
+  house + tree(952, 736, 1.05, "b");
+const N = [["sh", "Sound Pairs", "#0f9c93", "#0b776f", "⭐⭐⭐"], ["st", "Blend Builder", "#2f6fd0", "#2253a3", "⭐⭐"], ["a_e", "Silent E", "#7a52c7", "#5b3a9c", ""], ["ee", "Vowel Teams", "#ee8420", "#b85f0c", ""], ["📖", "Read and Answer", "#d8433b", "#a52c26", ""]];
+document.getElementById("nodes").innerHTML = N.map(([t, name, c, dk, st], i) =>
+  `<div class="node${i === 2 ? " now" : ""}" style="left:${P[i][0]}px;top:${P[i][1]}px;--c:${c};--d:${dk}"><b style="color:${dk}">${t}</b>${st ? `<span class="st">${st}</span>` : ""}<span class="lab">${name}</span></div>`).join("");
+document.getElementById("pic").innerHTML = rig("dump");
+document.getElementById("truck").innerHTML = rig("dump");
+const only = new URLSearchParams(location.search).get("only");
+if (only) { document.body.classList.add("one"); document.getElementById(only).classList.add("show"); }
+</script>
+</body>
+</html>

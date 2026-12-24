@@ -466,7 +466,7 @@ function goldenBeads(ctx, cfg) {
     const draw = () => {
       mat.replaceChildren(...vals.map(v => {
         const col = el("div", "pvcol v" + v), pile = el("div", "pvpile");
-        range(1, count[v]).forEach(() => pile.append(btn("bd", beadSVG(v), () => { if (!locked) { count[v]--; sfx.soft(); draw(); } }, `Take away ${v}`)));
+        range(1, count[v]).forEach(() => pile.append(btn("bd", beadSVG(v), () => { if (!locked && count[v] > 0) { count[v]--; sfx.soft(); draw(); } }, `Take away ${v}`)));
         col.append(el("div", "pvhead", `<b>${count[v]}</b><span>${NAME[v]}</span>`), pile, btn("pvadd", "➕ " + beadSVG(v), () => { if (!locked && count[v] < 9) { count[v]++; sfx.pop(); draw(); } }, "Add " + v));
         return col;
       }));

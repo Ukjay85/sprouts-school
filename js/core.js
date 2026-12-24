@@ -126,7 +126,8 @@ const sfx = {
   good() { tone(660); tone(880, .1, .3); },
   soft() { tone(260, 0, .18, "triangle", .13); },
   pop() { tone(rnd(420, 760), 0, .1, "triangle", .25); },
-  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .12, .4)); }
+  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .12, .4)); },
+  party() { [523, 659, 784, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * .2, .32, "triangle", .22)); }
 };
 const PRAISE = ["You did it!", "Great work!", "You kept trying!", "Wonderful thinking!", "Way to go!"];
 /* Real things only: animals, plants and things that go. */
@@ -148,6 +149,35 @@ function burst(node) {
     an ? an.onfinish = () => d.remove() : d.remove();
   });
 }
+/* Balloons that float up; a child can pop them. Real balloon colors, in rainbow order. */
+const BALLOON_COLORS = ["#e8433f", "#ff8c32", "#ffcb2b", "#43b05c", "#2f7fe0", "#5a55c9", "#8d5bd0"];
+function balloons(layer, n, secs, spread) {
+  for (let i = 0; i < n; i++) {
+    const c = BALLOON_COLORS[i % 7], b = el("div", "balloon", `<svg viewBox="0 0 60 110"><path d="M30 76Q26 92 32 108" fill="none" stroke="#6b6480" stroke-width="2" stroke-linecap="round"/><ellipse cx="30" cy="38" rx="26" ry="33" fill="${c}" stroke="#2b2350" stroke-width="3"/><path d="M25 70H35L30 78Z" fill="${c}" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/><ellipse cx="20" cy="24" rx="6" ry="10" fill="#fff" opacity=".55" transform="rotate(-22 20 24)"/></svg>`);
+    b.style.left = 4 + (i * 37 % 88) + "%";
+    b.style.animationDuration = secs * (.8 + Math.random() * .35) + "s";
+    b.style.animationDelay = Math.random() * spread + "s";
+    b.addEventListener("pointerdown", () => { if (b.dataset.x) return; b.dataset.x = 1; sfx.pop(); burst(b); b.remove(); });
+    b.addEventListener("animationend", () => b.remove());
+    layer.append(b);
+  }
+}
+/* The finish-line party. Ages 2 to 4: three seconds of Sprout dancing with balloons to pop, then the
+   finish card. Ages 5 to 7: a smaller one, a few balloons drifting past the card. */
+function party(young, then) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!young || still) {
+    sfx.win(); confetti(); then();
+    if (!still) { const l = el("div", "party small"); document.body.append(l); balloons(l, 5, 3.2, .6); setTimeout(() => l.remove(), 4600); }
+    return;
+  }
+  const l = el("div", "party");
+  l.append(el("div", "dance", `<img src="${SPROUT}" alt="Sprout the puppy dancing">`));
+  document.body.append(l);
+  sfx.party(); confetti(); balloons(l, 10, 3, 1.1);
+  setTimeout(() => l.classList.add("bye"), 2750);
+  setTimeout(() => { if (!l.isConnected) return; l.remove(); then(); }, 3000);
+}
 function confetti() {
   for (let i = 0; i < 26; i++) {
     const c = el("div", "conf", pick(["🌸", "⭐", "🍃", "🎈", "🌼", "💜"]));
@@ -165,7 +195,7 @@ function screen(node, room, young) {
   leaving.forEach(f => f());
   leaving = [];
   hush();
-  document.querySelectorAll(".veil").forEach(v => v.remove());
+  document.querySelectorAll(".veil, .party").forEach(v => v.remove());
   document.documentElement.style.setProperty("--room", room || "#2d9cdb");
   app.replaceChildren(node);
   scrollTo(0, 0);
@@ -216,15 +246,16 @@ function playActivity(act, ageInfo, back) {
       const st = fresh.length ? pick(fresh) : null;
       if (st) store.stickers.push(st);
       save();
-      sfx.win(); confetti();
       const msg = pick(PRAISE), share = pick(SHARE), v = el("div", "veil"), p = el("div", "panel");
       p.append(el("div", "cheer", `<img src="${SPROUT}" alt="Sprout the puppy">`), el("h2", "", msg), el("div", "sticker popin", st || ageInfo.plant || "🌼"));
       if (st) p.append(el("p", "", "A new sticker for your book!"));
       p.append(el("p", "", share));
       const r = el("div", "row");
       r.append(ib("🔁", "Again", again), ib("⬅️", "Pick another", back, "pill go"));
-      p.append(r); v.append(p); document.body.append(v);
-      say(msg + " " + share);
+      p.append(r); v.append(p);
+      const young = ageInfo.age <= 4;
+      if (young) say(msg);
+      party(young, () => { document.body.append(v); say(young ? share : msg + " " + share); });
     }
   };
   act.run(ctx);
