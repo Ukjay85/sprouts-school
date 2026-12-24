@@ -1017,7 +1017,7 @@ svg.rig { width: 1.5em; height: auto; display: inline-block; vertical-align: -.2
 .cpan svg { display: block; width: 100%; height: 100%; }
 .cpan.stir { animation: cstir .6s; }
 @keyframes cstir { 30% { transform: translate(-32.3%, -50%) rotate(-9deg); } 70% { transform: translate(-32.3%, -50%) rotate(9deg); } }
-.cfood { position: absolute; left: 32.3%; top: 50%; width: 42%; transform: translate(-50%, -50%); display: flex; flex-wrap: wrap; justify-content: center; font-size: calc(var(--sh) * .19); line-height: 1; pointer-events: none; transition: filter 1s; }
+.cfood { position: absolute; left: 32.3%; top: 50%; width: 48%; transform: translate(-50%, -50%); display: flex; flex-wrap: wrap; justify-content: center; font-size: calc(var(--sh) * .23); line-height: 1; pointer-events: none; transition: filter 1s; }
 .cfood.cooked { filter: sepia(.4) saturate(1.3) brightness(.9); }
 .cfood.sizz span { animation: csizz .28s ease-in-out infinite alternate; }
 .cfood.sizz span:nth-child(2n) { animation-delay: .14s; }
