@@ -343,7 +343,7 @@ function stove(ctx, cfg) {
     function tick() {
       if (!ctx.alive() || phase !== 3) return;
       if (!waitStir) prog += lvl / target * 100 / (cfg.secs || 5000);
-      if (!stirred && prog >= .5) { waitStir = true; ctx.prompt("Give it a stir! Tap the pan."); }
+      if (!stirred && !waitStir && prog >= .5) { waitStir = true; sfx.soft(); ctx.prompt("Give it a stir! Tap the pan."); }
       food.classList.toggle("sizz", lvl > 0 && !waitStir); food.classList.toggle("cooked", prog >= .6);
       bar.style.width = Math.min(100, prog * 100) + "%";
       if (prog >= 1) { phase = 4; food.classList.remove("sizz"); sfx.good(); ctx.prompt("It is cooked! Turn the stove off."); return mark(); }
