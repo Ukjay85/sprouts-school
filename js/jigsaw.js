@@ -54,9 +54,21 @@ const JIG_SHAPES = [
 ];
 const JIG_TAB = [[[.42, 0], [.40, -.10], [.37, -.14]], [[.30, -.24], [.42, -.32], [.50, -.32]], [[.58, -.32], [.70, -.24], [.63, -.14]], [[.60, -.10], [.58, 0], [.65, 0]]];
 let jigLast = "";
+/* The picture is painted once into a flat image, so dragging a piece never has to redraw the whole drawing. */
 function jigsaw(ctx, cfg) {
+  const [pname, scene] = pick(JIG_PICS.filter(p => p[0] !== jigLast)); jigLast = pname;
+  const art = scene(), img = new Image(), fall = () => ctx.alive() && jigBuild(ctx, cfg, art);
+  img.onload = () => {
+    try { const c = document.createElement("canvas"); c.width = 1440; c.height = 1080; c.getContext("2d").drawImage(img, 0, 0, 1440, 1080); c.toBlob(b => { if (!ctx.alive()) return; if (!b) return fall(); const u = URL.createObjectURL(b); ctx.onExit(() => URL.revokeObjectURL(u)); jigBuild(ctx, cfg, `<image href="${u}" width="720" height="540"/>`); }, "image/png"); }
+    catch (e) { fall(); }
+  };
+  img.onerror = fall;
+  const hold = document.createElement("div"); hold.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1080" viewBox="0 0 720 540">${art}</svg>`;
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(hold.firstChild));
+}
+function jigBuild(ctx, cfg, art) {
   const [lo, hi] = cfg.lv, key = cfg.small ? "jigsawSmall" : "jigsaw", lvl = puzLevel(key, lo, hi), T = (cfg.small ? [4, 6, 9, 12] : [25, 30, 36, 42, 49])[lvl - 1];
-  const [sname, W, H, D] = cfg.small ? JIG_SHAPES[0] : pick(JIG_SHAPES), [pname, scene] = pick(JIG_PICS.filter(p => p[0] !== jigLast)); jigLast = pname;
+  const [sname, W, H, D] = cfg.small ? JIG_SHAPES[0] : pick(JIG_SHAPES);
   const st = ctx.stage, box = el("div", "jigbox"), bar = el("div", "row jbar");
   st.replaceChildren(bar, box);
   const bw = box.clientWidth || 800, bh = box.clientHeight > 120 ? box.clientHeight : 500, VW = 1200, VH = Math.round(Math.max(560, Math.min(2200, 1200 * bh / bw))), tall = VH > 1050;
@@ -81,8 +93,8 @@ function jigsaw(ctx, cfg) {
   const pieces = keep.map(([r, c]) => { const x0 = c * cw, y0 = r * ch, x1 = x0 + cw, y1 = y0 + ch; return { d: `M${x0.toFixed(1)} ${y0.toFixed(1)}` + edge(x0, y0, x1, y0, Hs[r][c]) + edge(x1, y0, x1, y1, Vs[r][c + 1]) + edge(x1, y1, x0, y1, -Hs[r + 1][c]) + edge(x0, y1, x0, y0, -Vs[r][c]) + "Z", cx: x0 + cw / 2, cy: y0 + ch / 2 }; });
   const N = pieces.length, pic = `<use href="#jpic" width="${W}" height="${H}"/>`;
   const count = el("span", "jcount", `0 / ${N}`);
-  bar.append(puzTag(lvl), el("span", "jthumb", `<svg viewBox="0 0 720 540">${scene()}</svg>`), count);
-  box.innerHTML = (`<svg class="jig" viewBox="0 0 ${VW} ${VH}"><defs><symbol id="jpic" viewBox="0 0 720 540" preserveAspectRatio="xMidYMid slice">${scene()}</symbol><clipPath id="jout"><path d="${D}"/></clipPath>${pieces.map((p, i) => `<clipPath id="jc${i}"><path d="${p.d}"/></clipPath>`).join("")}</defs>
+  bar.append(puzTag(lvl), el("span", "jthumb", `<svg viewBox="0 0 720 540">${art}</svg>`), count);
+  box.innerHTML = (`<svg class="jig" viewBox="0 0 ${VW} ${VH}"><defs><symbol id="jpic" viewBox="0 0 720 540" preserveAspectRatio="xMidYMid slice">${art}</symbol><clipPath id="jout"><path d="${D}"/></clipPath>${pieces.map((p, i) => `<clipPath id="jc${i}"><path d="${p.d}"/></clipPath>`).join("")}</defs>
     <rect x="${R[0]}" y="${R[1]}" width="${R[2]}" height="${R[3]}" rx="26" fill="rgba(255,255,255,.4)" stroke="rgba(43,35,80,.18)" stroke-width="4" stroke-dasharray="14 12"/>
     <g class="jroot" transform="translate(${bx.toFixed(1)} ${by.toFixed(1)}) scale(${s.toFixed(4)})"><path d="${D}" fill="#fff" stroke="#2b2350" stroke-width="${(6 / s).toFixed(1)}"/>
     <g clip-path="url(#jout)">${cfg.small || lvl <= 3 ? `<g opacity=".28">${pic}</g>` : ""}${pieces.map(p => `<path d="${p.d}" fill="none" stroke="rgba(43,35,80,.22)" stroke-width="2.5"/>`).join("")}</g>

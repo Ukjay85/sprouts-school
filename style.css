@@ -1162,7 +1162,8 @@ svg.ing { width: 1em; height: 1em; display: block; overflow: visible; }
 svg.jig { width: 100%; height: 100%; touch-action: none; user-select: none; }
 .jedge { fill: none; stroke: #2b2350; stroke-width: 3; stroke-linejoin: round; }
 .jp { cursor: grab; touch-action: none; }
-.jp.held { filter: drop-shadow(0 6px 5px rgba(43, 35, 80, .4)); }
+.jp.held .jedge { stroke-width: 5; }
+.jp { will-change: transform; }
 .jp.set { pointer-events: none; } .jp.set .jedge { stroke-width: 1.2; stroke: rgba(43, 35, 80, .45); }
 .jfull { transition: opacity 1.2s; }
 .jigbox.won { animation: yum2 .7s; }
