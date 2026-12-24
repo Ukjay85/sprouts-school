@@ -431,8 +431,38 @@ function pizza(ctx, cfg) {
       phase = 2; shelf.classList.remove("wait");
       ctx.prompt(cfg.free ? "Pick your toppings. Then turn the oven on." : cfg.count ? "Put on the toppings from the card. Count them out!" : "Put on the toppings from the card.");
     }
-    svg.onpointerdown = ev => { if (phase < 2) { down = true; svg.setPointerCapture(ev.pointerId); rub(ev); } else if (phase === 4) slideIn(); };
-    svg.onpointermove = rub; svg.onpointerup = svg.onpointercancel = () => down = false;
+    svg.onpointerdown = ev => { if (phase < 2) { down = true; svg.setPointerCapture(ev.pointerId); rub(ev); } else if (phase === 4) slideIn(); else if (phase === 7) { cutFrom = spot(ev); svg.setPointerCapture(ev.pointerId); roll(ev); } };
+    svg.onpointermove = ev => { rub(ev); roll(ev); }; svg.onpointerup = svg.onpointercancel = () => { down = false; cutFrom = null; };
+    /* the last step: roll the pizza wheel across to cut the slices */
+    let cutFrom = null, wheel = null, guides = [], slices = 4;
+    const spot = ev => { const b = svg.getBoundingClientRect(); return [(ev.clientX - b.left) / b.width * 100 - 50, (ev.clientY - b.top) / b.height * 100 - 50]; };
+    const ends = a => { const q = a * Math.PI / 180, x = 41 * Math.cos(q), y = 41 * Math.sin(q); return `x1="${(-x).toFixed(1)}" y1="${(-y).toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"`; };
+    function startCut() {
+      slices = cfg.slices || (ctx.age <= 4 ? 4 : pick(ctx.age === 5 ? [2, 4] : [2, 4, 8]));
+      const nc = slices / 2, top = add(svg, "");
+      guides = range(0, nc - 1).map(i => { const a = 90 + i * 180 / nc, n = add(top, `<line ${ends(a)} stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round" opacity=".9"/>`); return { a, n, cut: false }; });
+      wheel = add(svg, `<g class="pzwheel"><rect x="-3" y="5" width="6" height="17" rx="3" fill="#c9793a" stroke="#2b2350" stroke-width="1.4"/><rect x="-2" y="1" width="4" height="7" fill="#9aa3b5" stroke="#2b2350" stroke-width="1.2"/><circle r="7" fill="#e3e8f2" stroke="#2b2350" stroke-width="1.6"/><circle r="4.6" fill="none" stroke="#b6bfd0" stroke-width="1"/><circle r="1.6" fill="#2b2350"/></g>`);
+      wheel.setAttribute("transform", "translate(0 -41) rotate(180)"); wheel.style.pointerEvents = "none";
+      const words = { 2: "two", 4: "four", 8: "eight" };
+      ctx.prompt(ctx.age <= 4 ? "Now cut the pizza. Roll the wheel across it." : `Now cut it into ${words[slices]} slices. Roll the wheel along the ${nc > 1 ? "lines" : "line"}.`);
+    }
+    function roll(ev) {
+      if (phase !== 7 || !cutFrom || !wheel) return;
+      const p = spot(ev), dx = p[0] - cutFrom[0], dy = p[1] - cutFrom[1], ang = Math.atan2(dy, dx) * 180 / Math.PI;
+      wheel.setAttribute("transform", `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${(ang + 90).toFixed(0)})`);
+      if (Math.hypot(dx, dy) < 42) return;
+      const off = g => { const d = Math.abs(((ang - g.a) % 180 + 180) % 180); return Math.min(d, 180 - d); };
+      const g = guides.filter(g => !g.cut).sort((a, b) => off(a) - off(b))[0];
+      cutFrom = null;
+      if (!g || (ctx.age > 4 && off(g) > 30)) return;
+      g.cut = true; sfx.pop();
+      g.n.innerHTML = `<line ${ends(g.a)} stroke="#5a3414" stroke-width="3.2" stroke-linecap="round"/><line ${ends(g.a)} stroke="#f6e3b8" stroke-width="1.3" stroke-linecap="round"/>`;
+      if (guides.some(g => !g.cut)) return;
+      phase = 8; sfx.good(); wheel.remove();
+      const frac = { 2: "Two slices! Each one is one half.", 4: "Four slices! Each one is one quarter.", 8: "Eight slices! Each one is one eighth." };
+      if (ctx.age <= 4) say(cfg.free ? "Yum! Your own pizza!" : `Yum! ${listOf(need.map(k => TOPS[k][0]))} pizza!`); else ctx.prompt(frac[slices]);
+      r++; ctx.later(round, 3600);
+    }
     function drop(k) {
       let x, y, t = 0;
       do { const a = Math.random() * 6.3, q = 31 * Math.sqrt(Math.random()); x = q * Math.cos(a); y = q * Math.sin(a); } while (++t < 30 && placed.some(p => Math.hypot(p[0] - x, p[1] - y) < 10));
@@ -475,8 +505,7 @@ function pizza(ctx, cfg) {
       if (phase === 4) return slideIn();
       if (phase !== 6) { if (phase < 4) { wrong(win); say("Build the pizza first. Then we bake it."); } return; }
       phase = 7; pz.style.transform = ""; pz.classList.add("hot"); oven.classList.remove("on", "ding"); sfx.win ? sfx.good() : 0;
-      say(cfg.free ? "Yum! Your own pizza!" : `Yum! ${listOf(need.map(k => TOPS[k][0]))} pizza!`);
-      r++; ctx.later(round, 3200);
+      ctx.later(startCut, 900);
     }
     shelf.classList.add("wait");
     ctx.stage.replaceChildren(card, row, shelf);
