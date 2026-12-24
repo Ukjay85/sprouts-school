@@ -996,3 +996,8 @@ svg.rig { width: 1.5em; height: auto; display: inline-block; vertical-align: -.2
 .balloon svg { display: block; width: 100%; animation: bsway 1.3s ease-in-out infinite alternate; pointer-events: none; }
 @keyframes bup { to { transform: translateY(-135vh); } }
 @keyframes bsway { from { transform: rotate(-7deg) translateX(-6px); } to { transform: rotate(7deg) translateX(6px); } }
+
+/* grown-ups: choose how long before the break reminder */
+.breakrow { margin-top: 12px; align-items: center; }
+.breaklab { font-weight: 700; margin-right: 4px; }
+.parents .pill.picked { background: #ffd34d; box-shadow: 0 0 0 3px var(--ink), var(--shadow); }

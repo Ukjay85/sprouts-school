@@ -22,10 +22,10 @@ function home() {
 }
 
 /* Young children do best with short sessions, so we suggest a break. */
-const BREAK_AFTER = 20 * 60 * 1000;
+const breakAfter = () => ([10, 20, 30].includes(store.breakMin) ? store.breakMin : 20) * 60 * 1000;
 let sessionStart = Date.now();
 function maybeBreak() {
-  if (!store.breaks || Date.now() - sessionStart < BREAK_AFTER) return false;
+  if (!store.breaks || Date.now() - sessionStart < breakAfter()) return false;
   sessionStart = Date.now();
   const v = el("div", "veil"), p = el("div", "panel"), idea = pick(Object.values(HOME_IDEAS));
   p.append(el("h2", "", "Time for a break!"), el("div", "sticker", "🌳"), el("p", "", "You have played for a while. Let's rest our eyes and play with real things."),
@@ -262,8 +262,16 @@ function parents() {
   const s1 = el("div", "", "<h2>Child's first name</h2><p>Used on the writing pad. It is saved only on this device.</p>"); s1.append(nm);
   const s2 = el("div", "", "<h2>Sound</h2>"), row = el("div", "row"); row.style.justifyContent = "flex-start";
   s2.firstChild.textContent = "Settings";
-  [["voice", "Talking voice"], ["sound", "Sound effects"], ["breaks", "Break reminder after 20 minutes"], ["stickersOn", "Stickers and stars"]].forEach(([k, t]) => { const x = btn("pill", "", () => { store[k] = !store[k]; save(); show(); }); const show = () => { x.textContent = `${t}: ${store[k] ? "on" : "off"}`; }; show(); row.append(x); });
+  [["voice", "Talking voice"], ["sound", "Sound effects"], ["stickersOn", "Stickers and stars"]].forEach(([k, t]) => { const x = btn("pill", "", () => { store[k] = !store[k]; save(); show(); }); const show = () => { x.textContent = `${t}: ${store[k] ? "on" : "off"}`; }; show(); row.append(x); });
   s2.append(row);
+  /* how long a child plays before the break reminder: 10, 20 or 30 minutes */
+  const brow = el("div", "row breakrow"); brow.style.justifyContent = "flex-start";
+  const showBreak = () => brow.replaceChildren(el("span", "breaklab", "Break reminder after:"), ...[10, 20, 30, 0].map(m => {
+    const on = m ? store.breaks && store.breakMin === m : !store.breaks;
+    const b = btn("pill" + (on ? " picked" : ""), m ? m + " minutes" : "Off", () => { if (m) { store.breakMin = m; store.breaks = true; } else store.breaks = false; save(); showBreak(); });
+    b.setAttribute("aria-pressed", on); return b;
+  }));
+  showBreak(); s2.append(brow);
   const s3 = el("div", "", `<h2>How the ages build up</h2><ul>
     <li><b>2:</b> tapping, pouring, colors, animal sounds, counting to 3</li>
     <li><b>3:</b> shapes, sorting, first letters, counting to 5, mixing colors</li>

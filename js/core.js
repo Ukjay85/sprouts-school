@@ -44,7 +44,7 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 /* ---- saved on this device only ---- */
 const SAVE = "sprout-school";
-const store = { stars: 0, done: {}, stickers: [], name: "", voice: true, sound: true, breaks: true, stickersOn: true };
+const store = { stars: 0, done: {}, stickers: [], name: "", voice: true, sound: true, breaks: true, breakMin: 20, stickersOn: true };
 try { Object.assign(store, JSON.parse(localStorage.getItem(SAVE) || "{}")); } catch (e) { /* start fresh */ }
 function save() { try { localStorage.setItem(SAVE, JSON.stringify(store)); } catch (e) { /* private window */ } }
 
