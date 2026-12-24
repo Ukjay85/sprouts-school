@@ -597,72 +597,136 @@ function robot(ctx, cfg) {
 }
 
 /* ---- maze ---- */
+/* friends for the later mazes of a game: who walks, where they are going, what Sprout says */
+const MAZE_PALS = [
+  ["🐭", "🧀", "Help the mouse find the cheese!"], ["🐰", "🥕", "Help the rabbit find the carrot!"], ["🐝", "🌻", "Help the bee find the flower!"],
+  ["🐥", "🐔", "Help the chick find the hen."], ["🐱", "🧶", "Help the kitten find the yarn."], ["🐴", "🍎", "Help the horse find the apple."],
+  ["🐿️", "🌰", "Help the squirrel find the acorn."], ["🐧", "🐟", "Help the penguin find the fish."], ["🐢", "🌊", "Help the turtle get to the water."],
+  ["🚚", "🏗️", "Drive the truck to the building site."], ["🚒", "🏠", "Drive the fire truck back to the station."], ["🚂", "🚉", "Drive the train to the station."],
+  ["🚗", "⛽", "Drive the car to the gas pump."], ["⛵", "🏝️", "Sail the boat to the island."], ["🚜", "🪨", "Drive the digger to the rocks."]
+];
 function maze(ctx, cfg) {
-  const S = cfg.size, open = range(0, S * S - 1).map(() => new Set()), seen = new Set([0]), st = [0];
-  while (st.length) {
-    const c = st[st.length - 1], x = c % S, y = c / S | 0;
-    const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < S && b < S && !seen.has(b * S + a));
-    if (!nb.length) { st.pop(); continue; }
-    const [a, b] = pick(nb), k = b * S + a;
-    open[c].add(k); open[k].add(c); seen.add(k); st.push(k);
-  }
-  const W = Math.min(640, (ctx.stage.clientWidth || innerWidth) - 40, Math.max(280, innerHeight - 200)), cv = el("canvas", "board"), g = cv.getContext("2d"), q = W / S, dpr = devicePixelRatio || 1;
-  cv.width = cv.height = W * dpr; cv.style.width = cv.style.height = W + "px"; g.scale(dpr, dpr);
-  cv.tabIndex = 0; cv.setAttribute("aria-label", "Maze. Use arrow keys or drag.");
-  let path = [0], won = false;
-  const [who, home] = cfg.pics, mid = k => [(k % S + .5) * q, ((k / S | 0) + .5) * q];
-  function draw() {
-    g.clearRect(0, 0, W, W);
-    g.lineWidth = q * .34; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#ffd34d";
-    g.beginPath(); path.forEach((k, i) => g[i ? "lineTo" : "moveTo"](...mid(k))); g.stroke();
-    g.strokeStyle = "#2b2350"; g.lineWidth = 6; g.beginPath(); g.rect(3, 3, W - 6, W - 6);
-    for (let k = 0; k < S * S; k++) { const x = k % S, y = k / S | 0; if (x < S - 1 && !open[k].has(k + 1)) { g.moveTo((x + 1) * q, y * q); g.lineTo((x + 1) * q, (y + 1) * q); } if (y < S - 1 && !open[k].has(k + S)) { g.moveTo(x * q, (y + 1) * q); g.lineTo((x + 1) * q, (y + 1) * q); } }
-    g.stroke();
-    g.font = `${q * .6}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#000";
-    g.fillText(home, ...mid(S * S - 1)); g.fillText(who, ...mid(path[path.length - 1]));
-  }
-  function go(k) {
-    const cur = path[path.length - 1];
-    if (won || !open[cur].has(k)) return false;
-    if (path[path.length - 2] === k) path.pop(); else path.push(k);
-    draw();
-    if (k === S * S - 1) { won = true; sfx.good(); ctx.later(ctx.done, 800); }
-    return true;
-  }
-  const move = ev => {
-    if (!ev.buttons) return;
-    const b = cv.getBoundingClientRect(), tx = Math.floor((ev.clientX - b.left) / q), ty = Math.floor((ev.clientY - b.top) / q);
-    for (let i = 0; i < S; i++) {
-      const c = path[path.length - 1], dx = tx - c % S, dy = ty - (c / S | 0);
-      if (!dx && !dy) break;
-      const h = c + Math.sign(dx), v = c + Math.sign(dy) * S;
-      if (!(Math.abs(dx) >= Math.abs(dy) ? (dx && go(h)) || (dy && go(v)) : (dy && go(v)) || (dx && go(h)))) break;
+  const n = cfg.n || (cfg.size <= 7 ? 3 : 2), pals = shuffle(MAZE_PALS.filter(p => p[0] !== cfg.pics[0])); let r = 0;
+  (function round() {
+    ctx.pips(r, n);
+    if (r >= n) return ctx.done();
+    const S = cfg.size, open = range(0, S * S - 1).map(() => new Set()), seen = new Set([0]), st = [0];
+    while (st.length) {
+      const c = st[st.length - 1], x = c % S, y = c / S | 0;
+      const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < S && b < S && !seen.has(b * S + a));
+      if (!nb.length) { st.pop(); continue; }
+      const [a, b] = pick(nb), k = b * S + a;
+      open[c].add(k); open[k].add(c); seen.add(k); st.push(k);
     }
-  };
-  cv.addEventListener("pointerdown", ev => { cv.setPointerCapture(ev.pointerId); move(ev); });
-  cv.addEventListener("pointermove", move);
-  cv.addEventListener("keydown", ev => { const d = { ArrowUp: -S, ArrowDown: S, ArrowLeft: -1, ArrowRight: 1 }[ev.key]; if (d) { ev.preventDefault(); go(path[path.length - 1] + d); } });
-  draw(); ctx.stage.append(cv); ctx.prompt(cfg.say);
+    const W = Math.min(640, (ctx.stage.clientWidth || innerWidth) - 40, Math.max(280, innerHeight - 200)), cv = el("canvas", "board"), g = cv.getContext("2d"), q = W / S, dpr = devicePixelRatio || 1;
+    cv.width = cv.height = W * dpr; cv.style.width = cv.style.height = W + "px"; g.scale(dpr, dpr);
+    cv.tabIndex = 0; cv.setAttribute("aria-label", "Maze. Use arrow keys or drag.");
+    let path = [0], won = false, told = 0;
+    const [who, home, line] = r ? pals[(r - 1) % pals.length] : [...cfg.pics, cfg.say], mid = k => [(k % S + .5) * q, ((k / S | 0) + .5) * q];
+    /* star mazes: pick up every star before going home */
+    const stars = new Set(sample(range(1, S * S - 2), cfg.stars || 0));
+    function draw() {
+      g.clearRect(0, 0, W, W);
+      g.lineWidth = q * .34; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#ffd34d";
+      g.beginPath(); path.forEach((k, i) => g[i ? "lineTo" : "moveTo"](...mid(k))); g.stroke();
+      g.strokeStyle = "#2b2350"; g.lineWidth = S > 10 ? 4 : 6; g.beginPath(); g.rect(3, 3, W - 6, W - 6);
+      for (let k = 0; k < S * S; k++) { const x = k % S, y = k / S | 0; if (x < S - 1 && !open[k].has(k + 1)) { g.moveTo((x + 1) * q, y * q); g.lineTo((x + 1) * q, (y + 1) * q); } if (y < S - 1 && !open[k].has(k + S)) { g.moveTo(x * q, (y + 1) * q); g.lineTo((x + 1) * q, (y + 1) * q); } }
+      g.stroke();
+      g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#000";
+      g.font = `${q * .46}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`; stars.forEach(k => g.fillText("⭐", ...mid(k)));
+      g.font = `${q * .6}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`;
+      g.fillText(home, ...mid(S * S - 1)); g.fillText(who, ...mid(path[path.length - 1]));
+    }
+    function go(k) {
+      const cur = path[path.length - 1];
+      if (won || !open[cur].has(k)) return false;
+      if (path[path.length - 2] === k) path.pop(); else path.push(k);
+      if (stars.delete(k)) { sfx.pop(); tone(NOTES[(cfg.stars - stars.size) % 8], 0, .25, "triangle"); }
+      draw();
+      if (k === S * S - 1) {
+        if (stars.size) { if (Date.now() - told > 4000) { told = Date.now(); say("Get all the stars first!"); } }
+        else { won = true; r++; sfx.good(); ctx.later(round, 1100); }
+      }
+      return true;
+    }
+    const move = ev => {
+      if (!ev.buttons) return;
+      const b = cv.getBoundingClientRect(), tx = Math.floor((ev.clientX - b.left) / q), ty = Math.floor((ev.clientY - b.top) / q);
+      for (let i = 0; i < S; i++) {
+        const c = path[path.length - 1], dx = tx - c % S, dy = ty - (c / S | 0);
+        if (!dx && !dy) break;
+        const h = c + Math.sign(dx), v = c + Math.sign(dy) * S;
+        if (!(Math.abs(dx) >= Math.abs(dy) ? (dx && go(h)) || (dy && go(v)) : (dy && go(v)) || (dx && go(h)))) break;
+      }
+    };
+    cv.addEventListener("pointerdown", ev => { cv.setPointerCapture(ev.pointerId); move(ev); });
+    cv.addEventListener("pointermove", move);
+    cv.addEventListener("keydown", ev => { const d = { ArrowUp: -S, ArrowDown: S, ArrowLeft: -1, ArrowRight: 1 }[ev.key]; if (d) { ev.preventDefault(); go(path[path.length - 1] + d); } });
+    draw(); ctx.stage.replaceChildren(cv); ctx.prompt(cfg.stars ? line + " Pick up every star on the way." : line);
+  })();
 }
 
 /* ---- dot to dot ---- */
 const DOTS = [
-  ["a star", "⭐", "#ffcb2b", [[50, 8], [61, 38], [93, 38], [67, 58], [77, 90], [50, 70], [23, 90], [33, 58], [7, 38], [39, 38]]],
-  ["a house", "🏠", "#ff8c32", [[10, 48], [50, 12], [90, 48], [76, 48], [76, 90], [58, 90], [58, 66], [42, 66], [42, 90], [24, 90], [24, 48]]],
-  ["a boat", "⛵", "#5cbdf0", [[52, 8], [82, 54], [58, 54], [58, 66], [92, 66], [76, 90], [24, 90], [8, 66], [45, 66], [45, 30]]],
-  ["a fish", "🐟", "#f77fb0", [[10, 50], [26, 30], [48, 24], [68, 40], [92, 20], [84, 50], [92, 80], [68, 60], [48, 76], [26, 70]]],
-  ["a tree", "🌲", "#43b05c", [[50, 6], [75, 34], [61, 34], [84, 64], [57, 64], [57, 92], [43, 92], [43, 64], [16, 64], [39, 34], [25, 34]]],
-  ["a heart", "❤️", "#f2685f", [[50, 30], [62, 14], [80, 12], [92, 26], [90, 46], [72, 68], [50, 90], [28, 68], [10, 46], [8, 26], [20, 12], [38, 14]]],
-  ["a truck", "🚚", "#ee8420", [[6, 30], [58, 30], [58, 44], [78, 44], [94, 62], [94, 80], [80, 80], [72, 90], [64, 80], [36, 80], [28, 90], [20, 80], [6, 80]]],
-  ["a rocket", "🚀", "#8f6fe0", [[50, 6], [66, 28], [66, 62], [82, 82], [62, 78], [56, 92], [44, 92], [38, 78], [18, 82], [34, 62], [34, 28]]],
-  ["a tulip", "🌷", "#f77fb0", [[44, 92], [44, 62], [28, 52], [22, 20], [37, 34], [50, 14], [63, 34], [78, 20], [72, 52], [56, 62], [56, 92]]],
-  ["a car", "🚗", "#22b0a8", [[6, 62], [20, 58], [32, 38], [66, 38], [80, 58], [94, 62], [94, 78], [82, 78], [74, 88], [66, 78], [36, 78], [28, 88], [20, 78], [6, 78]]]
+  ["a star", "⭐", "#ffcb2b", [[50, 8], [61, 38], [93, 38], [67, 58], [77, 90], [50, 70], [23, 90], [33, 58], [7, 38], [39, 38]], "thing"],
+  ["a house", "🏠", "#ff8c32", [[10, 48], [50, 12], [90, 48], [76, 48], [76, 90], [58, 90], [58, 66], [42, 66], [42, 90], [24, 90], [24, 48]], "thing"],
+  ["a boat", "⛵", "#5cbdf0", [[52, 8], [82, 54], [58, 54], [58, 66], [92, 66], [76, 90], [24, 90], [8, 66], [45, 66], [45, 30]], "ride"],
+  ["a fish", "🐟", "#f77fb0", [[10, 50], [26, 30], [48, 24], [68, 40], [92, 20], [84, 50], [92, 80], [68, 60], [48, 76], [26, 70]], "animal"],
+  ["a tree", "🌲", "#43b05c", [[50, 6], [75, 34], [61, 34], [84, 64], [57, 64], [57, 92], [43, 92], [43, 64], [16, 64], [39, 34], [25, 34]], "thing"],
+  ["a heart", "❤️", "#f2685f", [[50, 30], [62, 14], [80, 12], [92, 26], [90, 46], [72, 68], [50, 90], [28, 68], [10, 46], [8, 26], [20, 12], [38, 14]], "thing"],
+  ["a truck", "🚚", "#ee8420", [[6, 30], [58, 30], [58, 44], [78, 44], [94, 62], [94, 80], [80, 80], [72, 90], [64, 80], [36, 80], [28, 90], [20, 80], [6, 80]], "ride"],
+  ["a rocket", "🚀", "#8f6fe0", [[50, 6], [66, 28], [66, 62], [82, 82], [62, 78], [56, 92], [44, 92], [38, 78], [18, 82], [34, 62], [34, 28]], "ride"],
+  ["a tulip", "🌷", "#f77fb0", [[44, 92], [44, 62], [28, 52], [22, 20], [37, 34], [50, 14], [63, 34], [78, 20], [72, 52], [56, 62], [56, 92]], "thing"],
+  ["a car", "🚗", "#22b0a8", [[6, 62], [20, 58], [32, 38], [66, 38], [80, 58], [94, 62], [94, 78], [82, 78], [74, 88], [66, 78], [36, 78], [28, 88], [20, 78], [6, 78]], "ride"],
+  ["an apple", "🍎", "#e5484d", [[50, 28], [62, 20], [78, 24], [88, 40], [86, 62], [74, 82], [58, 90], [42, 90], [26, 82], [14, 62], [12, 40], [22, 24], [38, 20]], "thing"],
+  ["a mushroom", "🍄", "#e5484d", [[8, 52], [14, 32], [30, 16], [50, 10], [70, 16], [86, 32], [92, 52], [62, 52], [64, 88], [36, 88], [38, 52]], "thing"],
+  ["a bus", "🚌", "#ffb020", [[6, 24], [94, 24], [94, 76], [82, 76], [74, 88], [66, 76], [36, 76], [28, 88], [20, 76], [6, 76]], "ride"],
+  ["a dump truck", "🚛", "#ee8420", [[6, 26], [52, 26], [52, 62], [64, 62], [64, 36], [80, 36], [94, 54], [94, 76], [82, 76], [74, 88], [66, 76], [34, 76], [26, 88], [18, 76], [6, 76]], "ride"],
+  ["a fire truck", "🚒", "#e5484d", [[6, 40], [58, 40], [58, 24], [80, 24], [94, 44], [94, 76], [82, 76], [74, 88], [66, 76], [34, 76], [26, 88], [18, 76], [6, 76]], "ride"],
+  ["an airplane", "✈️", "#5cbdf0", [[50, 6], [58, 30], [92, 50], [92, 60], [58, 54], [56, 76], [70, 84], [70, 94], [50, 88], [30, 94], [30, 84], [44, 76], [42, 54], [8, 60], [8, 50], [42, 30]], "ride"],
+  ["a train", "🚂", "#e5484d", [[8, 40], [20, 40], [20, 22], [34, 22], [34, 40], [56, 40], [56, 16], [90, 16], [90, 76], [80, 76], [72, 88], [64, 76], [36, 76], [28, 88], [20, 76], [8, 76]], "ride"],
+  ["a tractor", "🚜", "#43b05c", [[6, 40], [40, 40], [40, 16], [70, 16], [70, 44], [92, 48], [92, 74], [82, 74], [74, 86], [66, 74], [42, 74], [30, 90], [18, 74], [6, 74]], "ride"],
+  ["a butterfly", "🦋", "#b06fe0", [[50, 38], [62, 16], [84, 10], [94, 28], [82, 48], [92, 68], [78, 88], [60, 78], [50, 62], [40, 78], [22, 88], [8, 68], [18, 48], [6, 28], [16, 10], [38, 16]], "animal"],
+  ["a duck", "🦆", "#ffcb2b", [[6, 36], [18, 22], [34, 12], [48, 22], [46, 40], [66, 46], [92, 34], [88, 62], [70, 82], [42, 84], [22, 70], [18, 52], [26, 42]], "animal"],
+  ["a whale", "🐋", "#5cbdf0", [[8, 52], [16, 34], [36, 24], [58, 26], [74, 40], [84, 30], [94, 14], [94, 40], [84, 54], [70, 70], [48, 78], [26, 74], [12, 64]], "animal"],
+  ["a cat", "🐱", "#ffb020", [[14, 10], [36, 26], [64, 26], [86, 10], [90, 44], [82, 70], [64, 88], [36, 88], [18, 70], [10, 44]], "animal"],
+  ["a rabbit", "🐰", "#c9a27a", [[30, 6], [40, 8], [44, 38], [56, 38], [60, 8], [70, 6], [74, 40], [86, 56], [82, 78], [64, 92], [36, 92], [18, 78], [14, 56], [26, 40]], "animal"],
+  ["a dog", "🐶", "#c9853f", [[26, 14], [74, 14], [92, 20], [90, 50], [78, 46], [74, 72], [60, 90], [40, 90], [26, 72], [22, 46], [10, 50], [8, 20]], "animal"],
+  ["a bear", "🐻", "#9a6a3a", [[22, 30], [12, 22], [14, 10], [28, 8], [36, 18], [64, 18], [72, 8], [86, 10], [88, 22], [78, 30], [86, 54], [76, 78], [58, 90], [42, 90], [24, 78], [14, 54]], "animal"],
+  ["an umbrella", "☂️", "#8f6fe0", [[50, 8], [74, 16], [92, 40], [72, 36], [55, 40], [55, 78], [46, 90], [34, 84], [45, 74], [45, 40], [28, 36], [8, 40], [26, 16]], "thing"],
+  ["a leaf", "🍃", "#43b05c", [[50, 6], [72, 22], [82, 44], [76, 66], [58, 80], [56, 94], [44, 94], [42, 80], [24, 66], [18, 44], [28, 22]], "thing"],
+  ["an ice cream", "🍦", "#f77fb0", [[50, 94], [28, 48], [16, 40], [18, 24], [32, 12], [50, 8], [68, 12], [82, 24], [84, 40], [72, 48]], "thing"],
+  ["a pear", "🍐", "#a6c93a", [[50, 8], [60, 14], [62, 30], [72, 46], [80, 64], [72, 84], [56, 92], [44, 92], [28, 84], [20, 64], [28, 46], [38, 30], [40, 14]], "thing"],
+  ["a carrot", "🥕", "#ff8c32", [[50, 94], [34, 50], [30, 32], [42, 26], [36, 10], [50, 18], [64, 10], [58, 26], [70, 32], [66, 50]], "thing"],
+  ["a moon", "🌙", "#ffcb2b", [[60, 8], [40, 14], [24, 30], [18, 50], [24, 70], [40, 86], [60, 92], [46, 74], [40, 50], [46, 26]], "thing"],
+  ["a bone", "🦴", "#d9c7a3", [[14, 30], [26, 24], [34, 40], [66, 40], [74, 24], [86, 30], [84, 50], [86, 70], [74, 76], [66, 60], [34, 60], [26, 76], [14, 70], [16, 50]], "thing"],
+  ["a shirt", "👕", "#5cbdf0", [[34, 10], [50, 18], [66, 10], [92, 28], [82, 46], [70, 40], [70, 90], [30, 90], [30, 40], [18, 46], [8, 28]], "thing"],
+  ["a hot air balloon", "🎈", "#f2685f", [[50, 6], [70, 12], [84, 28], [84, 48], [72, 64], [58, 74], [58, 92], [42, 92], [42, 74], [28, 64], [16, 48], [16, 28], [30, 12]], "ride"],
+  ["a mug", "☕", "#22b0a8", [[14, 20], [70, 20], [70, 32], [90, 36], [90, 60], [70, 66], [66, 86], [18, 86]], "thing"],
+  ["a sun", "☀️", "#ffcb2b", [[50, 6], [60, 29], [84, 23], [72, 45], [93, 60], [68, 64], [69, 90], [50, 73], [31, 90], [32, 64], [7, 60], [28, 45], [16, 23], [40, 29]], "thing"],
+  ["a barn", "🏠", "#e5484d", [[10, 44], [28, 22], [50, 10], [72, 22], [90, 44], [90, 90], [62, 90], [62, 64], [38, 64], [38, 90], [10, 90]], "thing"],
+  ["a digger", "🚜", "#ffb020", [[6, 90], [6, 72], [16, 72], [16, 44], [40, 44], [40, 58], [52, 58], [70, 20], [92, 44], [84, 58], [70, 38], [62, 62], [62, 90]], "ride"],
+  ["a ship", "🚢", "#22b0a8", [[6, 56], [30, 56], [30, 34], [46, 34], [46, 16], [58, 16], [58, 34], [70, 34], [70, 56], [94, 56], [82, 86], [18, 86]], "ride"],
+  ["a turtle", "🐢", "#43b05c", [[6, 58], [16, 48], [26, 54], [34, 30], [54, 18], [74, 30], [84, 54], [94, 62], [78, 68], [76, 82], [62, 82], [62, 68], [40, 68], [40, 82], [26, 82], [26, 66]], "animal"],
+  ["a bird", "🐦", "#5cbdf0", [[6, 40], [18, 30], [30, 18], [46, 20], [54, 34], [72, 40], [94, 30], [86, 56], [66, 74], [56, 74], [52, 90], [42, 90], [44, 74], [28, 66], [18, 48]], "animal"],
+  ["a giraffe", "🦒", "#ffb020", [[60, 6], [74, 10], [72, 22], [62, 24], [58, 50], [84, 56], [86, 92], [76, 92], [74, 70], [52, 70], [50, 92], [40, 92], [38, 56], [48, 22]], "animal"],
+  ["a tent", "⛺", "#ff8c32", [[50, 10], [92, 86], [62, 86], [50, 56], [38, 86], [8, 86]], "thing"],
+  ["a cloud", "☁️", "#9cc9f0", [[20, 70], [8, 56], [14, 40], [30, 36], [38, 22], [56, 18], [70, 28], [84, 36], [94, 52], [86, 68]], "thing"],
+  ["a sock", "🧦", "#f77fb0", [[34, 8], [62, 8], [62, 50], [88, 68], [90, 84], [74, 92], [52, 86], [34, 70]], "thing"],
+  ["a chair", "🪑", "#c9853f", [[22, 8], [34, 8], [34, 46], [76, 46], [76, 92], [64, 92], [64, 60], [34, 60], [34, 92], [22, 92]], "thing"]
 ];
+const dotSeen = [];
 function dotToDot(ctx, cfg) {
-  const pics = sample(DOTS, 2); let r = 0;
+  cfg = cfg || {};
+  /* the youngest get the shorter pictures; nobody gets the picture they just drew */
+  let pool = DOTS.filter(d => (!cfg.kind || d[4] === cfg.kind) && (ctx.age > 4 || d[3].length <= 13));
+  const fresh = pool.filter(d => !dotSeen.includes(d[0]));
+  if (fresh.length >= 4) pool = fresh;
+  const n = Math.min(4, pool.length), pics = sample(pool, n); let r = 0;
+  pics.forEach(d => { dotSeen.push(d[0]); if (dotSeen.length > 20) dotSeen.shift(); });
   (function round() {
-    ctx.pips(r, 2);
-    if (r >= 2) return ctx.done();
+    ctx.pips(r, n);
+    if (r >= n) return ctx.done();
     const [name, pic, col, pts] = pics[r], by = cfg.by || 1;
     const box = el("div", "dots", '<svg viewBox="0 0 100 100"><polyline class="dguide" fill="none"/><polyline class="dline" fill="none" stroke-linejoin="round" stroke-linecap="round"/><line class="drub" stroke-linecap="round"/></svg>');
     const ln = box.querySelector(".dline"), rub = box.querySelector(".drub"), btns = [];

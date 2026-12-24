@@ -497,3 +497,35 @@ addTo(7,
   A("life", "🕒", "Set the Clock", setClock, { plan: [[15], [45], [30], [45], [15, 45], [45]] }),
   A("math", "📊", "Picture Graph", graph, { kinds: 4, max: 9, n: 3 }),
   A("stem", "🧭", "Town Map: Two Steps", quiz, { ...mapQ(true, 2), n: 6 }));
+
+/* ---- more mazes and more dot pictures ---- */
+addTo(3,
+  A("play", "🐥", "Chick Maze", maze, { size: 3, pics: ["🐥", "🐔"], say: "Help the chick find the hen." }),
+  A("play", "🐱", "Kitten Maze", maze, { size: 3, pics: ["🐱", "🧶"], say: "Help the kitten find the yarn." }),
+  A("play", "🚚", "Truck Maze", maze, { size: 4, pics: ["🚚", "🏗️"], say: "Drive the truck to the building site." }));
+addTo(4,
+  A("play", "🐴", "Farm Maze", maze, { size: 5, pics: ["🐴", "🍎"], say: "Help the horse find the apple." }),
+  A("play", "🚒", "Fire Truck Maze", maze, { size: 5, pics: ["🚒", "🏠"], say: "Drive the fire truck back to the station." }),
+  A("play", "⭐", "Star Maze", maze, { size: 5, stars: 2, pics: ["🐥", "🐔"], say: "Help the chick find the hen." }),
+  A("play", "🐶", "Dot to Dot: Animals", dotToDot, { kind: "animal" }),
+  A("play", "🚌", "Dot to Dot: Trucks and Rides", dotToDot, { kind: "ride" }));
+addTo(5,
+  A("play", "🐢", "Turtle Maze", maze, { size: 7, pics: ["🐢", "🌊"], say: "Help the turtle get to the water." }),
+  A("play", "🚂", "Train Maze", maze, { size: 7, pics: ["🚂", "🚉"], say: "Drive the train to the station." }),
+  A("play", "⭐", "Star Maze", maze, { size: 7, stars: 3, pics: ["🐱", "🧶"], say: "Help the kitten find the yarn." }),
+  A("play", "🐻", "Dot to Dot: Animals", dotToDot, { kind: "animal" }),
+  A("play", "🚂", "Dot to Dot: Trucks and Rides", dotToDot, { kind: "ride" }));
+addTo(6,
+  A("play", "🐿️", "Squirrel Maze", maze, { size: 9, pics: ["🐿️", "🌰"], say: "Help the squirrel find the acorn." }),
+  A("play", "⛵", "Boat Maze", maze, { size: 9, pics: ["⛵", "🏝️"], say: "Sail the boat to the island." }),
+  A("play", "⭐", "Star Maze", maze, { size: 9, stars: 4, pics: ["🚚", "🏗️"], say: "Drive the truck to the building site." }),
+  A("play", "🧗", "Bigger Maze", maze, { size: 11, pics: ["🐴", "🍎"], say: "Help the horse find the apple." }),
+  A("play", "✈️", "Skip-Count Dots: Rides", dotToDot, { by: 2, kind: "ride" }),
+  A("play", "🦋", "Dot to Dot: Animals", dotToDot, { kind: "animal" }));
+addTo(7,
+  A("play", "🐧", "Penguin Maze", maze, { size: 12, pics: ["🐧", "🐟"], say: "Help the penguin find the fish." }),
+  A("play", "🚗", "Car Maze", maze, { size: 12, pics: ["🚗", "⛽"], say: "Drive the car to the gas pump." }),
+  A("play", "⭐", "Star Maze", maze, { size: 12, stars: 5, pics: ["🚒", "🏠"], say: "Drive the fire truck back to the station." }),
+  A("play", "🏔️", "Giant Maze", maze, { size: 14, pics: ["🚂", "🚉"], say: "Drive the train to the station." }),
+  A("play", "🐋", "Count by Tens Dots", dotToDot, { by: 10, kind: "animal" }),
+  A("play", "🚛", "Count by Twos Dots: Rides", dotToDot, { by: 2, kind: "ride" }));
