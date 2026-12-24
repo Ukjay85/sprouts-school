@@ -134,7 +134,7 @@ const PRAISE = ["You did it!", "Great work!", "You kept trying!", "Wonderful thi
 const SPROUT = "assets/sprout.png";
 const STICKERS = [..."🐬🦋🌈🐙🍓🐼🐝🦁🐢🐳🦊🌻🐧🐸🍉🦉🚂🐞🦒🐨⭐🌷🌳🚗🚜🚌🐘🐰🦆🌵🍎🚒"];
 store.stickers = store.stickers.filter(s => STICKERS.includes(s));
-const SHARE = ["Tell someone what you did!", "Can you show a grown-up?", "What will you try next?"];
+const SHARE = ["Tell someone what you did!", "What will you try next?"];
 
 /* A little burst of colored dots from whatever the child just got right. */
 function burst(node) {

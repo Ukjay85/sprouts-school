@@ -301,14 +301,14 @@ function moveBreak(ctx, cfg) {
 
 /* ---------- set the clock ---------- */
 function setClock(ctx, cfg) {
-  const n = cfg.n || 5, step = cfg.step;
+  const plan = cfg.plan, n = plan.length, step = plan.flat().some(m => m % 30) ? 15 : plan.flat().some(m => m) ? 30 : 60;
   let r = 0;
   const fmt = (h, m) => `${h}:${String(m).padStart(2, "0")}`;
   const words = (h, m) => m === 0 ? `${h} o'clock` : m === 30 ? `half past ${h}` : m === 15 ? `quarter past ${h}` : `quarter to ${h % 12 + 1}`;
   (function round() {
     ctx.pips(r, n);
     if (r >= n) return ctx.done();
-    const th = rnd(1, 12), tm = pick(range(0, 60 / step - 1)) * step;
+    const th = rnd(1, 12), tm = pick(plan[r]);
     let h = 12, m = 0, busy = false;
     const face = el("div", "show clockset"), ctl = el("div", "row");
     const draw = () => face.innerHTML = clock(h, m);
@@ -450,7 +450,7 @@ addTo(5,
   A("play", "🛣️", "Build the Road", roadBuild, { kind: "bends", gaps: 3, n: 3 }),
   A("play", "🦩", "Move Your Body", moveBreak, { n: 3, times: 10 }),
   A("play", "🚜", "Digger Maze", maze, { size: 6, pics: ["🚜", "🪨"] }),
-  A("life", "🕐", "Set the Clock", setClock, { step: 60, n: 5 }),
+  A("life", "🕐", "Set the Clock", setClock, { plan: [[0], [0], [0], [15, 30], [15, 45]] }),
   A("math", "🍕", "Equal Parts", quiz, { ...partQ(false), n: 6 }),
   A("math", "📊", "Picture Graph", graph, { kinds: 3, max: 5, n: 3 }),
   A("stem", "🌻", "Grow a Garden", garden, { n: 3 }),
@@ -460,13 +460,13 @@ addTo(5,
 addTo(6,
   A("play", "🧩", "Bigger Jigsaw", jigsaw, { cols: 4, rows: 3, n: 2 }),
   A("play", "🔍", "Spot the Difference", spotDiff, { cells: 12, diffs: 4, n: 3 }),
-  A("life", "🕜", "Set the Clock", setClock, { step: 30, n: 5 }),
+  A("life", "🕜", "Set the Clock", setClock, { plan: [[30], [15], [45], [15, 30, 45], [15, 45]] }),
   A("math", "🥪", "Halves and Quarters", quiz, { ...partQ(true), n: 6 }),
   A("math", "📊", "Picture Graph", graph, { kinds: 4, max: 7, n: 3 }),
   A("stem", "🧭", "Town Map: Compass", quiz, { ...mapQ(true, 1), n: 6 }),
   A("sense", "🐱", "Shape Builder", shapePuzzle, { pics: ["cat", "fish", "sailboat", "tree"], n: 3 }));
 addTo(7,
   A("play", "🧩", "Big Jigsaw", jigsaw, { cols: 4, rows: 4, n: 2 }),
-  A("life", "🕒", "Set the Clock", setClock, { step: 15, n: 6 }),
+  A("life", "🕒", "Set the Clock", setClock, { plan: [[15, 45], [30], [15, 45], [0], [15, 45], [15, 30, 45]] }),
   A("math", "📊", "Picture Graph", graph, { kinds: 4, max: 9, n: 3 }),
   A("stem", "🧭", "Town Map: Two Steps", quiz, { ...mapQ(true, 2), n: 6 }));
