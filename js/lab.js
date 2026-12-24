@@ -351,9 +351,12 @@ function fillUp(ctx, cfg) {
     const guess = g => () => {
       if (busy) return;
       busy = true;
-      out.innerHTML = pair.map(p => `<div><b>${p.v}</b><span class="fbar" style="width:${p.v * 9}px"></span></div>`).join("");
+/* pour each glass into the same measuring jug, so the two can be compared fairly */
+      row.classList.add("poured");
+      out.innerHTML = pair.map(p => `<div class="fjug"><span><i></i></span><b>${p.v}</b></div>`).join('<div class="fgap"></div>');
+      ctx.later(() => out.querySelectorAll("i").forEach((w, k) => w.style.height = pair[k].v * 5 + "%"), 60);
       const ok = g === best, tell = best === "same" ? `They are the same! Both hold ${tall.v} cups.` : `The ${best.name} holds more: ${best.v} cups. The other holds ${(best === tall ? wide : tall).v}.`;
-      (ok ? sfx.good : sfx.soft)(); say(`${ok ? "Good guess!" : "Surprise!"} ${tell}`); r++; ctx.later(round, 4200);
+      (ok ? sfx.good : sfx.soft)(); say(`${ok ? "Good guess!" : "Surprise!"} ${tell}`); r++; ctx.later(round, 5200);
     };
     row.append(btn("opt fglass", glass(pair[0]), guess(pair[0]), pair[0].name), btn("opt sm", "=", guess("same"), "The same"), btn("opt fglass", glass(pair[1]), guess(pair[1]), pair[1].name));
     ctx.stage.replaceChildren(row, out);

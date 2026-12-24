@@ -53,6 +53,49 @@ const whatDoQ = { make: () => { const [s, ok, no, yes] = pick(WHAT_DO); return {
 const bigQ = max => ({ make: () => { const [a, b] = sample(range(1, max), 2), big = Math.random() < .6, r = big ? Math.max(a, b) : Math.min(a, b); return { say: big ? "Tap the bigger number." : "Tap the smaller number.", opts: [a, b].map(x => ({ html: String(x), ok: x === r, label: String(x) })), yes: big ? `${Math.max(a, b)} is greater than ${Math.min(a, b)}.` : `${Math.min(a, b)} is less than ${Math.max(a, b)}.` }; } });
 const cmpQ = max => ({ make: () => { const a = rnd(1, max), b = Math.random() < .2 ? a : rnd(1, max), r = a > b ? ">" : a < b ? "<" : "=", words = { ">": "is greater than", "<": "is less than", "=": "is equal to" }; return { say: "Which sign goes in the middle?", show: `${a} ❓ ${b}`, opts: [">", "<", "="].map(s => ({ html: s, ok: s === r, label: words[s] })), yes: `${a} ${words[r]} ${b}.` }; } });
 const missQ = max => ({ make: () => { const a = rnd(1, max - 4), k = rnd(1, 3), n = a + k; return { say: "Which number is missing?", show: range(a, a + 4).map(x => x === n ? "❓" : x).join(", "), cls: "text", opts: shuffle([n, ...sample([a - 2, a - 1, a + 5, a + 6].filter(x => x >= 1), 2)]).map(x => ({ html: String(x), ok: x === n, label: String(x) })), yes: `${n}!` }; } });
+/* ---------- measure it: slide the ruler under the pencil, then read the number ---------- */
+function measureIt(ctx, cfg) {
+  const n = cfg.n || 5, U = 100 / 14;   /* the board is 14 units wide; the ruler shows 0 to 10 */
+  let r = 0, last = 0;
+  (function round() {
+    ctx.pips(r, n);
+    if (r >= n) return ctx.done();
+    let len; do len = rnd(2, 9); while (len === last); last = len;
+    const px = rnd(2, 6) / 2, board = el("div", "mboard"), ruler = el("div", "mruler"), pencil = el("div", "mpencil", "<i></i>");
+    let rx = px > 2 ? 0 : 3, ry = 62, set = false, grab = null, done = false;
+    pencil.style.cssText = `left:${px * U}%;width:${len * U}%`;
+    const place = () => { ruler.style.left = rx * U + "%"; ruler.style.top = ry + "%"; };
+    range(0, 10).forEach(i => {
+      const b = btn("mtick", `<s></s>${i}`, () => {
+        if (!set || done) return;
+        if (i !== len) { wrong(b); return say("Look where the tip of the pencil ends."); }
+        done = true; b.classList.add("hit"); sfx.good(); burst(b); say(`${len} units long.`); r++; ctx.later(round, 1900);
+      }, String(i));
+      b.style.left = (i + .5) * U * 14 / 11 + "%"; ruler.append(b);
+    });
+    ruler.addEventListener("pointerdown", ev => {
+      if (set) return;
+      const q = board.getBoundingClientRect(); grab = [ev.clientX - q.left - rx * U / 100 * q.width, ev.clientY - q.top - ry / 100 * q.height];
+      try { ruler.setPointerCapture(ev.pointerId); } catch (e) {} ruler.classList.add("drag");
+    });
+    ruler.addEventListener("pointermove", ev => {
+      if (!grab) return;
+      const q = board.getBoundingClientRect();
+      rx = Math.max(0, Math.min(3, (ev.clientX - q.left - grab[0]) / q.width * 14)); ry = Math.max(28, Math.min(64, (ev.clientY - q.top - grab[1]) / q.height * 100)); place();
+    });
+    const drop = () => {
+      if (!grab) return;
+      grab = null; ruler.classList.remove("drag");
+      /* close is good enough: the ruler clicks into place with zero at the end of the pencil */
+      if (ry < 48 && Math.abs(rx - (px - .5)) < 1.1) { rx = px - .5; ry = 30; set = true; ruler.classList.add("set"); place(); sfx.pop(); ctx.prompt("Now tap the number where the pencil ends."); }
+      else if (ry < 48) say("Line up the zero with the end of the pencil.");
+    };
+    ["pointerup", "pointercancel"].forEach(t => ruler.addEventListener(t, drop));
+    board.append(pencil, ruler); place();
+    ctx.stage.replaceChildren(board);
+    ctx.prompt("Slide the ruler up under the pencil. Put the zero at the end.");
+  })();
+}
 const measureQ = { make: () => { const n = rnd(2, 9), u = 20, ticks = range(0, 10).map(i => `<path d="M${10 + i * u} 44V56" stroke="#2b2350" stroke-width="2"/><text x="${10 + i * u}" y="70" font-size="11" text-anchor="middle" fill="#2b2350" font-weight="700">${i}</text>`).join(""); return { say: "How many units long is the pencil?", show: `<svg viewBox="0 0 220 76" style="width:min(88vw,460px);height:auto"><rect x="10" y="12" width="${n * u - 12}" height="20" fill="#ffd21f"/><path d="M${n * u - 2} 12L${10 + n * u} 22L${n * u - 2} 32Z" fill="#f6c9a0"/><rect x="10" y="12" width="8" height="20" fill="#f77fb0"/><rect x="4" y="42" width="212" height="32" rx="4" fill="#fff" stroke="#2b2350" stroke-width="2"/>${ticks}</svg>`, opts: numbersNear(n, 3, 1), yes: `${n} units long.` }; } };
 const COIN = { penny: [1, "#c97a45", 30], nickel: [5, "#b8bcc4", 35], dime: [10, "#d5d8de", 27], quarter: [25, "#b8bcc4", 42] };
 const coin = (k, style = "") => pic(`<circle cx="50" cy="50" r="${COIN[k][2]}" fill="${COIN[k][1]}" stroke="#2b2350" stroke-width="3"/><text x="50" y="57" font-size="20" font-weight="800" text-anchor="middle" fill="#2b2350">${COIN[k][0]}¢</text>`, style);
@@ -91,7 +134,7 @@ addTo(5,
   A("lang", "👀", "Sight Words", quiz, sightQ(SIGHT5)),
   A("life", "📅", "Days of the Week", ordering, dayOrder), A("life", "🥦", "Healthy Foods", sorting, HEALTHY));
 addTo(6,
-  A("math", "🐊", "Greater or Less to 100", quiz, cmpQ(100)), A("math", "💯", "Missing Number to 100", quiz, missQ(100)), A("math", "📏", "Measure It", quiz, measureQ), A("math", "🪙", "Coins", lesson, { art: true, items: coinCards, n: 4 }),
+  A("math", "🐊", "Greater or Less to 100", quiz, cmpQ(100)), A("math", "💯", "Missing Number to 100", quiz, missQ(100)), A("math", "📏", "Measure It", measureIt, { n: 5 }), A("math", "🪙", "Coins", lesson, { art: true, items: coinCards, n: 4 }),
   A("lang", "👀", "More Sight Words", quiz, sightQ(SIGHT6)), A("lang", "📚", "Story Questions", quiz, taleQ),
   A("life", "📅", "Which Day?", quiz, nextQ(DAYS, "day")), A("life", "🚸", "Staying Safe", quiz, safeQ));
 addTo(7,

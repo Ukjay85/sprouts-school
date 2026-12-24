@@ -304,29 +304,63 @@ function xylophone(ctx, cfg) {
 /* ---- pouring ---- */
 function pouring(ctx, cfg) {
   const n = 3; let r = 0;
+  const PX = 400, PY = 210, START = 26;   /* the spout tip, where the pitcher turns; and the tilt at which water starts to run */
   (function round() {
     ctx.pips(r, n);
     if (r >= n) return ctx.done();
-    const goal = rnd(35, 78), jug = el("div", "jug"), w = el("div", "w"), line = el("div", "line");
-    jug.style.setProperty("--b", pick(["#5cbdf0", "#ff9e4a", "#f58bb4", "#9adb6c"]));
+    const goal = rnd(35, 78), col = pick(["#5cbdf0", "#ff9e4a", "#f58bb4", "#9adb6c"]);
+    const scene = el("div", "pscene"), inner = el("div", "pinner"), jug = el("div", "jug"), w = el("div", "w"), line = el("div", "line"), stream = el("div", "pstream"), hint = el("div", "phint", "👆");
+    const pit = el("div", "ppit", `<svg viewBox="-30 0 250 220"><defs><clipPath id="pclip${r}"><path d="M30 34L160 34L165 58L160 200Q160 212 148 212L42 212Q30 212 30 200Z"/></clipPath></defs>
+      <path d="M32 72Q-18 72 -18 116Q-18 160 32 160" fill="none" stroke="#2b2350" stroke-width="20" stroke-linecap="round"/><path d="M32 72Q-18 72 -18 116Q-18 160 32 160" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+      <path d="M30 30L160 30L215 22L165 58L160 200Q160 212 148 212L42 212Q30 212 30 200Z" fill="rgba(255,255,255,.82)"/>
+      <g clip-path="url(#pclip${r})"><rect class="pwater" x="-300" y="78" width="800" height="500" fill="${col}"/></g>
+      <path d="M30 30L160 30L215 22L165 58L160 200Q160 212 148 212L42 212Q30 212 30 200Z" fill="none" stroke="#2b2350" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M48 56V150" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/></svg>`);
+    const water = pit.querySelector(".pwater");
+    scene.style.setProperty("--b", col); jug.style.setProperty("--b", col);
     line.style.bottom = `calc(${goal}% - 18px)`;
-    jug.append(w, line);
-    let lvl = 0, on = false, over = false;
-    const b = btn("hold", `<span class="ic">🫗</span><span class="tx">Hold to pour</span>`, () => {}, "Hold to pour");
-    const start = e => { if (e.type === "keydown" && (e.key !== " " || e.repeat)) return; if (!over && !on) { on = true; flow(); } };
-    const stop = () => {
-      if (!on) return;
-      on = false;
-      if (Math.abs(lvl - goal) <= cfg.near) { over = true; r++; sfx.good(); say("Just right!"); ctx.later(round, 1300); }
+    jug.append(w, line); inner.append(jug, stream, pit, hint); scene.append(inner);
+    let lvl = 0, tilt = 0, down = false, a0 = 0, poured = false, over = false, key = false;
+    const fit = () => { inner.style.zoom = Math.max(.5, Math.min(1.5, scene.clientWidth / 540, scene.clientHeight / 450)); };
+    const ang = ev => { const q = inner.getBoundingClientRect(), z = q.width / 540; return Math.atan2(ev.clientY - (q.top + PY * z), ev.clientX - (q.left + PX * z)) * 180 / Math.PI; };
+    function show() {
+      pit.style.transform = `rotate(${tilt}deg)`;
+      water.setAttribute("transform", `rotate(${-tilt} 95 130)`);
+      const rate = !over && tilt > START ? .45 + Math.min(1, (tilt - START) / 45) : 0;
+      stream.style.cssText = rate ? `opacity:1;width:${6 + rate * 9}px;height:${222 - lvl * 1.66}px` : "opacity:0;height:0";
+      return rate;
+    }
+    function tick() {
+      if (!ctx.alive() || !(down || key)) return;
+      const rate = show();
+      if (rate) { poured = true; hint.remove(); lvl = Math.min(100, lvl + cfg.speed * rate); w.style.height = lvl + "%"; if (lvl >= 100) return let_go(); }
+      ctx.later(tick, 40);
+    }
+    function let_go() {
+      if (!down && !key) return;
+      down = key = false; tilt = 0; pit.classList.add("back"); show();
+      if (!poured || over) return;
+      poured = false;
+      if (Math.abs(lvl - goal) <= cfg.near) { over = true; r++; sfx.good(); burst(jug); say("Just right!"); ctx.later(round, 1500); }
       else if (lvl > goal) { over = true; say("Oops, a bit too much. Let's pour it out and try again."); ctx.later(() => { lvl = 0; w.style.height = "0"; over = false; }, 1600); }
       else say("A little more.");
-    };
-    function flow() { if (!on || !ctx.alive()) return; lvl = Math.min(100, lvl + cfg.speed); w.style.height = lvl + "%"; if (lvl >= 100) return stop(); ctx.later(flow, 40); }
-    b.addEventListener("pointerdown", start); b.addEventListener("keydown", start);
-    ["pointerup", "pointerleave", "pointercancel", "keyup", "blur"].forEach(t => b.addEventListener(t, stop));
-    b.addEventListener("contextmenu", e => e.preventDefault());
-    ctx.stage.replaceChildren(jug, b);
-    ctx.prompt("Pour up to the dotted lines. Let go to stop.");
+    }
+    scene.addEventListener("pointerdown", ev => { if (over || down) return; down = true; a0 = ang(ev) - tilt; pit.classList.remove("back"); try { scene.setPointerCapture(ev.pointerId); } catch (e) {} tick(); });
+    scene.addEventListener("pointermove", ev => {
+      if (!down) return;
+      let d = ang(ev) - a0; while (d > 180) d -= 360; while (d < -180) d += 360;
+      tilt = Math.max(0, Math.min(78, d));
+    });
+    ["pointerup", "pointercancel"].forEach(t => scene.addEventListener(t, let_go));
+    /* keyboard: hold Space to tip */
+    scene.tabIndex = 0; scene.setAttribute("aria-label", "Pitcher. Hold Space to pour.");
+    scene.addEventListener("keydown", ev => { if (ev.key !== " " || ev.repeat || over || down || key) return; ev.preventDefault(); key = true; tilt = 48; pit.classList.add("back"); tick(); });
+    scene.addEventListener("keyup", ev => { if (ev.key === " ") let_go(); });
+    scene.addEventListener("contextmenu", e => e.preventDefault());
+    ctx.stage.replaceChildren(scene);
+    fit(); show();
+    if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(scene); ctx.onExit(() => ro.disconnect()); }
+    ctx.prompt("Tip the pitcher to pour. Stop at the dotted lines.");
   })();
 }
 
@@ -462,14 +496,15 @@ function balance(ctx, cfg) {
     let on = new Set(), locked = false;
     const draw = () => {
       const v = [...on].map(k => ws[k]), s = v.reduce((a, b) => a + b, 0);
-      R.textContent = v.join(" + ");
+      /* the weights you picked sit on the pan; tap one there to take it off again */
+      R.replaceChildren(...[...on].map(k => btn("weight onpan popin", ws[k], () => { if (locked) return; on.delete(k); tray[k].classList.remove("used"); sfx.soft(); draw(); }, "Take off " + ws[k])));
       beam.style.transform = `rotate(${Math.max(-9, Math.min(9, (s - goal) * 1.5))}deg)`;
       if (s === goal) { locked = true; r++; sfx.good(); say(`Balanced! ${v.join(" plus ")} equals ${goal}.`); ctx.later(round, 2700); }
     };
-    ws.forEach((w, k) => { const b = btn("weight", w, () => { if (locked) return; on.has(k) ? on.delete(k) : on.add(k); b.classList.toggle("used", on.has(k)); sfx.pop(); draw(); }, "Weight " + w); row.append(b); });
+    const tray = ws.map((w, k) => { const b = btn("weight", w, () => { if (locked || on.has(k)) return; on.add(k); b.classList.add("used"); sfx.pop(); draw(); }, "Weight " + w); row.append(b); return b; });
     ctx.stage.replaceChildren(sc, row);
     draw();
-    ctx.prompt(`Add weights to balance ${goal}.`);
+    ctx.prompt(`Put weights on the pan to balance ${goal}. Tap a weight on the pan to take it off.`);
   })();
 }
 
