@@ -605,6 +605,26 @@ const MAZE_PALS = [
   ["🚚", "🏗️", "Drive the truck to the building site."], ["🚒", "🏠", "Drive the fire truck back to the station."], ["🚂", "🚉", "Drive the train to the station."],
   ["🚗", "⛽", "Drive the car to the gas pump."], ["⛵", "🏝️", "Sail the boat to the island."], ["🚜", "🪨", "Drive the digger to the rocks."]
 ];
+/* vehicles in a maze are drawn from above, so they can point whichever way they drive */
+const MAZE_RIDES = { "🚗": ["#e5484d", "car"], "🚚": ["#ee8420", "truck"], "🚒": ["#e5484d", "fire"], "🚂": ["#2f8a43", "train"], "🚜": ["#ffcb2b", "digger"], "🚌": ["#ffcb2b", "bus"], "🚓": ["#3f86e0", "car"], "🚕": ["#ffcb2b", "car"], "🚙": ["#3f86e0", "car"] };
+function mazeRide(g, x, y, q, ang, [col, kind]) {
+  const rr = (a, b, w, h, r, fill) => { g.beginPath(); g.roundRect(a, b, w, h, r); g.fillStyle = fill; g.fill(); g.stroke(); };
+  g.save(); g.translate(x, y); g.rotate(ang); g.lineWidth = Math.max(2, q * .045); g.strokeStyle = "#2b2350"; g.lineJoin = "round";
+  const L = q * .68, Wd = q * .38;
+  [[-.3, -1], [.24, -1], [-.3, 1], [.24, 1]].forEach(([a, b]) => rr(L * a - L * .1, b * Wd * .5 - Wd * .09, L * .2, Wd * .18, 2, "#26262b"));
+  if (kind === "truck" || kind === "fire") {
+    rr(-L * .5, -Wd * .5, L * .68, Wd, q * .05, kind === "fire" ? col : "#d9dde6"); rr(L * .2, -Wd * .46, L * .3, Wd * .92, q * .07, col);
+    if (kind === "fire") { g.strokeStyle = "#fff"; g.lineWidth = q * .035; g.beginPath(); g.moveTo(-L * .42, -Wd * .16); g.lineTo(L * .1, -Wd * .16); g.moveTo(-L * .42, Wd * .16); g.lineTo(L * .1, Wd * .16); for (let i = 0; i < 5; i++) { g.moveTo(-L * .38 + i * L * .11, -Wd * .16); g.lineTo(-L * .38 + i * L * .11, Wd * .16); } g.stroke(); g.strokeStyle = "#2b2350"; }
+    else { g.beginPath(); g.moveTo(-L * .3, -Wd * .5); g.lineTo(-L * .3, Wd * .5); g.moveTo(-L * .08, -Wd * .5); g.lineTo(-L * .08, Wd * .5); g.stroke(); }
+  } else rr(-L * .5, -Wd * .5, L, Wd, kind === "train" ? q * .04 : q * .11, col);
+  g.lineWidth = Math.max(1.5, q * .03);
+  if (kind === "train") { rr(-L * .46, -Wd * .36, L * .3, Wd * .72, 3, "#2b6e3a"); g.beginPath(); g.arc(L * .28, 0, Wd * .2, 0, 7); g.fillStyle = "#26262b"; g.fill(); g.stroke(); g.beginPath(); g.arc(L * .02, 0, Wd * .13, 0, 7); g.fillStyle = "#ffd21f"; g.fill(); g.stroke(); }
+  else if (kind === "digger") { rr(-L * .3, -Wd * .3, L * .34, Wd * .6, 3, "#cfeefc"); rr(L * .1, -Wd * .1, L * .5, Wd * .2, 2, "#ee8420"); rr(L * .52, -Wd * .34, L * .14, Wd * .68, 2, "#8f97a6"); }
+  else if (kind === "bus") { for (let i = 0; i < 3; i++) rr(-L * .36 + i * L * .24, -Wd * .3, L * .16, Wd * .6, 2, "#cfeefc"); rr(L * .34, -Wd * .36, L * .1, Wd * .72, 2, "#cfeefc"); }
+  else { rr(L * (kind === "car" ? .1 : .3), -Wd * .36, L * .14, Wd * .72, 3, "#cfeefc"); if (kind === "car") { rr(-L * .16, -Wd * .34, L * .24, Wd * .68, 3, col); rr(-L * .3, -Wd * .34, L * .1, Wd * .68, 3, "#cfeefc"); } }
+  g.fillStyle = "#fff3a8"; [-1, 1].forEach(b => { g.beginPath(); g.arc(L * .47, b * Wd * .3, q * .035, 0, 7); g.fill(); g.stroke(); });
+  g.restore();
+}
 function maze(ctx, cfg) {
   const n = cfg.n || (cfg.size <= 7 ? 3 : 2), pals = shuffle(MAZE_PALS.filter(p => p[0] !== cfg.pics[0])); let r = 0;
   (function round() {
@@ -621,7 +641,7 @@ function maze(ctx, cfg) {
     const W = Math.min(640, (ctx.stage.clientWidth || innerWidth) - 40, Math.max(280, innerHeight - 200)), cv = el("canvas", "board"), g = cv.getContext("2d"), q = W / S, dpr = devicePixelRatio || 1;
     cv.width = cv.height = W * dpr; cv.style.width = cv.style.height = W + "px"; g.scale(dpr, dpr);
     cv.tabIndex = 0; cv.setAttribute("aria-label", "Maze. Use arrow keys or drag.");
-    let path = [0], won = false, told = 0;
+    let path = [0], won = false, told = 0, head = 0;
     const [who, home, line] = r ? pals[(r - 1) % pals.length] : [...cfg.pics, cfg.say], mid = k => [(k % S + .5) * q, ((k / S | 0) + .5) * q];
     /* star mazes: pick up every star before going home */
     const stars = new Set(sample(range(1, S * S - 2), cfg.stars || 0));
@@ -635,11 +655,13 @@ function maze(ctx, cfg) {
       g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#000";
       g.font = `${q * .46}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`; stars.forEach(k => g.fillText("⭐", ...mid(k)));
       g.font = `${q * .6}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`;
-      g.fillText(home, ...mid(S * S - 1)); g.fillText(who, ...mid(path[path.length - 1]));
+      g.fillText(home, ...mid(S * S - 1));
+      if (MAZE_RIDES[who]) mazeRide(g, ...mid(path[path.length - 1]), q, head, MAZE_RIDES[who]); else g.fillText(who, ...mid(path[path.length - 1]));
     }
     function go(k) {
       const cur = path[path.length - 1];
       if (won || !open[cur].has(k)) return false;
+      head = k === cur + 1 ? 0 : k === cur - 1 ? Math.PI : k > cur ? Math.PI / 2 : -Math.PI / 2;
       if (path[path.length - 2] === k) path.pop(); else path.push(k);
       if (stars.delete(k)) { sfx.pop(); tone(NOTES[(cfg.stars - stars.size) % 8], 0, .25, "triangle"); }
       draw();
