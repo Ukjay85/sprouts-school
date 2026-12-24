@@ -1122,3 +1122,33 @@ svg.ing { width: 1em; height: 1em; display: block; overflow: visible; }
 @keyframes splash { to { transform: scale(1.35); opacity: .5; } }
 .washtip:not(.spray) svg { width: 1.6em; height: 1.6em; }
 .cpan:active { transform: translate(-32.3%, -50%) scale(.97); }
+
+/* ---- pizza builder ---- */
+.pzrow { --s: min(40vh, 42vw, 330px); display: flex; align-items: center; justify-content: center; gap: clamp(8px, 3vw, 48px); flex: none; max-width: 96vw; }
+.pizb { position: relative; z-index: 3; flex: none; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, #d9a86c 0 66%, #b98045 67%); border: 4px solid var(--ink); display: grid; place-items: center; }
+.pz { width: 92%; height: 92%; position: relative; z-index: 2; transition: transform .8s ease-in-out; touch-action: none; cursor: pointer; }
+.pz svg { width: 100%; height: 100%; display: block; overflow: visible; touch-action: none; }
+.pztop { animation: pzdrop .25s ease-out; transform-box: fill-box; }
+@keyframes pzdrop { from { opacity: 0; scale: 1.6; } }
+.pz .melt, .pz .gold, .pz .bub, .pz .cheese rect { transition: all 1.6s; }
+.pz.baked .melt { opacity: .96; fill: #ffd766; } .pz.baked .gold { opacity: 1; } .pz.baked .bub { opacity: .75; }
+.pz.baked .cheese rect { opacity: .25; }
+.pz.baked svg > circle:nth-of-type(1) { fill: #d39a4e; transition: fill 1.6s; }
+.pz.baked .tops { filter: saturate(.9) brightness(.93); }
+.pz.hot .csteam { animation: csteam 1.8s ease-out infinite; top: 18%; } .pz.hot .csteam:nth-of-type(2) { animation-delay: .5s; left: 46%; } .pz.hot .csteam:nth-of-type(3) { animation-delay: 1s; left: 66%; }
+.oven { width: calc(var(--s) * .92); height: var(--s); background: linear-gradient(#eef0f5, #cfd4de); border: 5px solid var(--ink); border-radius: 22px; position: relative; flex: none; box-shadow: inset 0 -10px 0 rgba(43, 35, 80, .12); }
+.oknob { position: absolute; top: 5%; left: 8%; width: 17%; aspect-ratio: 1; border-radius: 50%; background: #2b2350; padding: 0; border: 3px solid var(--ink); box-shadow: 0 0 0 5px #fff2a8; }
+.oknob i { position: absolute; left: 44%; top: 10%; width: 12%; height: 40%; background: #fff; border-radius: 4px; transform-origin: 50% 100%; transition: transform .4s; }
+.oven.on .oknob i { transform: rotate(120deg); background: #ff6a3a; } .oven.on .oknob { box-shadow: none; }
+.owin { position: absolute; left: 8%; right: 8%; top: 27%; bottom: 8%; border-radius: 16px; border: 5px solid var(--ink); background: #17171c; padding: 0; overflow: hidden; transition: background 1.4s, box-shadow 1.4s; }
+.owin i { position: absolute; left: 6%; right: 6%; bottom: 10%; height: 5px; background: repeating-linear-gradient(90deg, #5a5f6e 0 8px, transparent 8px 14px); }
+.oven.on .owin { background: radial-gradient(circle at 50% 80%, #ff7a2f, #cc2b1c 55%, #7a1f1a); box-shadow: 0 0 26px 4px rgba(255, 96, 40, .55); }
+.oven.ding .owin { animation: yum2 .6s 2; }
+.pzbar { position: absolute; top: 9%; left: 34%; right: 8%; height: 14px; background: #fff; border: 3px solid var(--ink); border-radius: 9px; overflow: hidden; }
+.pzbar b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd21f, #43b05c); }
+.pzshelf { grid-template-columns: repeat(9, auto); transition: opacity .3s; } .pzshelf.wait { opacity: .35; pointer-events: none; }
+@media (max-width: 640px) { .pzshelf { grid-template-columns: repeat(5, auto); } }
+.pzneed { display: flex !important; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 12px; } .pzneed b { font-size: .7em; font-weight: 800; }
+.pzneed.ok { background: #cdf0c8; }
+.twrows { overflow-y: auto; align-content: safe center; min-height: 0; -webkit-overflow-scrolling: touch; }
+@media (max-height: 520px), (max-width: 520px) { .twb { width: clamp(96px, 20vw, 130px); } }

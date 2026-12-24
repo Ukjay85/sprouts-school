@@ -370,3 +370,117 @@ const KITCHEN = [["Make a cheese sandwich. Put the steps in order.", ["🍞", "�
 addTo(5, A("kitchen", "🍳", "Cook on the Stove", stove, { n: 2, hint: true }), A("kitchen", "🧾", "Kitchen Steps", ordering, steps(KITCHEN)));
 addTo(6, A("kitchen", "🍳", "Cook on the Stove", stove, { n: 3 }), A("kitchen", "🥘", "My Own Recipe", stove, { n: 2, free: true }), A("kitchen", "🧾", "Kitchen Steps", ordering, steps(KITCHEN)));
 addTo(7, A("kitchen", "🍳", "Cook and Stir", stove, { n: 3, stir: true }), A("kitchen", "🥘", "My Own Recipe", stove, { n: 3, free: true, stir: true }));
+
+/* ---- pizza builder: put the pizza together (sauce, cheese, toppings), then bake it in the oven ---- */
+const PZS = "stroke-linecap='round' stroke-linejoin='round'";
+const TOPS = {
+  pepperoni: ["pepperoni", "<circle r='5.6' fill='#c4352b' stroke='#7d1f19' stroke-width='1'/><circle r='4.3' fill='none' stroke='#dd5a48' stroke-width='.7' stroke-dasharray='2 1.6'/><circle cx='-2' cy='-1.6' r='.8' fill='#8f231c'/><circle cx='1.9' cy='1.2' r='.9' fill='#8f231c'/><circle cx='1.4' cy='-2.6' r='.6' fill='#f0a08f'/><circle cx='-1.6' cy='2.4' r='.6' fill='#f0a08f'/>"],
+  mushroom: ["mushrooms", "<path d='M-5.6 0Q-5.6-5.4 0-5.4Q5.6-5.4 5.6 0Q2.6 1.4 1.7 1.2V4.6Q0 5.8-1.7 4.6V1.2Q-2.6 1.4-5.6 0Z' fill='#efe3cf' stroke='#7a5a3c' stroke-width='1' " + PZS + "/><path d='M-3.8-.6Q0 1 3.8-.6M-2-2.6Q0-3.6 2-2.6' fill='none' stroke='#b89a78' stroke-width='.7' " + PZS + "/><path d='M-.5 2v2M.7 1.8v2' stroke='#cdb89a' stroke-width='.5'/>"],
+  pepper: ["green peppers", "<path d='M-4.6-1.2Q-5-5 -1.6-4.6Q0-5.6 1.6-4.6Q5-5 4.6-1.2Q5.6 3 2 4.6Q0 3.8-2 4.6Q-5.6 3-4.6-1.2Z' fill='none' stroke='#2f8a43' stroke-width='2.6' " + PZS + "/><path d='M-4.6-1.2Q-5-5 -1.6-4.6Q0-5.6 1.6-4.6Q5-5 4.6-1.2Q5.6 3 2 4.6Q0 3.8-2 4.6Q-5.6 3-4.6-1.2Z' fill='none' stroke='#6fce6a' stroke-width='1' " + PZS + "/>"],
+  olive: ["olives", "<circle r='3.9' fill='#2b2350' stroke='#15102e' stroke-width='.8'/><circle r='1.6' fill='#f3d98a' stroke='#15102e' stroke-width='.6'/><path d='M-2.6-1.6Q-1.6-3 0-3' fill='none' stroke='#6f68a8' stroke-width='.8' " + PZS + "/>"],
+  tomato: ["tomatoes", "<circle r='5.4' fill='#ee5a4a' stroke='#a82c22' stroke-width='1'/><circle r='3.9' fill='#f47c66'/><path d='M0-3.6V3.6M-3.2-1.8L3.2 1.8M-3.2 1.8L3.2-1.8' stroke='#ee5a4a' stroke-width='1.1'/><g fill='#ffe7a3'><ellipse cx='-1.7' cy='-2.3' rx='.5' ry='.8'/><ellipse cx='1.7' cy='-2.3' rx='.5' ry='.8'/><ellipse cx='-2.8' cy='0' rx='.5' ry='.8'/><ellipse cx='2.8' cy='0' rx='.5' ry='.8'/><ellipse cx='-1.7' cy='2.3' rx='.5' ry='.8'/><ellipse cx='1.7' cy='2.3' rx='.5' ry='.8'/></g>"],
+  onion: ["onions", "<circle r='5' fill='none' stroke='#8a4fb8' stroke-width='1.5'/><circle r='3.4' fill='none' stroke='#d9b8ee' stroke-width='1.3'/><circle r='1.8' fill='none' stroke='#8a4fb8' stroke-width='1'/>"],
+  corn: ["corn", "<g fill='#ffd21f' stroke='#b98a10' stroke-width='.7'><rect x='-4.6' y='-3.6' width='3.6' height='3.4' rx='1.2'/><rect x='.6' y='-4.4' width='3.6' height='3.4' rx='1.2'/><rect x='-1.8' y='.8' width='3.6' height='3.4' rx='1.2'/></g><path d='M-3.8-2.6h1.4M1.4-3.4h1.4M-1 1.8h1.4' stroke='#fff3b0' stroke-width='.7' " + PZS + "/>"],
+  pineapple: ["pineapple", "<path d='M-5 3.4Q0-7.4 5 3.4Q0 5.4-5 3.4Z' fill='#ffd84a' stroke='#b98a10' stroke-width='1' " + PZS + "/><path d='M-2.4 2.6L0-2.8L2.4 2.6M-3.6 1.2H3.6' fill='none' stroke='#e6ac1c' stroke-width='.7' " + PZS + "/>"],
+  basil: ["basil", "<path d='M-5.6 2.6Q-3-5.6 5.6-3.4Q4 4.8-5.6 2.6Z' fill='#3f9a4a' stroke='#226b30' stroke-width='1' " + PZS + "/><path d='M-4.4 2Q0-.6 4.6-2.8M-1.6.6L-1.2-2.4M1 -.6L1.8 1.8' fill='none' stroke='#8fd68a' stroke-width='.7' " + PZS + "/>"],
+};
+const TOP_KEYS = Object.keys(TOPS), topIcon = k => `<svg class="ing" viewBox="-7.5 -7.5 15 15">${TOPS[k][1]}</svg>`;
+const PIZZA_SVG = () => `<svg viewBox="-50 -50 100 100"><defs><clipPath id="pzclip"><circle r="39"/></clipPath></defs>
+<ellipse cx="1" cy="3" rx="47" ry="46" fill="rgba(43,35,80,.18)"/>
+<circle r="46" fill="#e9b872" stroke="#2b2350" stroke-width="3"/><circle r="40" fill="#f6dba6"/>
+<g fill="none" stroke="#c98f48" stroke-width="1.4" ${PZS} opacity=".8">${range(0, 13).map(i => { const a = i * .449 + Math.random() * .2, q = 43; return `<path d="M${(q * Math.cos(a)).toFixed(1)} ${(q * Math.sin(a)).toFixed(1)}q${(2 * Math.cos(a + 1.5)).toFixed(1)} ${(2 * Math.sin(a + 1.5)).toFixed(1)} ${(3.4 * Math.cos(a + 1.57)).toFixed(1)} ${(3.4 * Math.sin(a + 1.57)).toFixed(1)}"/>`; }).join("")}</g>
+<g fill="#f4cf94">${range(0, 8).map(i => { const a = i * .7 + .3; return `<circle cx="${(43 * Math.cos(a)).toFixed(1)}" cy="${(43 * Math.sin(a)).toFixed(1)}" r="${(1.2 + Math.random()).toFixed(1)}"/>`; }).join("")}</g>
+<g class="bub" fill="#a8672c" opacity="0">${range(0, 9).map(i => { const a = i * .7 + .1; return `<ellipse cx="${(43.4 * Math.cos(a)).toFixed(1)}" cy="${(43.4 * Math.sin(a)).toFixed(1)}" rx="${(1.6 + Math.random() * 1.6).toFixed(1)}" ry="1.5"/>`; }).join("")}</g>
+<g clip-path="url(#pzclip)"><g class="sauce"></g><g class="cheese"></g></g><g class="tops"></g></svg>`;
+const PIZZA_NAMES = [["mushroom", "olive"], ["pepperoni", "mushroom"], ["tomato", "basil"], ["pepper", "onion"], ["corn", "pepper"], ["pineapple", "tomato"], ["pepperoni", "olive", "pepper"], ["mushroom", "onion", "tomato"], ["corn", "basil", "olive"], ["tomato", "mushroom", "pepper"]];
+function pizza(ctx, cfg) {
+  let r = 0;
+  (function round() {
+    ctx.pips(r, cfg.n);
+    if (r >= cfg.n) return homeCard(ctx, "A recipe has steps in order. First you build the pizza. Then the hot oven bakes it.", "Make little pizzas together on bread or flatbread. A grown-up always works the oven.");
+    const need = cfg.free ? [] : pick(PIZZA_NAMES.filter(p => p.length === (cfg.tops || 2))), cnt = {}, got = {};
+    need.forEach(k => { cnt[k] = cfg.count ? rnd(cfg.count[0], cfg.count[1]) : 0; got[k] = 0; });
+    const card = el("div", "corder", cfg.free ? '<span>🧾</span><span class="ht">Your own pizza</span>' : "<span>🧾</span>" + need.map(k => `<span class="pzneed" data-k="${k}">${topIcon(k)}${cfg.count ? `<b>${cnt[k]}</b>` : ""}</span>`).join(""));
+    const row = el("div", "pzrow"), board = el("div", "pizb"), pz = el("div", "pz", PIZZA_SVG() + "<i class='csteam'></i><i class='csteam'></i><i class='csteam'></i>");
+    const oven = el("div", "oven"), win = btn("owin", "<i></i>", tapOven, "Oven"), knob = btn("oknob", "<i></i>", tapKnob, "Oven knob"), bar = el("div", "pzbar", "<b></b>");
+    const shelf = el("div", "cshelf pzshelf"), svg = pz.querySelector("svg"), sauce = svg.querySelector(".sauce"), cheese = svg.querySelector(".cheese"), tops = svg.querySelector(".tops");
+    const NS = "http://www.w3.org/2000/svg", add = (g, html) => { const n = document.createElementNS(NS, "g"); n.innerHTML = html; g.append(n); return n; };
+    let phase = 0, cells = new Set(), down = false, placed = [], busy = false;
+    const CELLS = []; for (let x = -35; x <= 35; x += 10) for (let y = -35; y <= 35; y += 10) if (Math.hypot(x, y) < 37) CELLS.push(x + "," + y);
+    board.append(pz); oven.append(knob, win, bar); row.append(board, oven);
+    function rub(ev) {
+      if (!down || phase > 1) return;
+      const b = svg.getBoundingClientRect(), x = (ev.clientX - b.left) / b.width * 100 - 50, y = (ev.clientY - b.top) / b.height * 100 - 50;
+      if (Math.hypot(x, y) > 42) return;
+      if (phase === 0) add(sauce, `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rnd(8, 11)}" fill="#d8402f"/><circle cx="${(x + rnd(-5, 5)).toFixed(1)}" cy="${(y + rnd(-5, 5)).toFixed(1)}" r="1" fill="#a82c22"/><path d="M${(x - 5).toFixed(1)} ${(y - 2).toFixed(1)}q5-4 9 0" fill="none" stroke="#ee6a55" stroke-width="1.2" ${PZS}/>`);
+      else add(cheese, range(0, 3).map(() => `<rect x="${(x + rnd(-8, 8)).toFixed(1)}" y="${(y + rnd(-8, 8)).toFixed(1)}" width="${rnd(6, 10)}" height="2.2" rx="1.1" fill="${pick(["#ffe08a", "#ffd766", "#fff0b8"])}" stroke="#d9a528" stroke-width=".5" transform="rotate(${rnd(0, 179)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`).join(""));
+      cells.add((Math.round((x + 35) / 10) * 10 - 35) + "," + (Math.round((y + 35) / 10) * 10 - 35));
+      if (CELLS.filter(c => cells.has(c)).length < CELLS.length * .8) return;
+      down = false; cells = new Set(); sfx.good();
+      if (phase === 0) {
+        sauce.insertAdjacentHTML("afterbegin", '<circle r="38" fill="#d8402f"/>');
+        add(sauce, `<path d="M-26 0q8-22 26-18q20 4 14 22q-6 14-22 8q-10-6-2-14" fill="none" stroke="#b8301f" stroke-width="1.6" opacity=".6" ${PZS}/>` + range(0, 16).map(() => { const a = Math.random() * 6.3, q = 34 * Math.sqrt(Math.random()); return `<circle cx="${(q * Math.cos(a)).toFixed(1)}" cy="${(q * Math.sin(a)).toFixed(1)}" r=".9" fill="${pick(["#a82c22", "#3f9a4a", "#f2836e"])}"/>`; }).join(""));
+        phase = 1; return ctx.prompt("Now sprinkle the cheese. Rub the pizza.");
+      }
+      cheese.insertAdjacentHTML("afterbegin", '<circle class="melt" r="36.5" fill="#ffe59a" opacity=".55"/>');
+      add(cheese, `<g class="gold" opacity="0">${range(0, 13).map(() => { const a = Math.random() * 6.3, q = 32 * Math.sqrt(Math.random()); return `<ellipse cx="${(q * Math.cos(a)).toFixed(1)}" cy="${(q * Math.sin(a)).toFixed(1)}" rx="${rnd(2, 4)}" ry="${rnd(2, 3)}" fill="#e0962c" opacity=".7"/>`; }).join("")}</g>`);
+      phase = 2; shelf.classList.remove("wait");
+      ctx.prompt(cfg.free ? "Pick your toppings. Then turn the oven on." : cfg.count ? "Put on the toppings from the card. Count them out!" : "Put on the toppings from the card.");
+    }
+    svg.onpointerdown = ev => { if (phase < 2) { down = true; svg.setPointerCapture(ev.pointerId); rub(ev); } else if (phase === 4) slideIn(); };
+    svg.onpointermove = rub; svg.onpointerup = svg.onpointercancel = () => down = false;
+    function drop(k) {
+      let x, y, t = 0;
+      do { const a = Math.random() * 6.3, q = 31 * Math.sqrt(Math.random()); x = q * Math.cos(a); y = q * Math.sin(a); } while (++t < 30 && placed.some(p => Math.hypot(p[0] - x, p[1] - y) < 10));
+      placed.push([x, y]);
+      const n = add(tops, TOPS[k][1]); n.setAttribute("class", "pztop"); n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${rnd(0, 359)}deg)`;
+    }
+    const ready = () => cfg.free ? placed.length > 0 : need.every(k => cfg.count ? got[k] === cnt[k] : got[k] > 0);
+    TOP_KEYS.forEach(k => shelf.append(btn("cing", topIcon(k), function () {
+      if (phase !== 2 || busy) return;
+      if (!cfg.free && (!need.includes(k) || (cfg.count ? got[k] >= cnt[k] : got[k] > 0))) { wrong(this); return say(need.includes(k) ? `That is enough ${TOPS[k][0]}.` : "That one is not on the card."); }
+      if (cfg.free && placed.length >= 40) return;
+      sfx.pop(); if (cfg.count) drop(k); else range(0, cfg.free ? 3 : 5).forEach(() => drop(k));
+      if (cfg.free) return;
+      got[k]++;
+      const tag = card.querySelector(`[data-k="${k}"]`); if (cfg.count) tag.querySelector("b").textContent = cnt[k] - got[k] || "✓";
+      if (!cfg.count || got[k] === cnt[k]) { tag.classList.add("ok"); this.classList.add("used"); }
+      if (ready()) { phase = 3; sfx.good(); ctx.prompt("The pizza is ready to bake. Turn the oven on. Tap the knob."); }
+    }, TOPS[k][0])));
+    function tapKnob() {
+      if (busy) return;
+      if (phase === 2 && cfg.free && ready()) phase = 3;
+      if (phase !== 3) { wrong(knob); return say(phase < 3 ? "Build the pizza first. Then we bake it." : ""); }
+      oven.classList.add("on"); sfx.pop(); phase = 4; ctx.prompt("The oven is hot. Slide the pizza in. Tap the pizza.");
+    }
+    function slideIn() {
+      const a = pz.getBoundingClientRect(), b = win.getBoundingClientRect();
+      pz.style.transform = `translate(${(b.left + b.width / 2 - a.left - a.width / 2).toFixed(0)}px,${(b.top + b.height / 2 - a.top - a.height / 2).toFixed(0)}px) scale(${(b.height * .86 / a.height).toFixed(2)})`;
+      phase = 5; busy = true; sfx.soft(); ctx.prompt("Baking! Watch the cheese melt.");
+      const t0 = Date.now(), secs = cfg.secs || 5000;
+      (function tick() {
+        if (!ctx.alive()) return;
+        const p = Math.min(1, (Date.now() - t0) / secs); bar.firstChild.style.width = p * 100 + "%";
+        if (p > .45) pz.classList.add("baked");
+        if (p < 1) return requestAnimationFrame(tick);
+        busy = false; phase = 6; sfx.good(); oven.classList.add("ding"); ctx.prompt("Ding! The pizza is baked. Tap the oven to take it out.");
+      })();
+    }
+    function tapOven() {
+      if (phase === 4) return slideIn();
+      if (phase !== 6) { if (phase < 4) { wrong(win); say("Build the pizza first. Then we bake it."); } return; }
+      phase = 7; pz.style.transform = ""; pz.classList.add("hot"); oven.classList.remove("on", "ding"); sfx.win ? sfx.good() : 0;
+      say(cfg.free ? "Yum! Your own pizza!" : `Yum! ${listOf(need.map(k => TOPS[k][0]))} pizza!`);
+      r++; ctx.later(round, 3200);
+    }
+    shelf.classList.add("wait");
+    ctx.stage.replaceChildren(card, row, shelf);
+    ctx.prompt("Spread the tomato sauce. Rub the dough.");
+  })();
+}
+addTo(2, A("kitchen", "🍕", "Make a Pizza", pizza, { n: 1, free: true }));
+addTo(3, A("kitchen", "🍕", "Make a Pizza", pizza, { n: 1, free: true }));
+addTo(4, A("kitchen", "🍕", "Make a Pizza", pizza, { n: 2, free: true }));
+addTo(5, A("kitchen", "🍕", "Pizza Shop", pizza, { n: 2, tops: 2 }), A("kitchen", "🧑‍🍳", "My Own Pizza", pizza, { n: 1, free: true }));
+addTo(6, A("kitchen", "🍕", "Pizza Shop", pizza, { n: 3, tops: 2, count: [2, 5] }), A("kitchen", "🧑‍🍳", "My Own Pizza", pizza, { n: 2, free: true }));
+addTo(7, A("kitchen", "🍕", "Pizza Shop", pizza, { n: 3, tops: 3, count: [3, 8] }), A("kitchen", "🧑‍🍳", "My Own Pizza", pizza, { n: 2, free: true }));
