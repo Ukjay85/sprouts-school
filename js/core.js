@@ -151,10 +151,12 @@ function burst(node) {
 }
 /* Balloons that float up; a child can pop them. Real balloon colors, in rainbow order. */
 const BALLOON_COLORS = ["#e8433f", "#ff8c32", "#ffcb2b", "#43b05c", "#2f7fe0", "#5a55c9", "#8d5bd0"];
-function balloons(layer, n, secs, spread) {
+function balloons(layer, n, secs, spread, low) {
   for (let i = 0; i < n; i++) {
     const c = BALLOON_COLORS[i % 7], b = el("div", "balloon", `<svg viewBox="0 0 60 110"><path d="M30 76Q26 92 32 108" fill="none" stroke="#6b6480" stroke-width="2" stroke-linecap="round"/><ellipse cx="30" cy="38" rx="26" ry="33" fill="${c}" stroke="#2b2350" stroke-width="3"/><path d="M25 70H35L30 78Z" fill="${c}" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/><ellipse cx="20" cy="24" rx="6" ry="10" fill="#fff" opacity=".55" transform="rotate(-22 20 24)"/></svg>`);
     b.style.left = 4 + (i * 37 % 88) + "%";
+    /* "low" balloons start already in view and float up slowly, so small hands can pop them */
+    if (low) { b.style.bottom = -8 + Math.random() * 34 + "vh"; b.style.setProperty("--rise", "-62vh"); }
     b.style.animationDuration = secs * (.8 + Math.random() * .35) + "s";
     b.style.animationDelay = Math.random() * spread + "s";
     b.addEventListener("pointerdown", () => { if (b.dataset.x) return; b.dataset.x = 1; sfx.pop(); burst(b); b.remove(); });
@@ -168,13 +170,13 @@ function party(young, then) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!young || still) {
     sfx.win(); confetti(); then();
-    if (!still) { const l = el("div", "party small"); document.body.append(l); balloons(l, 5, 3.2, .6); setTimeout(() => l.remove(), 4600); }
+    if (!still) { const l = el("div", "party small"); document.body.append(l); balloons(l, 5, 6.5, .8); setTimeout(() => l.remove(), 8600); }
     return;
   }
   const l = el("div", "party");
   l.append(el("div", "dance", `<img src="${SPROUT}" alt="Sprout the puppy dancing">`));
   document.body.append(l);
-  sfx.party(); confetti(); balloons(l, 10, 3, 1.1);
+  sfx.party(); confetti(); balloons(l, 10, 3.4, .25, true);
   setTimeout(() => l.classList.add("bye"), 2750);
   setTimeout(() => { if (!l.isConnected) return; l.remove(); then(); }, 3000);
 }
