@@ -1171,3 +1171,5 @@ svg.jig { width: 100%; height: 100%; touch-action: none; user-select: none; }
 /* colouring: crayon tip sizes */
 .tools .pill.tipb { min-width: 52px; padding: 6px 10px; display: grid; place-items: center; }
 .tipb i { display: block; width: calc(var(--w) * 2.2px + 3px); aspect-ratio: 1; border-radius: 50%; background: var(--ink); }
+
+.mem .card.free { pointer-events: none; opacity: .75; }

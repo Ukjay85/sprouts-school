@@ -79,7 +79,7 @@ const letterBubble = f => () => { const l = pick(LETTERS); return { say: `Pop th
 const numBubble = max => () => { const n = rnd(1, max); return { say: `Pop the number ${n}!`, yes: () => String(n), no: () => { let k; do k = rnd(1, max); while (k === n); return String(k); } }; };
 
 /* ---------- pairs, orders, baskets ---------- */
-const same = (list, n) => ({ pairs: () => sample(list, n).map(x => [x, x]) });
+const same = (list, n) => ({ pairs: (k = n) => sample(list, k).map(x => [x, x]) });
 const mumBaby = n => ({ say: "Match the big letter to the little letter.", pairs: () => sample(LETTERS, n).map(l => [l, l.toLowerCase()]) });
 const wordPairs = (list, n) => ({ say: "Match the word to its picture.", pairs: () => sample(list, n).map(([w, p]) => [`<small style="font-size:.5em">${w}</small>`, p]) });
 const sumPairs = n => ({ say: "Match the problem to its answer.", pairs: () => sample(range(4, 16), n).map(s => { const a = rnd(1, s - 1); return [`<small style="font-size:.55em">${a}+${s - a}</small>`, s]; }) });

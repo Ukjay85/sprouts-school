@@ -203,8 +203,9 @@ function memory(ctx, cfg) {
   const boards = cfg.boards || (ctx.age <= 4 ? 3 : 2); let r = 0;
   (function round() {
   if (r >= boards) return ctx.done();
-  const pairs = cfg.pairs(), cards = shuffle(pairs.flatMap((p, k) => [{ h: p[0], k }, { h: p[1], k }]));
-  const g = el("div", "mem"), cols = cards.length <= 4 ? 2 : cards.length <= 6 ? 3 : 4;
+  /* the little ones start with a 2 by 2 board, then 2 by 4, then 3 by 3, with Sprout's paw in the middle square */
+  const young = ctx.age <= 4, pairs = young ? cfg.pairs([2, 4, 4][Math.min(r, 2)]) : cfg.pairs(), cards = shuffle(pairs.flatMap((p, k) => [{ h: p[0], k }, { h: p[1], k }]));
+  const nine = young && cards.length === 8 && r >= 2, g = el("div", "mem"), cols = cards.length <= 4 ? 2 : cards.length <= 6 || nine ? 3 : 4;
   g.style.gridTemplateColumns = `repeat(${cols},auto)`;
   let open = [], left = pairs.length;
   ctx.pips(r, boards);
@@ -221,6 +222,7 @@ function memory(ctx, cfg) {
     }, "Card");
     g.append(b);
   });
+  if (nine) g.insertBefore(el("div", "card up hit free", "<span>🐾</span>"), g.children[4]);
   ctx.stage.replaceChildren(g);
   if (!r) ctx.prompt(cfg.say || "Find the matching pairs.");
   })();
