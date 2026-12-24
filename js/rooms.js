@@ -2,13 +2,14 @@
 /* What is on the shelves for each age. Add or change activities here. */
 
 const AREAS = {
-  life: ["🧺 Everyday Skills", "#f0a030"], kitchen: ["🍳 Kitchen", "#e2603a"], sense: ["🌈 Senses", "#f06a9b"], lang: ["🔤 Letters & Words", "#3f86e0"],
+  life: ["🧺 Everyday Skills", "#f0a030"], kitchen: ["🍳 Kitchen", "#e2603a"], puzzle: ["🧩 Puzzles", "#4f67d8"], sense: ["🌈 Senses", "#f06a9b"], lang: ["🔤 Letters & Words", "#3f86e0"],
   math: ["🔢 Numbers", "#e8574a"], stem: ["🔬 Science & Building", "#35a564"], art: ["🎨 Coloring & Art", "#1fa6a0"], play: ["🎈 Games", "#8d5bd0"]
 };
 /* Real-world versions of each shelf, shown to grown-ups and at break time. */
 const HOME_IDEAS = {
   life: "Pour dry rice or water between two small jugs over a tray.",
   kitchen: "Wash plastic cups and plates together in a bowl of soapy water, then dry them.",
+  puzzle: "Do a jigsaw together, or play a board game where you plan your moves.",
   sense: "Sort a pile of buttons, socks or blocks by color, then by size.",
   lang: "Draw letters with one finger in a tray of salt or flour.",
   math: "Count real things together: stairs, apple slices, spoons at the table.",

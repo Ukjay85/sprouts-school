@@ -1051,3 +1051,62 @@ svg.ing { width: 1em; height: 1em; display: block; overflow: visible; }
 .cing { display: grid; place-items: center; box-shadow: 0 4px 0 rgba(43, 35, 80, .22); }
 .cing svg.ing { width: 78%; height: 78%; }
 .cfood svg.ing, .cplate svg.ing { margin: -2%; }
+
+/* ---- the puzzle room ---- */
+.play.sc.a-puzzle .stage { background: radial-gradient(circle, rgba(255,255,255,.55) 5px, transparent 6px) 0 0 / 44px 44px, linear-gradient(#dfe6ff, #cfe9f7); gap: 12px; }
+.plevel { background: #fff; border: 3px solid var(--ink); border-radius: 999px; padding: 2px 16px; font-weight: 800; font-size: clamp(15px, 2.4vmin, 20px); flex: none; }
+/* sudoku */
+.sgrid { --q: min(calc(86vw / var(--n)), calc((100vh - 400px) / var(--n)), 104px); display: grid; grid-template-columns: repeat(var(--n), var(--q)); background: var(--ink); border: 5px solid var(--ink); border-radius: 18px; gap: 3px; overflow: hidden; flex: none; }
+.scell { width: var(--q, 64px); height: var(--q, 64px); background: #fff; border-radius: 0; padding: 0; font-size: calc(var(--q, 64px) * .6); line-height: 1; display: grid; place-items: center; box-shadow: none; }
+.sgrid .scell.giv { background: #eef1fb; }
+.sgrid .scell.sel { background: #fff1a8; box-shadow: inset 0 0 0 5px var(--p-orange); }
+.sgrid .scell.clash { background: #ffc9c4; }
+.sgrid .scell.bx { margin-right: 6px; } .sgrid .scell.by { margin-bottom: 6px; }
+.sgrid.nums .scell, .stray.nums .scell { font-weight: 800; color: var(--ink); font-size: calc(var(--q, 64px) * .52); }
+.sgrid.won, .pyr.won, .street.won { animation: yum2 .6s; }
+.stray { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; flex: none; --q: clamp(52px, 9.5vmin, 78px); }
+.scell.pick { border: 4px solid var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--ink); }
+.scell.pick.rub { background: #e8eef6; }
+.scell.pick.sel { background: #fff1a8; transform: translateY(-5px); }
+.scell.pick.used { opacity: .3; }
+/* number pyramid */
+.pyr { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: none; }
+.prow { display: flex; gap: 5px; }
+.brick { width: clamp(64px, 15vmin, 118px); height: clamp(48px, 10vmin, 78px); background: #f2a05a; border: 4px solid var(--ink); border-radius: 10px; font-size: clamp(22px, 4.6vmin, 38px); font-weight: 800; color: var(--ink); padding: 0; box-shadow: inset 0 -6px 0 rgba(43, 35, 80, .16); }
+.brick.blank { background: #fff; color: #9aa0b5; }
+.brick.sel { background: #fff1a8; box-shadow: 0 0 0 5px var(--p-orange); }
+.popts { min-height: 66px; }
+/* truck jam */
+.jam { --w: min(88vw, 100vh - 330px, 540px); position: relative; width: var(--w); height: var(--w); flex: none; border: 6px solid var(--ink); border-radius: 18px; background: linear-gradient(90deg, rgba(43,35,80,.12) 2px, transparent 2px) 0 0 / calc(100% / 6) 100%, linear-gradient(rgba(43,35,80,.12) 2px, transparent 2px) 0 0 / 100% calc(100% / 6), #b9c0cc; touch-action: none; }
+.jexit { position: absolute; right: -7px; top: calc(100% / 3); height: calc(100% / 6); width: 9px; background: #7cc55c; display: grid; place-items: center; font-style: normal; font-size: 0; }
+.jexit::after { content: "➡️"; position: absolute; left: 12px; font-size: clamp(20px, 4vmin, 34px); }
+.jv { position: absolute; padding: 4px; touch-action: none; cursor: grab; transition: left .12s, top .12s; }
+.jv.held { transition: none; z-index: 3; }
+.jv i { position: absolute; inset: 5px; border-radius: 12px; background: var(--c); border: 4px solid var(--ink); box-shadow: inset 0 -5px 0 rgba(43, 35, 80, .2), inset 0 4px 0 rgba(255, 255, 255, .35); }
+.jv b { position: absolute; background: #cfe9f7; border: 3px solid var(--ink); border-radius: 6px; right: 14%; top: 22%; bottom: 22%; width: 14%; }
+.jv.long b { width: 9%; right: 10%; }
+.jv.vert b { right: 22%; left: 22%; top: auto; bottom: 14%; width: auto; height: 14%; }
+.jv.vert.long b { height: 9%; bottom: 10%; }
+.jv.fire i { background: repeating-linear-gradient(90deg, #e5484d 0 22%, #fff 22% 26%, #e5484d 26% 48%); }
+.jv.fire.out { transition: left .9s ease-in; left: 110% !important; }
+.jlab, .jcount { font-weight: 800; font-size: clamp(18px, 3vmin, 24px); }
+.jcount { background: #fff; border: 3px solid var(--ink); border-radius: 12px; padding: 2px 12px; min-width: 44px; text-align: center; }
+/* pipe path */
+.pipes { --q: min(calc(88vw / (var(--n) + 2)), calc((100vh - 300px) / var(--n)), 104px); display: grid; grid-template-columns: repeat(calc(var(--n) + 2), var(--q)); flex: none; }
+.ptile { width: var(--q); height: var(--q); padding: 0; border-radius: 0; background: #fff; border: 2px solid #b9c0cc; box-shadow: none; }
+.ptile.none { background: #eef1f6; }
+.ptile svg { display: block; width: 100%; height: 100%; }
+.pend { width: var(--q); height: var(--q); display: grid; place-items: center; font-size: calc(var(--q) * .62); line-height: 1; }
+.pend.grow { animation: yum2 .7s; }
+/* who lives where */
+.clues { display: flex; flex-direction: column; gap: 6px; flex: none; width: min(94vw, 620px); }
+.clue { display: flex; align-items: center; gap: 12px; text-align: left; background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 5px 12px; font-size: clamp(15px, 2.5vmin, 21px); font-weight: 700; line-height: 1.2; box-shadow: 0 3px 0 rgba(43, 35, 80, .2); }
+.clue .ci { flex: none; font-size: 1.25em; white-space: nowrap; min-width: 4.6em; }
+.clue.bad { background: #ffd9d5; border-color: #e5484d; }
+.hc { display: inline-block; width: .95em; height: .95em; border-radius: 4px; border: 2px solid var(--ink); vertical-align: -2px; }
+.street { display: flex; gap: clamp(6px, 1.6vw, 14px); flex: none; align-items: flex-end; }
+.house { --w: clamp(58px, 15vmin, 108px); width: var(--w); height: calc(var(--w) * 1.05); padding: 0; background: none; border-radius: 0; box-shadow: none; position: relative; display: flex; align-items: flex-end; justify-content: center; }
+.house::before { content: ""; position: absolute; left: 6%; right: 6%; bottom: 0; height: 62%; background: color-mix(in srgb, var(--c) 28%, #fff); border: 4px solid var(--ink); border-radius: 0 0 10px 10px; }
+.house .roof { position: absolute; left: -4%; right: -4%; top: 0; height: 44%; background: var(--c); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.house .who { position: relative; font-size: calc(var(--w) * .46); line-height: 1; margin-bottom: 8%; min-height: 1em; }
+.wtray { --q: clamp(54px, 10vmin, 80px); min-height: var(--q); }
