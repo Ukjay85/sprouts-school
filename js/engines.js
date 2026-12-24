@@ -137,7 +137,8 @@ function sorting(ctx, cfg) {
     an ? an.onfinish = land : land();
     if (it.why) say(it.why);
     cur.remove(); cur = null; i++;
-    ctx.later(next, it.why ? 1500 : 450);
+    /* give Sprout time to finish the reason before the next thing is named */
+    ctx.later(next, it.why ? Math.max(1800, 700 + it.why.length * 75) : 450);
   }
   function next() {
     busy = false;
