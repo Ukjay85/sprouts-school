@@ -1121,3 +1121,4 @@ svg.ing { width: 1em; height: 1em; display: block; overflow: visible; }
 .washtip.spray .splash { animation: splash .3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 20% 80%; }
 @keyframes splash { to { transform: scale(1.35); opacity: .5; } }
 .washtip:not(.spray) svg { width: 1.6em; height: 1.6em; }
+.cpan:active { transform: translate(-32.3%, -50%) scale(.97); }
