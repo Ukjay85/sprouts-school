@@ -240,7 +240,7 @@ function bubbles(ctx, cfg) {
     b.addEventListener("animationend", ev => { if (ev.animationName === "rise") b.remove(); });
     b.addEventListener("pointerdown", () => {
       if (b.dataset.x || got >= n) return;
-      if (!hit) return sfx.soft();
+      if (!hit) { b.dataset.x = 1; sfx.soft(); b.classList.add("nope"); if (got > 0) { got--; ctx.pips(got, n); } return void ctx.later(() => b.remove(), 450); }
       b.dataset.x = 1; b.remove(); sfx.pop(); got++; ctx.pips(got, n);
       if (got >= n) ctx.later(ctx.done, 500);
     });
@@ -544,7 +544,18 @@ function robot(ctx, cfg) {
       const cells = shuffle(range(0, S * S - 1)), start = cells[0], goal = cells[1], rocks = new Set(cells.slice(2, 2 + cfg.rocks));
       const dist = { [start]: 0 }, q = [start];
       while (q.length) { const c = q.shift(); for (const d of ring) { const x = c % S + DIRS[d][0], y = (c / S | 0) + DIRS[d][1], k = y * S + x; if (x < 0 || y < 0 || x >= S || y >= S || rocks.has(k) || k in dist) continue; dist[k] = dist[c] + 1; q.push(k); } }
-      if (dist[goal] >= 3) return { start, goal, rocks };
+      if (!(dist[goal] >= 3)) continue;
+      if (!cfg.turns) { if (dist[goal] <= 8) return { start, goal, rocks }; continue; }
+      /* with turning, count the fewest commands (go, turn left, turn right) and keep levels short */
+      const cost = { [start * 4 + 1]: 0 }, qq = [start * 4 + 1]; let best = 99;
+      while (qq.length) {
+        const s = qq.shift(), c = s >> 2, d = s & 3;
+        if (c === goal) { best = cost[s]; break; }
+        const x = c % S + DIRS[ring[d]][0], y = (c / S | 0) + DIRS[ring[d]][1], nx = [c * 4 + (d + 1) % 4, c * 4 + (d + 3) % 4];
+        if (x >= 0 && y >= 0 && x < S && y < S && !rocks.has(y * S + x)) nx.push((y * S + x) * 4 + d);
+        for (const k of nx) if (!(k in cost)) { cost[k] = cost[s] + 1; qq.push(k); }
+      }
+      if (best >= 4 && best <= 8) return { start, goal, rocks };
     }
   }
   (function round() {
@@ -563,7 +574,7 @@ function robot(ctx, cfg) {
     const reset = () => { pos = start; dir = 1; running = false; put(); draw(); };
     (cfg.turns ? [["F", "⬆️ Go"], ["TL", "↩️ Turn left"], ["TR", "↪️ Turn right"]] : [["L", "⬅️"], ["U", "⬆️"], ["D", "⬇️"], ["R", "➡️"]])
       .forEach(([c, t]) => row.append(btn("pill", t, () => { if (!running && code.length < 24) { code.push(c); sfx.pop(); draw(); } }, { L: "Left", U: "Up", D: "Down", R: "Right" }[c])));
-    row.append(btn("pill", "⌫", () => { if (!running) { code.pop(); draw(); } }, "Take back"), btn("pill go", "▶️ Run", () => { if (!running && code.length) { running = true; step(0); } }));
+    row.append(btn("pill", "⌫", () => { if (!running) { code.pop(); draw(); } }, "Take back"), btn("pill", "🗑️", () => { if (!running && code.length) { code = []; sfx.soft(); draw(); } }, "Start over"), btn("pill go", "▶️ Run", () => { if (!running && code.length) { running = true; step(0); } }));
     function step(k) {
       if (pos === goal) { r++; sfx.good(); say("The truck made it to the building site!"); return void ctx.later(round, 1700); }
       if (k >= code.length) { say("Not there yet. Fix your code and try again!"); return void ctx.later(reset, 1300); }

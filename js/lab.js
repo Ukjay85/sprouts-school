@@ -200,23 +200,25 @@ function diggerTip(a) {
 function digger(ctx, cfg) {
   const need = cfg.n || 3, a = [-48, 100, 20], box = el("div", "digbox"), told = new Set();
   let full = false, loads = 0, over = false;
+  /* top level: each pile of dirt is in a new spot, so the arm has to reach a different way every time */
+  const dx = () => cfg.move ? [196, 176, 206][loads % 3] : DIG.dirt[0];
   const NAMES = [["Boom", "This is the boom. It lifts the whole arm up and down.", "#f5b800"], ["Arm", "This is the arm. It reaches out and pulls back.", "#ff8c32"], ["Bucket", "This is the bucket. It curls to scoop.", "#e8433f"]];
   function draw() {
     const [p0, p1, p2, p3] = diggerTip(a), f = n => n.toFixed(1), pile = 1 - loads / (need + 1), bedFill = loads * 9;
     const ang = Math.atan2(p3[1] - p2[1], p3[0] - p2[0]) * 180 / Math.PI;
     const mid = (p, q, t, o = 0) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [p[0] + (q[0] - p[0]) * t + (q[1] - p[1]) / d * o, p[1] + (q[1] - p[1]) * t - (q[0] - p[0]) / d * o]; };
     box.innerHTML = `<svg viewBox="0 0 330 180"><rect width="330" height="160" fill="#cfeefc"/><rect y="160" width="330" height="20" fill="#b98a4e"/><path d="M0 160H330" stroke="#8f6a38" stroke-width="2"/>
-      <ellipse cx="${DIG.dirt[0]}" cy="160" rx="${30 * pile + 6}" ry="${24 * pile + 3}" fill="#7a4a21"/><ellipse cx="${DIG.dirt[0] - 6}" cy="${160 - 10 * pile}" rx="${12 * pile + 2}" ry="${6 * pile + 1}" fill="#8f5a2b"/>
+      <ellipse cx="${dx()}" cy="160" rx="${30 * pile + 6}" ry="${24 * pile + 3}" fill="#7a4a21"/><ellipse cx="${dx() - 6}" cy="${160 - 10 * pile}" rx="${12 * pile + 2}" ry="${6 * pile + 1}" fill="#8f5a2b"/>
       ${rigDumpSmall(230, 122, loads * 4)}${rigDiggerBase(112, 106)}
       ${rigPiston([120, 130], mid(p0, p1, .5))}${rigLimb(p0, p1, 15, 10, "#f2b705")}${rigPiston(mid(p0, p1, .42, 8), mid(p1, p2, -.14, 3))}${rigLimb(mid(p1, p2, -.16), p2, 11, 7, "#ee8420")}
       ${rigBucket(p2, ang, "#d42a2a", full)}${rigPin(p0)}${rigPin(p1)}${rigPin(p2, 2.8)}</svg>`;
     if (over) return;
     const [x, y] = p3;
-    if (!full && Math.hypot(x - DIG.dirt[0], y - DIG.dirt[1]) < DIG.dirt[2]) { full = true; sfx.pop(); ctx.prompt("Scooped! Now lift it up and carry it over the blue truck."); draw(); }
+    if (!full && Math.hypot(x - dx(), y - DIG.dirt[1]) < DIG.dirt[2]) { full = true; sfx.pop(); ctx.prompt("Scooped! Now lift it up and carry it over the blue truck."); draw(); }
     else if (full && x > DIG.bed[0] && x < DIG.bed[1] && y > DIG.bed[2] && y < DIG.bed[3]) {
       full = false; loads++; sfx.good(); ctx.pips(loads, need);
       if (loads >= need) { over = true; ctx.prompt("The truck is full. Great digging!"); draw(); return ctx.later(() => homeCard(ctx, "A digger has three moving parts: the boom, the arm and the bucket. Each one is pushed by a piston full of oil. That pushing power is called hydraulics.", "Your arm works like a digger: shoulder, elbow and wrist. Scoop dry rice or sand with a big spoon and feel each joint move."), 2600); }
-      ctx.prompt(`Dumped! ${loads} of ${need}. Go back for more dirt.`); draw();
+      ctx.prompt(cfg.move ? `Dumped! ${loads} of ${need}. The next pile is in a new spot.` : `Dumped! ${loads} of ${need}. Go back for more dirt.`); draw();
     }
   }
   const LIMITS = [[-80, 20], [10, 150], [-30, 110]], ctl = el("div", "digctl");
@@ -415,26 +417,28 @@ function strings(ctx, cfg) {
 }
 
 /* ---------- what do stems and roots do? ---------- */
-const DYES = [["red", "#e8433f"], ["blue", "#2f7fe0"], ["purple", "#8f4fd0"], ["orange", "#ff8c32"], ["green", "#3fae58"]];
+const DYES = [["red", "#e8433f"], ["blue", "#2f7fe0"], ["purple", "#8f4fd0"], ["orange", "#ff8c32"], ["green", "#3fae58"], ["yellow", "#f5c400"]];
+const DYE = Object.fromEntries(DYES.map(d => [d[0], d]));
+const DYE_MIX = [["red", "yellow", "orange"], ["blue", "yellow", "green"], ["red", "blue", "purple"]];
 function rootsDrink(ctx, cfg) {
-  const n = cfg.n || 3, dyes = sample(DYES, n + 1);
+  const n = cfg.n || 3, dyes = sample(DYES, n + 1), mixes = shuffle(DYE_MIX), mixFrom = cfg.mix ? n - cfg.mix : 99;
   let r = 0;
   const drop = c => `<svg viewBox="0 0 100 100"><path d="M50 8Q84 52 84 66A34 34 0 0 1 16 66Q16 52 50 8Z" fill="${c}" stroke="#2b2350" stroke-width="5"/></svg>`;
   (function round() {
     ctx.pips(r, n);
     if (r >= n) return homeCard(ctx, "A stem is like a drinking straw. It pulls water up from the bottom to every leaf and petal. Roots do the same job under the ground.", "Stand a white flower or a stick of celery in water with food coloring. Look again the next day.");
-    const box = el("div", "pulbox flowerbox"), row = el("div", "row"), first = r === 0, dye = dyes[r];
+    const box = el("div", "pulbox flowerbox"), row = el("div", "row"), first = r === 0, mix = r >= mixFrom ? mixes[r - mixFrom] : null, dye = mix ? DYE[mix[2]] : dyes[r];
     let busy = false;
     const petals = range(0, 5).map(k => `<circle class="petal" cx="${110 + 22 * Math.cos(k * Math.PI / 3)}" cy="${48 + 22 * Math.sin(k * Math.PI / 3)}" r="15"/>`).join("");
-    const art = c => `<svg viewBox="0 0 220 190" style="--dye:${c || "#fff"}"><path d="M110 60V168" stroke="#3fae58" stroke-width="9" stroke-linecap="round"/><path class="sap" d="M110 168V60" stroke="var(--dye)" stroke-width="3.5" stroke-linecap="round"/>
+    const art = (c, c2) => `<svg viewBox="0 0 220 190" style="--dye:${c || "#fff"}"><path d="M110 60V168" stroke="#3fae58" stroke-width="9" stroke-linecap="round"/><path class="sap" d="M110 168V60" stroke="var(--dye)" stroke-width="3.5" stroke-linecap="round"/>
       <g stroke="#2b2350" stroke-width="2.5">${petals}</g><circle cx="110" cy="48" r="11" fill="#ffd21f" stroke="#2b2350" stroke-width="2.5"/>
-      <rect x="76" y="124" width="68" height="48" fill="${c || "#bfe7fb"}" opacity=".75"/><path d="M72 104V168Q72 176 80 176H140Q148 176 148 168V104" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/></svg>`;
+      <rect x="76" y="124" width="68" height="48" fill="${c || "#bfe7fb"}" opacity=".75"/>${c2 ? `<rect x="110" y="124" width="34" height="48" fill="${c2}" opacity=".75"/>` : ""}<path d="M72 104V168Q72 176 80 176H140Q148 176 148 168V104" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/></svg>`;
     const run = d => { busy = true; box.innerHTML = art(d[1]); void box.offsetWidth; box.classList.add("drink"); sfx.good(); say(`Look! The stem drinks the ${d[0]} water, and the petals turn ${d[0]}.`); r++; ctx.later(() => { box.classList.remove("drink"); round(); }, 5200); };
-    box.innerHTML = art(first ? null : dye[1]);
+    box.innerHTML = mix ? art(DYE[mix[0]][1], DYE[mix[1]][1]) : art(first ? null : dye[1]);
     if (first) sample(DYES, 3).forEach(d => row.append(btn("opt sm", drop(d[1]), () => { if (!busy) run(d); }, d[0] + " water")));
-    else shuffle([dye, ...sample(DYES.filter(d => d !== dye), 2)]).forEach(d => { const b = btn("opt sm", `<span class="sdot" style="background:${d[1]}"></span>`, () => { if (busy) return; if (d !== dye) { b.classList.add("no"); sfx.soft(); return say("Try again. The flower drinks the water it is standing in."); } run(d); }, d[0]); row.append(b); });
+    else shuffle(mix ? mix.map(k => DYE[k]) : [dye, ...sample(DYES.filter(d => d !== dye), 2)]).forEach(d => { const b = btn("opt sm", `<span class="sdot" style="background:${d[1]}"></span>`, () => { if (busy) return; if (d !== dye) { b.classList.add("no"); sfx.soft(); return say(mix ? "Try again. The two colors mix together in the water." : "Try again. The flower drinks the water it is standing in."); } run(d); }, d[0]); row.append(b); });
     ctx.stage.replaceChildren(box, row);
-    ctx.prompt(first ? "This white flower stands in clear water. Pick a color to put in the water, then watch." : `Now the water is ${dye[0]}. What color will the white petals turn?`);
+    ctx.prompt(mix ? `Now ${mix[0]} water and ${mix[1]} water are mixed in the glass. What color will the white petals turn?` : first ? "This white flower stands in clear water. Pick a color to put in the water, then watch." : `Now the water is ${dye[0]}. What color will the white petals turn?`);
   })();
 }
 
@@ -550,7 +554,7 @@ addTo(6,
   A("lab", "🥛", "Fill It Up", fillUp, { n: 4 }),
   A("lab", "🥄", "What Dissolves?", dissolve, { n: 5 }),
   A("lab", "🎸", "Sound Strings", strings, { n: 4 }),
-  A("lab", "🌷", "Thirsty Flower", rootsDrink, { n: 3 }),
+  A("lab", "🌷", "Thirsty Flower", rootsDrink, { n: 4, mix: 2 }),
   A("lab", "🚜", "How a Digger Works", digger, { n: 2 }),
   A("lab", "🚒", "How a Fire Truck Works", fireTruck, { n: 4 }),
   A("lab", "🍞", "From Farm to Table", withHome(ordering, "Our food starts on a farm. Plants and animals give us wheat, milk, eggs and fruit, and people turn them into the food on our table.", "Next time you eat, pick one food and work out together where it came from."), steps(FARM)));
@@ -561,7 +565,7 @@ addTo(7,
   A("lab", "⚖️", "Lever Lift", leverLift, { n: 3 }),
   A("lab", "🏗️", "Pulley Power", pulley, { n: 3 }),
   A("lab", "⚙️", "Gears", withHome(quiz, "Gears are wheels with teeth. When one turns, it pushes the next one the opposite way. Clocks, bikes and diggers all use gears.", "Look at the chain and gear wheels on a bicycle. Turn the pedals slowly by hand and watch what moves."), { ...gearQ(5), n: 6 }),
-  A("lab", "🚜", "How a Digger Works", digger, { n: 3 }));
+  A("lab", "🚜", "How a Digger Works", digger, { n: 3, move: true }));
 addTo(3, A("play", "🔎", "Spot the Difference: Scenes", sceneDiff, { diffs: 2, n: 3 }));
 addTo(4, A("play", "🔎", "Spot the Difference: Scenes", sceneDiff, { diffs: 3, n: 3 }));
 addTo(5, A("play", "🔎", "Spot the Difference: Scenes", sceneDiff, { diffs: 4, n: 3 }));

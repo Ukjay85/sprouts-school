@@ -24,6 +24,9 @@ const petQ = (count, opts, bubble) => ({ make: () => {
 const GROW = [["🌻", "sunflower"], ["🌷", "tulip"], ["🥕", "carrot"], ["🍅", "tomato"], ["🌽", "corn"], ["🍓", "strawberry"]];
 const GROW_STEPS = [["seed", "Plant the seed.", "🕳️"], ["water", "The seed is thirsty. Give it water.", "🌰"], ["sun", "Now it needs sunshine.", "🌱"], ["water", "It is growing! Water it again.", "🌿"], ["sun", "A little more sunshine.", "🪴"]];
 const GROW_TOOLS = [["seed", "🌰", "Seed"], ["water", "💧", "Water"], ["sun", "☀️", "Sun"]];
+/* older gardeners read the signs: what the plot looks like tells them what the plant needs */
+const GROW_SIGNS = { water: ["dry", "Look at the soil. It is pale and dry."], sun: ["dark", "Look at the sky. Clouds are hiding the light."], weed: ["weedy", "Look beside the plant. Weeds are taking its water."] };
+const GROW_PICS = ["🌰", "🌱", "🌿", "🪴"];
 function garden(ctx, cfg) {
   const plants = sample(GROW, cfg.n || 2);
   let r = 0;
@@ -33,24 +36,35 @@ function garden(ctx, cfg) {
     const [flower, name] = plants[r], plot = el("div", "gplot"), sky = el("div", "gsky"), pic = el("div", "gplant", GROW_STEPS[0][2]), tools = el("div", "row");
     plot.append(sky, pic);
     let s = 0, busy = false;
-    const bs = GROW_TOOLS.map(([k, icon, word]) => {
+    /* thinking garden: after the seed, four needs in a mixed-up order, never the same twice in a row */
+    let STEPS = GROW_STEPS, TOOLS = GROW_TOOLS;
+    if (cfg.think) {
+      const needs = []; while (needs.length < 4) { const k = pick(Object.keys(GROW_SIGNS)); if (k !== needs[needs.length - 1]) needs.push(k); }
+      STEPS = [GROW_STEPS[0], ...needs.map((k, i) => [k, GROW_SIGNS[k][1], GROW_PICS[i]])];
+      TOOLS = [...GROW_TOOLS, ["weed", "🧤", "Pull weeds"]];
+      plot.append(el("div", "gcloud", "☁️☁️☁️"), el("div", "gweed", "🌾🌾"), el("div", "gweed two", "🌾"));
+    }
+    const bs = TOOLS.map(([k, icon, word]) => {
       const b = btn("opt sm", icon, () => {
         if (busy) return;
-        if (k !== GROW_STEPS[s][0]) { wrong(b); return say("Not yet. " + GROW_STEPS[s][1]); }
-        busy = true; sfx.pop();
+        if (k !== STEPS[s][0]) { wrong(b); return say(cfg.think && s ? "Not that. " + STEPS[s][1] : "Not yet. " + STEPS[s][1]); }
+        busy = true; sfx.pop(); plot.classList.remove("dry", "dark", "weedy");
         sky.innerHTML = k === "water" ? "💧💧💧" : k === "sun" ? SUN7 : "";
         sky.className = "gsky " + k; void sky.offsetWidth; sky.classList.add("on");
         ctx.later(() => {
-          s++; busy = s >= GROW_STEPS.length; sky.classList.remove("on");
+          s++; busy = s >= STEPS.length; sky.classList.remove("on");
           pic.classList.remove("popin"); void pic.offsetWidth; pic.classList.add("popin");
-          if (s < GROW_STEPS.length) { pic.textContent = GROW_STEPS[s][2]; ask(); }
+          if (s < STEPS.length) { pic.textContent = STEPS[s][2]; ask(); }
           else { pic.textContent = flower; pic.classList.add("grown"); sfx.good(); say(name === "corn" ? "You grew corn!" : `You grew a ${name}!`); r++; ctx.later(round, 2200); }
         }, 1000);
       }, word);
       b.dataset.k = k;
       return b;
     });
-    function ask() { ctx.prompt(GROW_STEPS[s][1]); bs.forEach(b => b.classList.toggle("nudge", !!cfg.hint && b.dataset.k === GROW_STEPS[s][0])); }
+    function ask() {
+      if (cfg.think && s) { plot.classList.add(GROW_SIGNS[STEPS[s][0]][0]); return ctx.prompt("Look closely. What does the plant need now?"); }
+      ctx.prompt(STEPS[s][1]); bs.forEach(b => b.classList.toggle("nudge", !!cfg.hint && b.dataset.k === STEPS[s][0]));
+    }
     tools.append(...bs);
     ctx.stage.replaceChildren(plot, tools);
     ask();
@@ -466,7 +480,7 @@ addTo(5,
   A("life", "🕐", "Set the Clock", setClock, { plan: [[0], [0], [30], [0], [30]] }),
   A("math", "🍕", "Equal Parts", quiz, { ...partQ(false), n: 6 }),
   A("math", "📊", "Picture Graph", graph, { kinds: 3, max: 5, n: 3 }),
-  A("stem", "🌻", "Grow a Garden", garden, { n: 3 }),
+  A("stem", "🌻", "Grow a Garden", garden, { n: 3, think: true }),
   A("stem", "💧", "What Plants Need", sorting, PLANT_NEEDS),
   A("stem", "🗺️", "Town Map", quiz, { ...mapQ(false, 1), n: 6 }),
   A("sense", "🐟", "Shape Builder", shapePuzzle, { sil: true, pics: ["fish", "sailboat", "tree"], n: 2 }));

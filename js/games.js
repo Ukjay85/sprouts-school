@@ -80,7 +80,7 @@ function catcher(ctx, cfg) {
       if (it.y > H - 118 && it.y < H - 40 && Math.abs(it.x - bx) < .1) {
         it.e.remove();
         if (it.good) { got++; sfx.pop(); ctx.pips(got, n); basket.classList.remove("yum"); void basket.offsetWidth; basket.classList.add("yum"); if (got >= n) ctx.later(ctx.done, 500); }
-        else { sfx.soft(); wrong(basket); }
+        else { sfx.soft(); wrong(basket); if (got > 0) { got--; ctx.pips(got, n); } }
         return false;
       }
       if (it.y > H) { it.e.remove(); return false; }
