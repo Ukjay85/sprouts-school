@@ -250,3 +250,17 @@ The 2–4 and 5–7 rooms now have a Kitchen section: washing and drying dishes,
 - **Measure It:** cups and spoons, halves and quarters of a cup, tied to the fractions work in Math.
 - **Two Burners:** two pans at different heats, each with its own timer, so the child plans what to start first.
 - **Kitchen Timer:** set and read a timer to the half hour and hour, tied to telling time.
+
+## 10. Drawing (added 2026-12-24)
+
+Asked for on 24 December 2026: more advanced drawing for the 7–8 room. All five approved. They go on the Play and Art shelf. Real things only, as everywhere else.
+
+| Activity | What the child does | Levels | Built from |
+|---|---|---|---|
+| **Step-by-Step Drawing** | Sprout draws one line at a time (a circle, then ears, then a tail). The child copies each step beside it and ends with their own fish, truck or flower. | 3 steps → 5 steps → 7 steps | **New** |
+| **Mirror Drawing** | Half a butterfly or leaf is drawn. The child draws the other half; a fold line shows how close they got. Also symmetry, which is first-grade maths. | dots to join → faint guide → no guide | **New** |
+| **Grid Copy** | A simple picture sits on a grid of squares. The child copies it square by square onto an empty grid. | 4×4 → 6×6 → 8×8 | **New** (small) |
+| **Free Drawing Pad** | A blank page with the three crayon tips, all the crayons, an eraser and an undo button. Pages are saved like the writing pad. | none | Coloring book, writing pad |
+| **Shape Drawing** | Draws a house from a square and a triangle, or a truck from rectangles and circles, with tools that make straight lines and round circles. | copy a picture → build from a list → own picture | **New** |
+
+Order to build: Free Drawing Pad first (most of it exists), then Step-by-Step and Mirror Drawing (they teach the most), then Grid Copy and Shape Drawing.
