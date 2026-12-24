@@ -55,13 +55,58 @@ function chooseVoice() {
   voice = v.find(x => /Aria|Jenny|Samantha|Google US/.test(x.name)) || v.find(x => x.lang === "en-US") || v[0] || null;
 }
 if ("speechSynthesis" in window) { chooseVoice(); speechSynthesis.addEventListener?.("voiceschanged", chooseVoice); }
-function say(text) {
-  if (!store.voice || !("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
+/* The recorded voice. Lines are recorded ahead of time (voice/record.py) and bundled
+   into a few files under assets/voice. A line with no recording is read by the
+   device's own voice instead, and noted so it can be recorded next time. */
+let VOX = null, voxAudio = null, voxRun = 0;
+const voxPacks = {}, voxMissed = new Set();
+fetch("assets/voice/index.json").then(r => r.ok ? r.json() : null).then(j => { VOX = j; }).catch(() => {});
+const voxPack = n => voxPacks[n] || (voxPacks[n] = fetch(`assets/voice/p${n}.bin`).then(r => { if (!r.ok) throw new Error("no pack"); return r.arrayBuffer(); }));
+function voxSentences(text) {
+  const out = []; let cur = [];
+  text.split(/\s+/).forEach(w => { if (!w) return; cur.push(w); if (/[.!?]$/.test(w)) { out.push(cur.join(" ")); cur = []; } });
+  if (cur.length) out.push(cur.join(" "));
+  return out;
+}
+function voxParts(text) {
+  if (!VOX) return null;
+  text = text.trim().split(/\s+/).join(" ");
+  if (VOX[text]) return [VOX[text]];
+  const p = voxSentences(text).map(s => VOX[s]);
+  if (p.length && p.every(Boolean)) return p;
+  if (voxMissed.size < 400 && !voxMissed.has(text)) { voxMissed.add(text); try { localStorage.setItem("sprout-missed", JSON.stringify([...voxMissed])); } catch (e) {} }
+  return null;
+}
+function hush() {
+  voxRun++;
+  if (voxAudio) { voxAudio.pause(); voxAudio = null; }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+function deviceSay(text) {
+  if (!("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance(text);
   if (voice) u.voice = voice;
   u.rate = .85; u.pitch = 1.12;
   speechSynthesis.speak(u);
+}
+function say(text) {
+  if (!store.voice || !text) return;
+  hush();
+  text = String(text);
+  const run = voxRun, parts = voxParts(text);
+  if (!parts) return deviceSay(text);
+  (async () => {
+    try {
+      for (const [n, off, len] of parts) {
+        const buf = await voxPack(n);
+        if (run !== voxRun) return;
+        const url = URL.createObjectURL(new Blob([buf.slice(off, off + len)], { type: "audio/mpeg" }));
+        await new Promise((ok, bad) => { const a = voxAudio = new Audio(url); a.onended = ok; a.onerror = bad; a.play().catch(bad); });
+        URL.revokeObjectURL(url);
+        if (run !== voxRun) return;
+      }
+    } catch (e) { if (run === voxRun) deviceSay(text); }
+  })();
 }
 
 /* ---- sounds ---- */
@@ -107,7 +152,7 @@ function screen(node, room, young) {
   document.body.classList.toggle("young", !!young);
   leaving.forEach(f => f());
   leaving = [];
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  hush();
   document.querySelectorAll(".veil").forEach(v => v.remove());
   document.documentElement.style.setProperty("--room", room || "#2d9cdb");
   app.replaceChildren(node);

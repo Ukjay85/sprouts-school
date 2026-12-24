@@ -5,14 +5,14 @@
 
 /* ---------- take care of Sprout: what does the puppy need? ---------- */
 const NEEDS = [
-  ["🦴", "a bone", "Sprout is hungry. What does he need?", "Yum! Thank you."],
-  ["💧", "water", "Sprout is thirsty. What does he need?", "Slurp! That is better."],
-  ["🎾", "a ball", "Sprout wants to play. What does he need?", "Fetch! Good boy, Sprout."],
-  ["🛏️", "a bed", "Sprout is sleepy. What does he need?", "Good night, Sprout."],
-  ["🛁", "a bath", "Sprout is muddy. What does he need?", "Splash! All clean."],
-  ["🏠", "his house", "It is raining. Where does Sprout go?", "Warm and dry inside."],
-  ["🦮", "a walk", "Sprout wants to go outside. What does he need?", "Off we go for a walk."],
-  ["🤗", "a hug", "Sprout feels lonely. What does he need?", "Sprout loves you."]
+  ["🦴", "a bone", "Sprout is hungry. What does she need?", "Yum! Thank you."],
+  ["💧", "water", "Sprout is thirsty. What does she need?", "Slurp! That is better."],
+  ["🎾", "a ball", "Sprout wants to play. What does she need?", "Fetch! Good girl, Sprout."],
+  ["🛏️", "a bed", "Sprout is sleepy. What does she need?", "Good night, Sprout."],
+  ["🛁", "a bath", "Sprout is muddy. What does she need?", "Splash! All clean."],
+  ["🏠", "her house", "It is raining. Where does Sprout go?", "Warm and dry inside."],
+  ["🦮", "a walk", "Sprout wants to go outside. What does she need?", "Off we go for a walk."],
+  ["🤗", "a hug", "Sprout feels lonely. What does she need?", "Sprout loves you."]
 ];
 const petQ = (count, opts, bubble) => ({ make: () => {
   const pool = NEEDS.slice(0, count), need = pick(pool);

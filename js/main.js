@@ -10,7 +10,7 @@ function home() {
     b.style.cssText = `--c:${gr.color};--g:${gr.g}`;
     g.append(b);
   });
-  /* Sprout the puppy says hello. Tap him and he talks. */
+  /* Sprout the puppy says hello. Tap her and she talks. */
   const pup = btn("pup", `<img src="${SPROUT}" alt="">`, () => { sfx.pop(); pup.classList.remove("hop"); void pup.offsetWidth; pup.classList.add("hop"); say(pick(["Hi! I am Sprout. Pick your room!", "Woof! Let's learn together.", "Hello, friend! What shall we do today?"])); }, "Sprout the puppy");
   g.append(pup);
   const bar = el("div", "homebar");

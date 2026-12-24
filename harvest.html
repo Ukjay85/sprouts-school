@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprout&#39;s School</title>
+<meta name="claude:search" content="Sprout&#39;s School is a colorful preschool learning app for ages 2 to 7. A child picks an age and chooses Montessori-style lessons and games from classroom shelves: letters, numbers, science, coloring books, matching, memory, mazes and a lined writing pad for tracing print and cursive letters. Also known as an early learning app, kindergarten games or toddler learning games.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&family=Playwrite+US+Trad&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="js/core.js"></script>
+<script src="js/rigs.js"></script>
+<script src="js/engines.js"></script>
+<script src="js/more.js"></script>
+<script src="js/coloring.js"></script>
+<script src="js/writing.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/extra.js"></script>
+<script src="js/games.js"></script>
+<script src="js/play.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/main.js"></script>
+<pre id="harvest">RUNNING</pre>
+<script>
+store.voice=false; store.sound=false; window.print=()=>{};
+const LINES=new Set(); say=t=>{ if(t&&typeof t==='string')LINES.add(t.trim().split(/\s+/).join(' ')); }; maybeBreak=()=>false;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const SKIP=/Write|Cursive|Lines|Coloring|Painting|Color by|Construction & Fire/;
+(async()=>{
+  const all=GROUPS.flatMap(g=>g.acts.map(w=>({g,w}))); let k=0;
+  for(const {g,w} of all){
+    k++;
+    const start=()=>{try{playActivity(w.act,{...w.a,color:g.color},()=>{});}catch(e){}};
+    start();
+    if(SKIP.test(w.act.name)){await wait(300);continue;}
+    for(let tick=0;tick<420;tick++){
+      try{
+        if(document.querySelector('.veil')){document.querySelectorAll('.veil').forEach(v=>v.remove()); start(); await wait(150); continue;}
+        const stage=document.querySelector('#app .stage'); if(!stage){start();await wait(150);continue;}
+        const c=[...stage.querySelectorAll('button, .fz, .scthing, [data-k], .card, .tile, .cell')];
+        for(let i=0;i<2&&c.length;i++) c[Math.floor(Math.random()*c.length)].dispatchEvent(new MouseEvent('click',{bubbles:true}));
+        stage.querySelectorAll('input[type=range]').forEach(s=>{ if(Math.random()<.5){ s.value=+s.min+Math.random()*(+s.max-+s.min); s.dispatchEvent(new Event('input',{bubbles:true})); } });
+      }catch(e){}
+      await wait(150);
+    }
+    document.getElementById('harvest').textContent='AT '+k;
+  }
+  GROUPS.forEach(g=>{ areasIn(g).forEach(A=>LINES.add(A.title)); g.acts.forEach(w=>LINES.add(w.act.name)); });
+  ["Hi! I am Sprout. Pick your room!","Woof! Let's learn together.","Hello, friend! What shall we do today?","What would you like to do?","Tap a building to go inside.","Time for a break! Let's rest our eyes and play with real things.","All clean and shiny!"].forEach(x=>LINES.add(x));
+  (typeof PRAISE!=='undefined'?PRAISE:[]).forEach(p=>(typeof SHARE!=='undefined'?SHARE:[]).forEach(s=>LINES.add(p+' '+s)));
+  document.getElementById('harvest').textContent='JSON'+JSON.stringify([...LINES])+'END';
+})();
+</script>
+</body>
+</html>

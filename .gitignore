@@ -1,3 +1,7 @@
 .claude/settings.local.json
 Thumbs.db
 .DS_Store
+voice/work/
+voice/test-work/
+voice/test-app/
+voice/harvest-dom.txt
