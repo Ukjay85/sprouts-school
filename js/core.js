@@ -173,6 +173,7 @@ function playActivity(act, ageInfo, back) {
   /* The little ones get a picture-book screen: the game on top, Sprout and what
      to do in a strip along the bottom. The big ones get Sprout in a side panel. */
   root.classList.add(ageInfo.age <= 4 ? "dock" : "side");
+  if (act.eng) root.classList.add("g-" + act.eng, "a-" + act.area);
   const prompt = el("p", "prompt"), pips = el("div", "pips"), stage = el("div", "stage"), head = el("div", "phead"), foot = el("div", "pfoot"), ttl = el("h1");
   prompt.setAttribute("aria-live", "polite");
   ttl.textContent = act.name;

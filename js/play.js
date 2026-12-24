@@ -113,7 +113,7 @@ function rescue(ctx, cfg) {
   (function round() {
     ctx.pips(r, n);
     if (r >= n) return ctx.done();
-    const q = cfg.make(F), scene = el("div", "resc"), house = el("div", "rhouse"), ladder = el("div", "rladder"), truck = el("div", "rfire", "🚒"), ctl = el("div", "row");
+    const q = cfg.make(F), scene = el("div", "resc"), house = el("div", "rhouse"), ladder = el("div", "rladder"), truck = el("div", "rfire", rig("fire")), ctl = el("div", "row");
     scene.style.setProperty("--f", F);
     let h = 0, busy = false;
     range(1, F).reverse().forEach(f => house.append(el("div", "rfloor", `${cfg.numbers ? `<b>${f}</b>` : ""}<span class="rwin">${f === q.t ? q.pet : ""}</span>`)));
@@ -150,7 +150,7 @@ function jigsaw(ctx, cfg) {
     ctx.pips(r, pics.length);
     if (r >= pics.length) return ctx.done();
     const SW = ctx.stage.clientWidth || innerWidth, [name, bg, things] = pics[r], wide = SW > innerHeight * 1.15;
-    const S = Math.round(Math.max(220, Math.min(wide ? innerHeight - 250 : innerHeight * .38, wide ? SW * .46 : SW - 36, 440)));
+    const S = Math.round(Math.max(220, Math.min(wide ? innerHeight - 250 : innerHeight * .38, wide ? SW * .46 : SW - 36, 500)));
     const pw = S / C, ph = S / R, f = Math.min(1, (wide ? 96 : SW < 500 ? (C * R > 12 ? 50 : 62) : 76) / Math.max(pw, ph));
     const art = `<div class="jpic" style="width:${S}px;height:${S}px;font-size:${S}px;background:${bg}">${things.map(([e, x, y, k]) => `<span style="left:${x}%;top:${y}%;font-size:${k}em">${e}</span>`).join("")}</div>`;
     const wrap = el("div", "jig" + (wide ? " wide" : "")), board = el("div", "jboard"), tray = el("div", "jtray");

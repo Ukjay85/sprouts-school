@@ -15,7 +15,7 @@ const HOME_IDEAS = {
   art: "Color on paper with chunky crayons and name the colors together.",
   play: "Play a memory game with pairs of socks or playing cards."
 };
-const A = (area, icon, name, engine, cfg) => ({ area, icon, name, run: ctx => engine(ctx, cfg || {}) });
+const A = (area, icon, name, engine, cfg) => ({ area, icon, name, eng: engine.name, run: ctx => engine(ctx, cfg || {}) });
 
 /* ---------- word and picture lists ---------- */
 const FIRST = { A: ["🍎", "apple"], B: ["🐻", "bear"], C: ["🐱", "cat"], D: ["🐶", "dog"], E: ["🥚", "egg"], F: ["🐟", "fish"], G: ["🐐", "goat"], H: ["🎩", "hat"], J: ["🫙", "jar"], K: ["🔑", "key"], L: ["🦁", "lion"], M: ["🌙", "moon"], N: ["👃", "nose"], O: ["🐙", "octopus"], P: ["🐷", "pig"], R: ["🌈", "rainbow"], S: ["☀️", "sun"], T: ["🐢", "turtle"], U: ["☂️", "umbrella"], V: ["🎻", "violin"], W: ["🐳", "whale"], Y: ["🪀", "yo-yo"], Z: ["🦓", "zebra"] };
