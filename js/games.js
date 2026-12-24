@@ -305,15 +305,16 @@ const RECIPES = [
   ["mushroom rice", ["rice", "mushroom", "onion"], 3], ["fried potatoes", ["potato", "butter", "onion"], 3], ["cheesy potatoes", ["potato", "cheese", "broccoli"], 2],
   ["buttery corn", ["corn", "butter"], 1], ["warm tomato sauce", ["tomato", "onion", "carrot"], 1], ["veggie mix", ["broccoli", "carrot", "mushroom"], 3], ["butter rice", ["rice", "butter"], 1]
 ];
+const BIG_RECIPES = [["garden scramble", ["egg", "tomato", "onion", "mushroom"], 2], ["cheesy veggie rice", ["rice", "cheese", "broccoli", "corn"], 3], ["farm hash", ["potato", "egg", "onion", "carrot"], 3], ["harvest stir fry", ["broccoli", "carrot", "mushroom", "corn", "onion"], 3], ["veggie soup", ["potato", "carrot", "tomato", "onion", "corn"], 1], ["big breakfast", ["egg", "potato", "cheese", "tomato", "mushroom"], 2], ["golden rice", ["rice", "butter", "corn", "carrot"], 2], ["loaded potatoes", ["potato", "butter", "cheese", "broccoli", "corn"], 2]];
 const HEAT = ["off", "low", "medium", "high"], HEAT_DOT = ["#17171c", "#7a1f1a", "#cc2b1c", "#ff4d1f"];
 const PAN_SVG = '<svg viewBox="0 0 155 100"><rect x="88" y="40" width="64" height="20" rx="9" fill="#c9853f" stroke="#2b2350" stroke-width="4"/><circle cx="50" cy="50" r="46" fill="#3a3f48" stroke="#2b2350" stroke-width="4"/><circle cx="50" cy="50" r="35" fill="#6a7280"/><path d="M24 40Q32 24 50 20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg>';
 const listOf = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 function stove(ctx, cfg) {
-  const recs = sample(RECIPES, cfg.n); let r = 0;
+  const recs = sample(cfg.big ? BIG_RECIPES : RECIPES, cfg.n); let r = 0;
   (function round() {
     ctx.pips(r, cfg.n);
     if (r >= cfg.n) return homeCard(ctx, "Heat changes food. Low heat warms it slowly. High heat cooks it fast.", "Help a grown-up cook dinner. Stir, pour and wash. A grown-up always works the stove.");
-    const [name, need, target] = recs[r], want = cfg.free ? 3 : need.length;
+    const [name, need, target] = recs[r], want = cfg.free ? cfg.want || 3 : need.length;
     const card = el("div", "corder", cfg.free ? `<span>🧾</span><span class="ht">Pick ${want}</span><span class="ht">🔥 ${HEAT[target]}</span>` : `<span>🧾</span>${need.map(k => `<span>${INGREDIENTS[k]}</span>`).join("")}<span class="ht">🔥 ${HEAT[target]}</span>`);
     const top = el("div", "cstove", '<div class="cburner"></div><div class="cmeter"><b></b></div><div class="cplate"></div>');
     const pan = btn("cpan", PAN_SVG + '<span class="cfood"><svg class="mix" viewBox="-34 -34 68 68" fill="none" stroke="#2b2350" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><circle r="32" fill="rgba(255,214,110,.14)" stroke="none"/></svg></span><i class="csteam"></i><i class="csteam"></i><i class="csteam"></i>', onPan, "Pan"), food = pan.querySelector(".cfood"), plate = top.querySelector(".cplate"), bar = top.querySelector(".cmeter b"), mix = food.firstChild;
@@ -368,6 +369,9 @@ function stove(ctx, cfg) {
 }
 const KITCHEN = [["Make a cheese sandwich. Put the steps in order.", ["🍞", "🧈", "🧀", "🥪"], ["bread", "butter", "cheese", "sandwich"]], ["Cook an egg. Put the steps in order.", ["🥚", "🍳", "🍽️", "😋"], ["egg", "cook in the pan", "put on a plate", "eat"]], ["From the field to the table. Put it in order.", ["🌾", "🥣", "🍞", "🥪"], ["wheat", "mix the dough", "bake the bread", "make a sandwich"]]];
 addTo(5, A("kitchen", "🍳", "Cook on the Stove", stove, { n: 2, hint: true }), A("kitchen", "🧾", "Kitchen Steps", ordering, steps(KITCHEN)));
+addTo(5, A("kitchen", "🍲", "Big Recipe", stove, { n: 1, big: true, hint: true }));
+addTo(6, A("kitchen", "🍲", "Big Recipe", stove, { n: 2, big: true }));
+addTo(7, A("kitchen", "🍲", "Big Recipe", stove, { n: 3, big: true, stir: true }), A("kitchen", "👩‍🍳", "My Big Recipe", stove, { n: 2, free: true, want: 5, stir: true }));
 addTo(6, A("kitchen", "🍳", "Cook on the Stove", stove, { n: 3 }), A("kitchen", "🥘", "My Own Recipe", stove, { n: 2, free: true }), A("kitchen", "🧾", "Kitchen Steps", ordering, steps(KITCHEN)));
 addTo(7, A("kitchen", "🍳", "Cook and Stir", stove, { n: 3, stir: true }), A("kitchen", "🥘", "My Own Recipe", stove, { n: 3, free: true, stir: true }));
 
