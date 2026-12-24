@@ -913,3 +913,10 @@ svg.rig { width: 1.5em; height: auto; display: inline-block; vertical-align: -.2
 .pvcol.v100 .bd svg { width: clamp(26px, 5.4vmin, 42px); height: auto; }
 .pvcol.v10 .bd svg { height: clamp(78px, 17vh, 118px); width: auto; }
 .pvcol.v1 .bd svg { width: clamp(20px, 3.4vmin, 28px); height: auto; }
+
+/* dots as answers for the youngest counters */
+.dotopt { display: flex; gap: .16em; justify-content: center; align-items: center; }
+.dotopt i { width: .42em; height: .42em; border-radius: 50%; background: var(--p-coral, #f2685f); border: 3px solid var(--ink, #2b2350); }
+/* Shape Builder for 5-7: one solid shadow of the whole picture, no outline for each piece */
+.pzboard.sil .pzslot:not(.full) svg { stroke: none !important; fill: #c3cbe0 !important; }
+.xylo ~ .again { margin-top: 10px; }

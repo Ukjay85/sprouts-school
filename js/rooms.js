@@ -27,7 +27,7 @@ const CVC = [["cat", "🐱"], ["dog", "🐶"], ["sun", "☀️"], ["pig", "🐷"
 const WORDS6 = [["fish", "🐟"], ["frog", "🐸"], ["star", "⭐"], ["moon", "🌙"], ["tree", "🌳"], ["duck", "🦆"], ["ship", "🚢"], ["milk", "🥛"], ["bird", "🐦"], ["cake", "🎂"]];
 const WORDS7 = [["apple", "🍎"], ["train", "🚂"], ["horse", "🐴"], ["cloud", "☁️"], ["whale", "🐳"], ["truck", "🚚"], ["turtle", "🐢"], ["flower", "🌻"], ["rabbit", "🐰"], ["pencil", "✏️"]];
 const VEHICLES = [..."🚗🚌🚂🚜🚚🚒🚲⛵🚁🚐"];
-const RHYMES = [["🐱 cat", "🎩 hat"], ["🐝 bee", "🌳 tree"], ["⭐ star", "🚗 car"], ["🌙 moon", "🥄 spoon"], ["🦊 fox", "📦 box"], ["🐶 dog", "🐸 frog"], ["🏠 house", "🐭 mouse"], ["🐑 sheep", "🚙 jeep"], ["🐐 goat", "⛵ boat"]];
+const RHYMES = [["🐱 cat", "🎩 hat"], ["🐝 bee", "🌳 tree"], ["⭐ star", "🚗 car"], ["🌙 moon", "🥄 spoon"], ["🦊 fox", "📦 box"], ["🐶 dog", "🐸 frog"], ["🏠 house", "🐭 mouse"], ["🐻 bear", "🍐 pear"], ["🐐 goat", "⛵ boat"]];
 const READ6 = [["The frog is green.", "🐸"], ["I see a big ship.", "🚢"], ["The sun is hot.", "☀️"], ["A pig is pink.", "🐷"], ["This is my hat.", "🎩"], ["The bus can go fast.", "🚌"], ["A fish can swim.", "🐟"], ["I sleep in my bed.", "🛏️"]];
 const READ7 = [["I have eight arms and live in the sea.", "🐙"], ["I am yellow and black, and I make honey.", "🐝"], ["I carry my house on my back.", "🐌"], ["You use me when it is raining.", "☂️"], ["I have a very long neck.", "🦒"], ["I fly high and take people to space.", "🚀"], ["I have a long trunk and big ears.", "🐘"], ["I am cold and white, and I fall in winter.", "❄️"]];
 
@@ -49,6 +49,7 @@ const MONEY = [card("🌎", "planet Earth", "Land and sea together make our plan
 
 /* ---------- question makers ---------- */
 const many = (e, n) => Array(n).fill(e).join("");
+const dotQ = max => ({ make: () => { const n = rnd(1, max), e = pick(FOOD); return { say: "How many do you see? Tap the same number of dots.", show: many(e, n), opts: shuffle(range(1, max)).map(k => ({ html: `<span class="dotopt">${many("<i></i>", k)}</span>`, ok: k === n, label: String(k) })), yes: `${n}!` }; } });
 const countQ = max => ({ make: () => { const n = rnd(1, max), e = pick(FOOD); return { say: "How many do you see?", show: many(e, n), opts: numbersNear(n, 3, 1), yes: `${n}!` }; } });
 const shadowQ = n => ({ make: () => { const s = sample(CRITTERS.concat(FOOD), n), r = s[0]; return { say: "Who does this shadow belong to?", show: `<span class="dark">${r}</span>`, opts: choices(r, s, n, x => ({ html: x })) }; } });
 const oddQ = groups => ({ make: () => { const [a, b] = sample(groups, 2), odd = pick(b), g = sample(a, 3); return { say: "Which one does not belong?", opts: choices(odd, [odd, ...g], 4, x => ({ html: x })) }; } });
@@ -57,6 +58,8 @@ const ODD_HARD = [[..."🐟🐙🐳🦀"], [..."🐦🦋🐝🦆"], [..."🐘�
 const patternQ = units => ({ make: () => { const [a, b, c] = sample(["🔴", "🔵", "🟡", "🟢", "⭐", "🍎", "🐸"], 3), u = [...pick(units)].map(k => ({ A: a, B: b, C: c })[k]), len = u.length * 2 + rnd(0, u.length - 1), seq = range(0, len).map(i => u[i % u.length]); return { say: "What comes next?", show: seq.slice(0, len).join(" ") + " ❓", opts: choices(seq[len], [...new Set([a, b, c])], 3, x => ({ html: x })) }; } });
 const numPatternQ = steps => ({ make: () => { const s = pick(steps), a = rnd(0, 9), n = a + s * 4; return { say: "What number comes next?", show: range(0, 3).map(i => a + s * i).join(", ") + ", ❓", opts: numbersNear(n, 4), yes: `${n}! We are counting by ${s}.` }; } });
 const addQ = (max, pics) => ({ make: () => { const a = rnd(1, max - 1), b = rnd(1, max - a), e = pick(FOOD); return { say: `${a} plus ${b}. How many altogether?`, show: pics ? `${many(e, a)} ➕ ${many(e, b)}` : `${a} + ${b} = ❓`, opts: numbersNear(a + b), yes: `${a} plus ${b} equals ${a + b}.` }; } });
+/* two-digit plus one-digit with no carrying, to 30 */
+const addEasyQ = { make: () => { const a = rnd(11, 25), room = Math.min(9 - a % 10, 30 - a), b = room < 1 ? 0 : rnd(1, room); if (!b) return addEasyQ.make(); return { say: `${a} plus ${b}. How many altogether?`, show: `${a} + ${b} = ❓`, opts: numbersNear(a + b), yes: `${a} plus ${b} equals ${a + b}.` }; } };
 const subQ = (max, pics) => ({ make: () => { const a = rnd(3, max), b = rnd(1, a - 1), e = pick(FOOD); return { say: `${a} take away ${b}. How many are left?`, show: pics ? many(e, a - b) + `<span style="opacity:.25">${many(e, b)}</span>` : `${a} − ${b} = ❓`, opts: numbersNear(a - b), yes: `${a} minus ${b} equals ${a - b}.` }; } });
 const timesQ = { make: () => { const r = rnd(2, 5), c = rnd(2, 5), e = pick(FOOD); return { say: `${r} rows of ${c}. How many?`, show: range(1, r).map(() => many(e, c)).join("<br>") , cls: "text", opts: numbersNear(r * c), yes: `${r} times ${c} equals ${r * c}.` }; } };
 const moreQ = max => ({ make: () => { const [a, b] = sample(range(1, max), 2), e = pick(FOOD), w = n => ({ html: `<span style="font-size:36px;max-width:200px">${many(e, n)}</span>`, ok: n === Math.max(a, b), label: n + " pieces" }); return { say: "Tap the group with more.", opts: [w(a), w(b)] }; } });
@@ -68,7 +71,7 @@ const animalQ = { make: () => { const r = pick(ANIMALS); return { say: `Who says
 const needQ = { make: () => pick([["It is raining!", "☂️", ["🕶️", "🍦"]], ["It is cold outside!", "🧤", ["🩳", "🕶️"]], ["Time to brush your teeth!", "🪥", ["🔨", "⚽"]], ["Time to eat soup!", "🥄", ["✏️", "🧦"]], ["Your hands are dirty!", "🧼", ["🎩", "🍌"]], ["It is time for bed!", "🛏️", ["🚲", "🥁"]], ["The sun is so bright!", "🕶️", ["🧤", "🧣"]]]), n: 5 };
 const needWrap = { n: 5, make: i => { const [s, ok, no] = needQ.make(i); return { say: `${s} What do you need?`, opts: choices(ok, [ok, ...no], 3, x => ({ html: x })) }; } };
 const clockQ = mins => ({ make: () => { const m = pick(mins), h = rnd(1, 12), f = (a, b) => `${a}:${String(b).padStart(2, "0")}`, r = f(h, m), pool = [r]; while (pool.length < 3) { const x = f(rnd(1, 12), pick(mins)); if (!pool.includes(x)) pool.push(x); } return { say: "What time is it?", show: clock(h, m), opts: choices(r, pool, 3, x => ({ html: x, cls: "words" })), yes: m ? `${h} ${m}` : `${h} o'clock` }; } });
-const fracQ = { make: () => { const F = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 6], [5, 6]], r = pick(F); return { say: `Find the pie that shows ${r[0]} out of ${r[1]}.`, show: `${r[0]}/${r[1]}`, opts: choices(r, F, 3, x => ({ html: pie(...x), label: "A pie" })) }; } };
+const fracQ = { make: () => { const F = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4]], r = pick(F), W = { 2: "halves", 3: "thirds", 4: "quarters" }; return { say: `Find the pie with ${r[0]} of ${r[1]} equal parts colored in.`, show: `${r[0]} of ${r[1]} parts`, cls: "text", opts: choices(r, F, 3, x => ({ html: pie(...x), label: "A pie" })) }; } };
 const mathBubble = () => { const s = rnd(5, 10), mk = n => { const a = rnd(0, n); return `${a}+${n - a}`; }; return { say: `Pop the bubbles that make ${s}!`, yes: () => mk(s), no: () => mk(pick([s - 2, s - 1, s + 1, s + 2])) }; };
 const letterBubble = f => () => { const l = pick(LETTERS); return { say: `Pop the letter ${f(l)}!`, yes: () => f(l), no: () => f(pick(LETTERS.filter(x => x !== l))) }; };
 const numBubble = max => () => { const n = rnd(1, max); return { say: `Pop the number ${n}!`, yes: () => String(n), no: () => { let k; do k = rnd(1, max); while (k === n); return String(k); } }; };
@@ -116,7 +119,7 @@ const AGES = [
     A("sense", "🎨", "Colors", lesson, { items: colorCards.slice(0, 4), n: 3 }),
     A("sense", "🧺", "Color Baskets", sorting, colorSort(["red", "blue"], 6)), A("sense", "🎵", "Xylophone", xylophone), A("sense", "🧱", "Block Tower", towerGame, { n: 3 }),
     A("lang", "🐮", "Who Says Moo?", quiz, { ...animalQ, n: 5 }), A("lang", "👃", "My Body", lesson, { art: true, items: BODY, n: 3 }), A("lang", "〰️", "First Lines", writingPad, { set: "lines" }),
-    A("math", "🍓", "One, Two, Three", quiz, { ...countQ(3), n: 5 }), A("stem", "🔎", "Shadow Match", quiz, { ...shadowQ(2), n: 5 }),
+    A("math", "🍓", "One, Two, Three", quiz, { ...dotQ(3), n: 5 }), A("stem", "🔎", "Shadow Match", quiz, { ...shadowQ(2), n: 5 }),
     A("lang", "🚗", "Things That Go", lesson, { art: true, items: GO, n: 3 }),
     A("play", "🧩", "Match Game", matching, sameMatch(CRITTERS, 3)), A("play", "🃏", "Memory", memory, same(CRITTERS, 2)), A("play", "🚚", "Truck Match", matching, sameMatch(VEHICLES, 3)),
     A("play", "🫧", "Bubble Pop", bubbles, { pics: CRITTERS, secs: 9 }), A("play", "🐰", "Peekaboo", peek, { say: "Tap the animals when they peek out!", pop: () => pick(CRITTERS), ms: 2600, n: 8 }), ...ART ] },
@@ -124,7 +127,7 @@ const AGES = [
     A("life", "🫗", "Pouring", pouring, { near: 12, speed: .8 }), A("life", "☂️", "What Do I Need?", quiz, needWrap),
     A("sense", "🧱", "Pink Tower", towerGame, { n: 5 }), A("sense", "🧺", "Color Baskets", sorting, colorSort(["red", "blue", "yellow"], 8)), A("sense", "🔺", "Shapes", lesson, { art: true, items: shapeCards(["circle", "square", "triangle", "star", "heart"]), n: 4 }), A("sense", "🟦", "Shape Baskets", sorting, shapeSort), A("sense", "🎵", "Xylophone", xylophone),
     A("lang", "🔤", "Meet the Letters", lesson, { items: letterCards(l => l), n: 3 }), A("lang", "🐮", "Animal Sounds", quiz, animalQ), A("lang", "✏️", "Trace Lines", writingPad, { set: "lines" }),
-    A("math", "🍎", "Count to 5", quiz, countQ(5)), A("math", "🍇", "Which Has More?", quiz, moreQ(5)), A("math", "👀", "Quick Look", quiz, { ...snapQ(3, 2500), n: 5 }),
+    A("math", "🍎", "Count to 5", quiz, countQ(5)), A("math", "🍇", "Which Has More?", quiz, moreQ(5)), A("math", "👀", "Quick Look", quiz, { ...snapQ(4, 2500), n: 5 }),
     A("stem", "🧪", "Color Lab", colorLab), A("stem", "🐳", "Animal Homes", sorting, HOMES), A("stem", "🌻", "In the Garden", lesson, { art: true, items: GARDEN, n: 3 }), A("stem", "🚜", "Things That Go", lesson, { art: true, items: GO, n: 4 }),
     A("play", "🧩", "Color Match", matching, colorMatch(4)), A("play", "🌗", "Shadow Match Game", matching, shadowMatch(4)), A("play", "🚚", "Truck Memory", memory, same(VEHICLES, 3)),
     A("play", "🃏", "Memory", memory, same(CRITTERS, 3)), A("play", "🔎", "Shadow Match", quiz, shadowQ(3)), A("play", "🫧", "Bubble Pop", bubbles, { pics: CRITTERS, n: 12 }), A("play", "🐹", "Peekaboo", peek, { say: "Tap the animals when they peek out!", pop: () => pick(CRITTERS), ms: 2000 }), ...ART ] },
@@ -152,7 +155,7 @@ const AGES = [
   { age: 7, plant: "🌳", color: "#cf4387", acts: [
     A("life", "🕒", "Tell the Time", quiz, clockQ([0, 15, 30, 45])), A("life", "🥧", "Fractions", quiz, fracQ), A("sense", "🎵", "Copy the Tune", xylophone, { copy: 6 }),
     A("lang", "🔠", "Spell It", buildWord, { words: WORDS7, extra: 4 }), A("lang", "📖", "Riddle Reading", quiz, readQ(READ7)), A("lang", "🖋️", "Cursive Capitals", writingPad, { set: "cupper" }), A("lang", "💌", "Cursive Words", writingPad, { set: "cwords" }),
-    A("math", "➕", "Bigger Sums", quiz, addQ(50)), A("math", "➖", "Bigger Take Away", quiz, subQ(30)), A("math", "✖️", "Rows and Groups", quiz, timesQ), A("math", "📿", "Golden Beads to 999", goldenBeads, { min: 101, max: 499 }), A("math", "🐾", "Number Patterns", quiz, numPatternQ([2, 3, 4, 5, 10])),
+    A("math", "➕", "Bigger Sums", quiz, addEasyQ), A("math", "➖", "Bigger Take Away", quiz, subQ(20)), A("math", "✖️", "Rows and Groups", quiz, timesQ), A("math", "📿", "Golden Beads to 999", goldenBeads, { min: 101, max: 499 }), A("math", "🐾", "Number Patterns", quiz, numPatternQ([2, 3, 4, 5, 10])),
     A("stem", "🚚", "Truck Turns", robot, { size: 5, rocks: 5, turns: true }), A("stem", "💡", "Light the Bulb", sorting, CIRCUIT), A("stem", "💧", "Solid, Liquid, Gas", sorting, MATTER), A("stem", "🪐", "Space", lesson, { items: SPACE, n: 5 }), A("stem", "🌍", "Our Earth", lesson, { items: MONEY, n: 5 }), A("stem", "⚖️", "Balance It", balance, { parts: 3, max: 9 }),
     A("play", "🃏", "Math Memory", memory, sumPairs(8)), A("play", "🫧", "Math Bubbles", bubbles, { goal: mathBubble, n: 8, secs: 7 }), A("play", "🐹", "Even Peekaboo", peek, { say: "Tap only the even numbers!", pop: () => rnd(1, 30), ok: t => t % 2 === 0, ms: 1900 }), A("play", "🚀", "Space Maze", maze, { size: 12, pics: ["🚀", "🪐"], say: "Fly the rocket to Saturn!" }), A("play", "✨", "Count by Fives Dots", dotToDot, { by: 5 }), ...ART ] }
 ];

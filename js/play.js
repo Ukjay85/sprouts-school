@@ -395,9 +395,11 @@ const partPic = (shape, cuts) => pic((shape === "c" ? '<circle cx="50" cy="50" r
 const PARTS = { half: [["v", 50]], unHalf: [["v", 30]], quarter: [["v", 50], ["h", 50]], unQuarter: [["v", 30], ["h", 50]], whole: [] };
 const partQ = quarters => ({ make: () => {
   const shape = pick(["c", "r"]), q = quarters && Math.random() < .55, food = shape === "c" ? "pizza" : "sandwich";
-  const right = q ? "quarter" : "half", others = q ? ["unQuarter", "half", "unHalf"] : ["unHalf", "whole", "quarter"];
-  return { say: pick([`Which ${food} is cut into ${q ? "4" : "2"} equal parts?`, `${q ? "Four" : "Two"} friends share a ${food} fairly. Which one shows it?`, `Find the ${q ? "quarters" : "halves"}.`]),
-    opts: shuffle([right, ...sample(others, 2)]).map(k => ({ html: partPic(shape, PARTS[k]), ok: k === right, label: k })), yes: q ? "Yes! Four equal parts are called quarters." : "Yes! Two equal parts are called halves.", hint: "The parts must be the same size." };
+  /* sometimes turn it around: find the one that is NOT fair */
+  if (Math.random() < .35) return { say: `Which ${food} is cut into parts that are not the same size?`, opts: shuffle(["unHalf", "half", quarters ? "quarter" : "whole"]).map(k => ({ html: partPic(shape, PARTS[k]), ok: k === "unHalf", label: "A " + food })), yes: "Yes! One part is bigger than the other.", hint: "Look for a big part and a small part." };
+  const ask = rnd(0, 2), right = q ? "quarter" : "half", others = q ? ["unQuarter", "half", "unHalf"] : ask === 1 ? ["unHalf", "whole", "unQuarter"] : ["unHalf", "whole", "quarter"];
+  return { say: [`Which ${food} is cut into ${q ? "4" : "2"} equal parts?`, `${q ? "Four" : "Two"} friends share a ${food}. Each gets one piece, all the same size. Which one shows it?`, `Find the ${q ? "quarters" : "halves"}.`][ask],
+    opts: shuffle([right, ...sample(others, 2)]).map(k => ({ html: partPic(shape, PARTS[k]), ok: k === right, label: "A " + food })), yes: q ? "Yes! Four equal parts are called quarters." : "Yes! Two equal parts are called halves.", hint: "The parts must be the same size." };
 } });
 
 /* ---------- everyday skills that reuse the shelf engines ---------- */
@@ -461,23 +463,23 @@ addTo(5,
   A("play", "🛣️", "Build the Road", roadBuild, { kind: "bends", gaps: 3, n: 3 }),
   A("play", "🦩", "Move Your Body", moveBreak, { n: 3, times: 10 }),
   A("play", "🚜", "Digger Maze", maze, { size: 6, pics: ["🚜", "🪨"], say: "Drive the digger to the rocks." }),
-  A("life", "🕐", "Set the Clock", setClock, { plan: [[0], [0], [0], [15, 30], [15, 45]] }),
+  A("life", "🕐", "Set the Clock", setClock, { plan: [[0], [0], [30], [0], [30]] }),
   A("math", "🍕", "Equal Parts", quiz, { ...partQ(false), n: 6 }),
   A("math", "📊", "Picture Graph", graph, { kinds: 3, max: 5, n: 3 }),
   A("stem", "🌻", "Grow a Garden", garden, { n: 3 }),
   A("stem", "💧", "What Plants Need", sorting, PLANT_NEEDS),
   A("stem", "🗺️", "Town Map", quiz, { ...mapQ(false, 1), n: 6 }),
-  A("sense", "🐟", "Shape Builder", shapePuzzle, { pics: ["fish", "sailboat", "tree"], n: 2 }));
+  A("sense", "🐟", "Shape Builder", shapePuzzle, { sil: true, pics: ["fish", "sailboat", "tree"], n: 2 }));
 addTo(6,
   A("play", "🧩", "Bigger Jigsaw", jigsaw, { cols: 4, rows: 3, n: 2 }),
   A("play", "🔍", "Spot the Difference", spotDiff, { cells: 12, diffs: 4, n: 3 }),
-  A("life", "🕜", "Set the Clock", setClock, { plan: [[30], [15], [45], [15, 30, 45], [15, 45]] }),
+  A("life", "🕜", "Set the Clock", setClock, { plan: [[30], [15], [15], [30], [15]] }),
   A("math", "🥪", "Halves and Quarters", quiz, { ...partQ(true), n: 6 }),
   A("math", "📊", "Picture Graph", graph, { kinds: 4, max: 7, n: 3 }),
   A("stem", "🧭", "Town Map: Compass", quiz, { ...mapQ(true, 1), n: 6 }),
-  A("sense", "🐱", "Shape Builder", shapePuzzle, { pics: ["cat", "fish", "sailboat", "tree"], n: 3 }));
+  A("sense", "🐱", "Shape Builder", shapePuzzle, { sil: true, pics: ["cat", "fish", "sailboat", "tree"], n: 3 }));
 addTo(7,
   A("play", "🧩", "Big Jigsaw", jigsaw, { cols: 4, rows: 4, n: 2 }),
-  A("life", "🕒", "Set the Clock", setClock, { plan: [[15, 45], [30], [15, 45], [0], [15, 45], [15, 30, 45]] }),
+  A("life", "🕒", "Set the Clock", setClock, { plan: [[15], [45], [30], [45], [15, 45], [45]] }),
   A("math", "📊", "Picture Graph", graph, { kinds: 4, max: 9, n: 3 }),
   A("stem", "🧭", "Town Map: Two Steps", quiz, { ...mapQ(true, 2), n: 6 }));

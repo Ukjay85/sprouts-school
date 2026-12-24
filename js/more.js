@@ -17,6 +17,7 @@ function matching(ctx, cfg) {
       shuffle(pairs.map((p, k) => ({ h: p[side], k }))).forEach(it => {
         const b = btn("opt sm", it.h, () => {
           if (b.classList.contains("right")) return;
+          if (cfg.words && cfg.words[it.h]) say(cfg.words[it.h]);
           if (!sel || sel.side === side) { sel?.b.classList.remove("sel"); sel = { b, side, k: it.k }; b.classList.add("sel"); return sfx.pop(); }
           if (sel.k !== it.k) { wrong(b); sel.b.classList.remove("sel"); sel = null; return; }
           [b, sel.b].forEach(x => { x.classList.remove("sel"); x.classList.add("right"); x.style.setProperty("--pair", ["#f2685f", "#22b0a8", "#ffd21f", "#8f6fe0", "#ee8420", "#f77fb0"][it.k % 6]); burst(x); });

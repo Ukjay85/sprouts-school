@@ -12,15 +12,18 @@ const wordOpt = x => ({ html: `<span style="font-size:30px">${x}</span>`, cls: "
 /* ---------- ages 2 to 4: numbers ---------- */
 const TABLE = '<rect x="8" y="46" width="58" height="8" rx="3" fill="#91613c"/><rect x="13" y="54" width="6" height="36" fill="#91613c"/><rect x="55" y="54" width="6" height="36" fill="#91613c"/>';
 const WHERE = { on: [37, 35], under: [37, 79], "next to": [84, 79] };
-const posQ = { make: () => { const w = pick(Object.keys(WHERE)); return { say: `Tap the ball that is ${w} the table.`, opts: choices(w, Object.keys(WHERE), 3, k => ({ html: pic(TABLE + `<circle cx="${WHERE[k][0]}" cy="${WHERE[k][1]}" r="11" fill="#e8433f"/>`), label: `ball ${k} the table` })), yes: `The ball is ${w} the table.` }; } };
+const posQ = { make: () => { const w = pick(Object.keys(WHERE)), thing = pick(["ball", "block"]), draw = k => thing === "ball" ? `<circle cx="${WHERE[k][0]}" cy="${WHERE[k][1]}" r="11" fill="#e8433f"/>` : `<rect x="${WHERE[k][0] - 10}" y="${WHERE[k][1] - 10}" width="20" height="20" rx="3" fill="#2f7fe0" stroke="#2b2350" stroke-width="2"/>`; return { say: `Tap the ${thing} that is ${w} the table.`, opts: choices(w, Object.keys(WHERE), 3, k => ({ html: pic(TABLE + draw(k)), label: "A picture" })), yes: `The ${thing} is ${w} the table.` }; } };
 const sizeQ = n => ({ make: () => { const e = pick(CRITTERS.concat(VEHICLES)), big = Math.random() < .5, sizes = n === 2 ? [1.25, .55] : [1.3, .85, .45], right = big ? sizes[0] : sizes[n - 1], word = n === 2 ? (big ? "big" : "little") : (big ? "biggest" : "smallest"); return { say: `Tap the ${word} one.`, opts: shuffle(sizes).map(s => ({ html: `<span style="font-size:${s}em">${e}</span>`, ok: s === right, label: e })), yes: `That is the ${word} one!` }; } });
 const lengthQ = { make: () => { const [a, b] = sample([30, 45, 60, 75, 92], 2), long = Math.random() < .5, right = long ? Math.max(a, b) : Math.min(a, b), bar = w => pic(`<rect x="4" y="40" width="${w - 14}" height="20" fill="#ffd21f"/><path d="M${w - 10} 40L${w + 4} 50L${w - 10} 60Z" fill="#f6c9a0"/><rect x="4" y="40" width="8" height="20" fill="#f77fb0"/>`); return { say: long ? "Which pencil is longer?" : "Which pencil is shorter?", opts: [a, b].map(w => ({ html: bar(w), ok: w === right, label: "A pencil" })), yes: long ? "Yes, that one is longer." : "Yes, that one is shorter." }; } };
 const HEAVY = [["🐘", "🐭"], ["🚚", "🚲"], ["🪨", "🪶"], ["🍉", "🍓"], ["🐻", "🐥"], ["🚜", "🛴"], ["🐴", "🐱"], ["🧱", "🍃"]];
 const heavyQ = { make: () => { const p = pick(HEAVY), heavy = Math.random() < .5, right = p[heavy ? 0 : 1]; return { say: heavy ? "Which one is heavier?" : "Which one is lighter?", opts: shuffle(p).map(e => ({ html: e, ok: e === right })), yes: heavy ? "Yes, that one is heavier." : "Yes, that one is lighter." }; } };
-const teenQ = { make: () => { const n = rnd(11, 20), e = pick(FOOD); return { say: "Count them all. How many?", show: `${many(e, 10)}<br>${many(e, n - 10)}`, cls: "text", opts: numbersNear(n, 3, 10), yes: `${n}! Ten and ${n - 10} more.` }; } };
+const teenQ = { make: () => { const n = rnd(11, 15), e = pick(FOOD); return { say: "Count them all. How many?", show: `${many(e, 10)}<br>${many(e, n - 10)}`, cls: "text", opts: numbersNear(n, 3, 10), yes: `${n}! Ten and ${n - 10} more.` }; } };
 
 /* ---------- ages 2 to 4: words ---------- */
 const OPPOSITES = [["☀️", "🌙"], ["⬆️", "⬇️"], ["😊", "😢"], ["🐘", "🐭"], ["🐇", "🐢"], ["🔊", "🔇"], ["📖", "📕"], ["🧊", "♨️"]];
+const OPP_WORD = { "☀️": "day", "🌙": "night", "⬆️": "up", "⬇️": "down", "😊": "happy", "😢": "sad", "🐘": "big", "🐭": "little", "🐇": "fast", "🐢": "slow", "🔊": "loud", "🔇": "quiet", "📖": "open", "📕": "closed", "🧊": "cold", "♨️": "hot" };
+/* never big/little and fast/slow together: both are two animals */
+const oppPairs = n => () => { let p; do p = sample(OPPOSITES, n); while (p.some(x => x[0] === "🐘") && p.some(x => x[0] === "🐇")); return p; };
 const CLAPS = [["🐱", "cat", "cat"], ["🐶", "dog", "dog"], ["☀️", "sun", "sun"], ["🐸", "frog", "frog"], ["🍎", "apple", "ap, ple"], ["🐯", "tiger", "ti, ger"], ["🐰", "rabbit", "rab, bit"], ["🚜", "tractor", "trac, tor"], ["🍌", "banana", "ba, na, na"], ["🐘", "elephant", "el, e, phant"], ["🦋", "butterfly", "but, ter, fly"], ["🍅", "tomato", "to, ma, to"]];
 const clapQ = { make: () => { const [e, w, parts] = pick(CLAPS), n = parts.split(",").length; return { say: `Clap the word ${w}. How many claps?`, show: e, opts: [1, 2, 3].map(k => ({ html: `<span style="font-size:.5em">${many("👏", k)}</span>`, ok: k === n, label: k + " claps" })), yes: `${parts}. ${n} ${n === 1 ? "clap" : "claps"}!` }; } };
 const STORIES3 = [["We plant a seed. What happens first?", ["🌰", "🌱", "🌻"], ["seed", "sprout", "flower"]], ["Rain is coming. What happens first?", ["☁️", "🌧️", "🌈"], ["cloud", "rain", "rainbow"]], ["Let's bake. What happens first?", ["🥚", "🥣", "🎂"], ["eggs", "mix", "cake"]], ["A chick is coming. What happens first?", ["🥚", "🐣", "🐥"], ["egg", "hatching", "chick"]]];
@@ -46,13 +49,15 @@ const WHAT_DO = [["Two friends both want the last swing.", "Take turns", ["Push 
 const whatDoQ = { make: () => { const [s, ok, no, yes] = pick(WHAT_DO); return { say: "What would you do?", spoken: `${s} What would you do?`, show: s, cls: "text", opts: choices(ok, [ok, ...no], 3, wordOpt), yes }; } };
 
 /* ---------- ages 5 to 7: numbers ---------- */
+/* first step: just tap the bigger (or smaller) number */
+const bigQ = max => ({ make: () => { const [a, b] = sample(range(1, max), 2), big = Math.random() < .6, r = big ? Math.max(a, b) : Math.min(a, b); return { say: big ? "Tap the bigger number." : "Tap the smaller number.", opts: [a, b].map(x => ({ html: String(x), ok: x === r, label: String(x) })), yes: big ? `${Math.max(a, b)} is greater than ${Math.min(a, b)}.` : `${Math.min(a, b)} is less than ${Math.max(a, b)}.` }; } });
 const cmpQ = max => ({ make: () => { const a = rnd(1, max), b = Math.random() < .2 ? a : rnd(1, max), r = a > b ? ">" : a < b ? "<" : "=", words = { ">": "is greater than", "<": "is less than", "=": "is equal to" }; return { say: "Which sign goes in the middle?", show: `${a} ❓ ${b}`, opts: [">", "<", "="].map(s => ({ html: s, ok: s === r, label: words[s] })), yes: `${a} ${words[r]} ${b}.` }; } });
-const missQ = max => ({ make: () => { const a = rnd(1, max - 4), k = rnd(1, 3), n = a + k; return { say: "Which number is missing?", show: range(a, a + 4).map(x => x === n ? "❓" : x).join(", "), cls: "text", opts: numbersNear(n, 3, 1), yes: `${n}!` }; } });
+const missQ = max => ({ make: () => { const a = rnd(1, max - 4), k = rnd(1, 3), n = a + k; return { say: "Which number is missing?", show: range(a, a + 4).map(x => x === n ? "❓" : x).join(", "), cls: "text", opts: shuffle([n, ...sample([a - 2, a - 1, a + 5, a + 6].filter(x => x >= 1), 2)]).map(x => ({ html: String(x), ok: x === n, label: String(x) })), yes: `${n}!` }; } });
 const measureQ = { make: () => { const n = rnd(2, 9), u = 20, ticks = range(0, 10).map(i => `<path d="M${10 + i * u} 44V56" stroke="#2b2350" stroke-width="2"/><text x="${10 + i * u}" y="70" font-size="11" text-anchor="middle" fill="#2b2350" font-weight="700">${i}</text>`).join(""); return { say: "How many units long is the pencil?", show: `<svg viewBox="0 0 220 76" style="width:min(88vw,460px);height:auto"><rect x="10" y="12" width="${n * u - 12}" height="20" fill="#ffd21f"/><path d="M${n * u - 2} 12L${10 + n * u} 22L${n * u - 2} 32Z" fill="#f6c9a0"/><rect x="10" y="12" width="8" height="20" fill="#f77fb0"/><rect x="4" y="42" width="212" height="32" rx="4" fill="#fff" stroke="#2b2350" stroke-width="2"/>${ticks}</svg>`, opts: numbersNear(n, 3, 1), yes: `${n} units long.` }; } };
 const COIN = { penny: [1, "#c97a45", 30], nickel: [5, "#b8bcc4", 35], dime: [10, "#d5d8de", 27], quarter: [25, "#b8bcc4", 42] };
 const coin = (k, style = "") => pic(`<circle cx="50" cy="50" r="${COIN[k][2]}" fill="${COIN[k][1]}" stroke="#2b2350" stroke-width="3"/><text x="50" y="57" font-size="20" font-weight="800" text-anchor="middle" fill="#2b2350">${COIN[k][0]}¢</text>`, style);
 const coinCards = Object.keys(COIN).map(k => card(coin(k), k, `A ${k} is worth ${COIN[k][0]} ${COIN[k][0] === 1 ? "cent" : "cents"}.`));
-const coinQ = (kinds, most) => ({ make: () => { const cs = range(1, rnd(2, most)).map(() => pick(kinds)).sort((a, b) => COIN[b][0] - COIN[a][0]), t = cs.reduce((s, k) => s + COIN[k][0], 0); return { say: "How many cents altogether?", show: cs.map(k => coin(k, "width:124px;height:124px")).join(""), opts: numbersNear(t, 3, 1).map(o => ({ ...o, html: o.html + "¢" })), yes: `${t} cents.` }; } });
+const coinQ = (kinds, most) => ({ make: () => { let cs, t; do { cs = range(1, rnd(2, most)).map(() => pick(kinds)).sort((a, b) => COIN[b][0] - COIN[a][0]); t = cs.reduce((s, k) => s + COIN[k][0], 0); } while (t > 50); return { say: "How many cents altogether?", show: cs.map(k => coin(k, "width:124px;height:124px")).join(""), opts: numbersNear(t, 3, 1).map(o => ({ ...o, html: o.html + "¢" })), yes: `${t} cents.` }; } });
 
 /* ---------- ages 5 to 7: words ---------- */
 const SIGHT5 = ["the", "and", "to", "you", "it", "in", "is", "see", "we", "my", "like", "go", "can", "me", "up"];
@@ -74,15 +79,15 @@ const safeQ = { make: () => { const [e, s, ok, no, yes] = pick(SAFE); return { s
 addTo(2, A("math", "🐘", "Big and Little", quiz, { ...sizeQ(2), n: 5 }));
 addTo(3,
   A("math", "📍", "On, Under, Next To", quiz, { ...posQ, n: 5 }), A("math", "🐘", "Biggest and Smallest", quiz, { ...sizeQ(3), n: 5 }),
-  A("lang", "🌗", "Opposites", matching, { say: "Match the opposites.", pairs: () => sample(OPPOSITES, 3) }),
+  A("lang", "🌗", "Opposites", matching, { say: "Match the opposites.", pairs: oppPairs(3), words: OPP_WORD }),
   A("stem", "🌦️", "Weather", lesson, { items: WEATHER, n: 4 }), A("life", "🧑‍🚒", "People Who Help Us", lesson, { art: true, items: helperCards, n: 4 }));
 addTo(4,
   A("math", "✏️", "Longer or Shorter?", quiz, lengthQ), A("math", "⚖️", "Heavy or Light?", quiz, heavyQ), A("math", "🍇", "Count to 20", quiz, { ...teenQ, n: 5 }),
-  A("lang", "👏", "Clap the Word", quiz, clapQ), A("lang", "📚", "Story Order", ordering, steps(STORIES3)), A("lang", "🌗", "More Opposites", matching, { say: "Match the opposites.", pairs: () => sample(OPPOSITES, 4) }),
+  A("lang", "👏", "Clap the Word", quiz, clapQ), A("lang", "📚", "Story Order", ordering, steps(STORIES3)), A("lang", "🌗", "More Opposites", matching, { say: "Match the opposites.", pairs: oppPairs(4), words: OPP_WORD }),
   A("stem", "🧥", "What Do I Wear?", sorting, WEAR), A("stem", "👃", "My Five Senses", lesson, { items: SENSES, n: 5 }), A("stem", "👂", "Which Sense?", quiz, senseQ),
   A("life", "🚒", "Helpers and Their Tools", matching, helperMatch(4)));
 addTo(5,
-  A("math", "🐊", "Greater or Less?", quiz, cmpQ(20)), A("math", "💯", "Missing Number", quiz, missQ(50)),
+  A("math", "🐊", "Greater or Less?", quiz, bigQ(20)), A("math", "💯", "Missing Number", quiz, missQ(50)),
   A("lang", "👀", "Sight Words", quiz, sightQ(SIGHT5)),
   A("life", "📅", "Days of the Week", ordering, dayOrder), A("life", "🥦", "Healthy Foods", sorting, HEALTHY));
 addTo(6,
@@ -90,6 +95,6 @@ addTo(6,
   A("lang", "👀", "More Sight Words", quiz, sightQ(SIGHT6)), A("lang", "📚", "Story Questions", quiz, taleQ),
   A("life", "📅", "Which Day?", quiz, nextQ(DAYS, "day")), A("life", "🚸", "Staying Safe", quiz, safeQ));
 addTo(7,
-  A("math", "🪙", "Count the Coins", quiz, coinQ(["penny", "nickel", "dime", "quarter"], 4)),
+  A("math", "🪙", "Count the Coins", quiz, coinQ(["penny", "nickel", "dime", "quarter"], 3)),
   A("life", "🗓️", "Months of the Year", quiz, nextQ(MONTHS, "month")));
 addTo(6, A("math", "🪙", "Pennies and Nickels", quiz, coinQ(["penny", "nickel", "dime"], 3)));

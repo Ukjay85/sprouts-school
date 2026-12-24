@@ -24,7 +24,7 @@ function shapePuzzle(ctx, cfg) {
     const name = names[r], parts = PUZZLES[name], board = el("div", "pzboard"), tray = el("div", "pztray"), fig = el("div", "pzfig");
     const move = { fish: "swim", sailboat: "sail", boat: "sail", truck: "drive", train: "drive", rocket: "fly", tree: "sway", flower: "sway" }[name] || "hop";
     board.classList.add("pz-" + (move === "swim" || move === "sail" ? "water" : move === "fly" ? "sky" : "land"));
-    board.append(fig);
+    board.append(fig); if (cfg.sil) board.classList.add("sil");
     ctx.stage.replaceChildren(board, tray);
     ctx.prompt(`Build the ${name}! Drag each shape to its place.`);
     const S = board.clientWidth, k = S / 300;

@@ -178,7 +178,7 @@ function ordering(ctx, cfg) {
     shuffle(q.items.map((html, k) => ({ html, k }))).forEach(it => {
       const b = btn("otile" + kind(it.html), it.html, () => {
         if (b.classList.contains("used")) return;
-        if (it.k !== want) return wrong(b);
+        if (it.k !== want) { if (q.names) say(q.names[it.k]); return wrong(b); }
         const slot = slots[want], from = b.getBoundingClientRect(), put = el("div", "otile set" + kind(it.html), it.html);
         want++; sfx.pop();
         b.classList.add("used");
@@ -296,6 +296,7 @@ function xylophone(ctx, cfg) {
   function playSeq() { listening = false; at = 0; seq.forEach((s, k) => ctx.later(() => hit(s), k * 600)); ctx.later(() => { listening = true; }, seq.length * 600); }
   function grow() { seq.push(rnd(0, 7)); playSeq(); }
   ctx.stage.append(x);
+  if (cfg.copy) ctx.stage.append(ib("👂", "Hear it again", () => { if (listening && seq.length) playSeq(); }, "pill again"));
   if (cfg.copy) { ctx.pips(0, cfg.copy); ctx.prompt("Listen. Then play it back!"); ctx.later(grow, 1800); }
   else { ctx.prompt("Tap the bars to make music!"); ctx.freeplay(); }
 }
@@ -407,7 +408,7 @@ function buildWord(ctx, cfg) {
     });
     wrap.append(tray, src);
     ctx.stage.replaceChildren(show, wrap);
-    ctx.prompt("Build the word.", `Build the word ${word}.`);
+    ctx.prompt(store.voice ? "Build the word." : `Build the word: ${word}`, `Build the word ${word}.`);
   })();
 }
 
