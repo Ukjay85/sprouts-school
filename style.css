@@ -329,16 +329,32 @@ body:not(.young) .wp .tools .pill { min-height: 44px; padding: 4px 11px; font-si
 .wash canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; border-radius: 24px; cursor: grab; }
 .wash.shine { animation: yum2 .6s; box-shadow: 0 0 0 8px #ffe46b, var(--shadow); }
 @keyframes yum2 { 50% { transform: scale(1.06); } }
-.ltruck { display: flex; align-items: flex-end; position: relative; padding-bottom: 26px; transition: transform 1.5s ease-in; flex: none; }
-.ltruck.drive { transform: translateX(120vw); }
-.ltruck .bed { width: min(62vw, 330px); min-height: 104px; border: 6px solid var(--ink); border-top: none; border-radius: 0 0 12px 12px; background: #ffe9a8; display: flex; flex-wrap: wrap-reverse; align-content: flex-start; justify-content: center; padding: 4px; }
-.ltruck .cab { width: 84px; height: 84px; margin-left: 4px; background: var(--room); border: 6px solid var(--ink); border-radius: 12px 30px 8px 8px; }
-.ltruck::before, .ltruck::after { content: ""; position: absolute; bottom: 0; width: 44px; height: 44px; border-radius: 50%; background: #2b2b33; border: 6px solid #9aa0a8; box-sizing: border-box; }
-.ltruck::before { left: 30px; } .ltruck::after { right: 20px; }
-.lpile { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 620px; min-height: 60px; }
-.rock { font-size: 40px; line-height: 1; padding: 4px; background: none; box-shadow: none; min-width: 52px; min-height: 52px; }
-.play:has(.ltruck) .stage { gap: 12px; }
-.play:has(.ltruck) .show { font-size: clamp(44px, 7vw, 68px); }
+/* load the truck: a building site that fills the screen */
+.play:has(.site) .stage { padding: 0; max-width: none; gap: 0; align-items: stretch; justify-content: stretch; }
+.site { position: relative; flex: 1; width: 100%; min-height: 300px; overflow: hidden; background: linear-gradient(#8fd0f7, #d9f0ff 62%); display: grid; grid-template: "sign sign sign" auto "pile lane go" 1fr / 34% 1fr auto; align-items: end; padding: 10px 2% 3.5%; --tw: min(52vw, 78vh, 620px); }
+.sitebg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lsign { grid-area: sign; justify-self: center; align-self: start; position: relative; z-index: 1; background: #fff; border: 5px solid var(--ink); border-radius: 18px; padding: 2px 26px; font-size: clamp(40px, 7vw, 66px); font-weight: 800; line-height: 1.15; box-shadow: 0 6px 0 rgba(0,0,0,.14); }
+.lsign::after { content: ""; position: absolute; left: 50%; top: 100%; width: 10px; height: 26px; margin-left: -5px; background: #8d929c; border: 3px solid var(--ink); border-top: none; }
+.lpile { grid-area: pile; position: relative; z-index: 1; display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; --rk: clamp(46px, 7.4vw, 76px); padding-bottom: 2%; }
+.llane { grid-area: lane; position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2%; }
+.ltruck { position: relative; width: var(--tw); aspect-ratio: 300 / 152; flex: none; transition: transform 1.7s cubic-bezier(.5, 0, .9, .5); }
+.ltruck > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ltruck .bed { position: absolute; left: 6.5%; width: 55%; bottom: 31.5%; display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; --rk: calc(var(--tw) * .108); }
+.ltruck .lcount { position: absolute; left: 71%; top: 62%; width: 13%; aspect-ratio: 1; border-radius: 50%; background: #fff; border: 3px solid var(--ink); display: grid; place-items: center; font-weight: 800; font-size: calc(var(--tw) * .075); line-height: 1; }
+.lcount.bump { animation: popin .3s; }
+.ltruck.arrive { animation: ltin 1s cubic-bezier(.2, .7, .3, 1) backwards; }
+.ltruck.drive { transform: translateX(110vw); animation: ltrev .35s 2; }
+@keyframes ltin { from { transform: translateX(-110vw); } }
+@keyframes ltrev { 50% { translate: 0 -3px; } }
+.rock { width: var(--rk); height: calc(var(--rk) * .85); min-width: 0; min-height: 0; padding: 0; margin: -1px; background: none; box-shadow: none; border: none; flex: none; }
+.rock svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.lgo { grid-area: go; position: relative; z-index: 1; flex: none; width: clamp(64px, 10vw, 96px); height: clamp(64px, 10vw, 96px); border-radius: 50%; font-size: clamp(30px, 5vw, 46px); background: #3fae58; border: 5px solid var(--ink); margin-bottom: 4%; animation: none; }
+@media (orientation: portrait) {
+  .site { grid-template: "sign go" auto "lane lane" 1fr "pile pile" auto / 1fr auto; --tw: min(86vw, 58vh); }
+  .lsign { justify-self: start; margin-left: 30%; }
+  .lgo { align-self: start; margin: 0; }
+  .lpile { --rk: clamp(44px, 12vw, 84px); padding: 2% 4% 0; }
+}
 
 .washsteps { display: flex; gap: 14px; font-size: 34px; line-height: 1; }
 .washsteps span { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; background: #fff; box-shadow: var(--shadow); opacity: .45; }
@@ -588,7 +604,7 @@ svg.rig { width: 1.5em; height: auto; display: inline-block; vertical-align: -.2
 .phead .pips:empty { visibility: hidden; }
 .phead .pips i { flex: 1; width: auto; height: auto; border: 0; border-radius: 0; background: #e8e6ee; }
 .phead .pips i.on { background: #3fbf5c; }
-.pfoot { display: flex; align-items: center; gap: 18px; padding: 0 16px 8px; background: #fff; border-top: 6px solid var(--ink); }
+.pfoot { display: flex; align-items: center; gap: 18px; padding: 0 16px 8px; background: #fff; border-top: 6px solid var(--ink); position: relative; z-index: 3; }
 .ppup { width: clamp(72px, 12vh, 112px); flex: none; background: none; padding: 0; margin-top: -26px; border-radius: 20px; }
 .ppup img { width: 100%; display: block; }
 .pfoot .prompt { flex: 1; text-align: left; padding: 10px 4px; font-size: clamp(19px, 2.7vw, 28px); min-height: 2.6em; display: flex; align-items: center; }

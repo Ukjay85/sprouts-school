@@ -140,27 +140,61 @@ function truckWash(ctx, cfg) {
   })();
 }
 
-/* ---- load the truck: count out exactly the right number ---- */
+/* ---- load the truck: count out exactly the right number.
+   A building site fills the screen. Tap a rock and it flies into the dump
+   truck; tap it again to take it back out. The truck door shows the count. ---- */
+const ROCK = k => `<svg viewBox="0 0 40 34" style="transform:scaleX(${k % 2 ? -1 : 1}) rotate(${k * 37 % 30 - 15}deg)"><path d="M6 28L2 18L9 6L22 2L34 8L38 20L32 30L14 32Z" fill="${["#9aa0a8", "#c9a27a", "#7f8fa6", "#b88a7a", "#a7adb6"][k % 5]}" stroke="#26262b" stroke-width="2" stroke-linejoin="round"/><path d="M9 6L16 14L22 2M16 14L12 24L2 18M16 14L30 16L34 8M30 16L32 30M12 24L14 32" stroke="#26262b" stroke-opacity=".28" stroke-width="1.4" fill="none"/><path d="M11 8L21 4" stroke="#fff" stroke-opacity=".65" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const SITE_BG = `<svg class="sitebg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g fill="#fff" opacity=".9"><circle cx="60" cy="52" r="14"/><circle cx="80" cy="46" r="19"/><circle cx="102" cy="54" r="13"/><circle cx="286" cy="78" r="11"/><circle cx="302" cy="72" r="15"/><circle cx="320" cy="79" r="10"/></g>
+  <path d="M0 196Q70 150 150 186T300 172T400 184V230H0Z" fill="#9fd67a"/><path d="M0 206Q90 178 190 204T400 196V230H0Z" fill="#7cc55c"/>
+  <g stroke="#c9b68f" stroke-width="5" fill="none" stroke-linejoin="round" opacity=".75"><path d="M338 204V96M300 110H384M338 96L318 110M338 96L372 110"/><path d="M372 110V134" stroke-width="2"/></g>
+  <rect y="216" width="400" height="84" fill="#c79a62"/><path d="M0 216H400" stroke="#a87b45" stroke-width="5"/>
+  <path d="M0 262H400M0 276H400" stroke="#b58850" stroke-width="5" stroke-dasharray="14 9" opacity=".7"/>
+  <g fill="#a87b45"><circle cx="34" cy="240" r="3"/><circle cx="128" cy="290" r="4"/><circle cx="226" cy="238" r="3"/><circle cx="312" cy="292" r="3"/><circle cx="372" cy="244" r="4"/></g>
+  <g stroke="#26262b" stroke-width="1.6" stroke-linejoin="round"><path d="M12 238L20 208H26L34 238Z" fill="#ee8420"/><path d="M17 222H29" stroke="#fff" stroke-width="4"/><rect x="8" y="237" width="30" height="5" rx="2" fill="#ee8420"/></g>
+</svg>`;
+const LT_BACK = `<svg class="ltb" viewBox="0 0 300 152" aria-hidden="true"><rect x="14" y="116" width="264" height="10" fill="#3a3d46" ${RS}/><path d="M10 40H190L182 116H24Z" fill="${RC.yd}" ${RS}/><path d="M48 46L52 112M92 46L94 112M136 46L134 112" stroke="#26262b" stroke-opacity=".22" stroke-width="4" stroke-linecap="round"/></svg>`;
+const LT_FRONT = `<svg class="ltf" viewBox="0 0 300 152" aria-hidden="true"><path d="M19 102H184L182 116H24Z" fill="${RC.y}" ${RS}/><path d="M24 106H180" stroke="${RC.yl}" stroke-width="3" stroke-linecap="round"/><path d="M10 40H190L182 116H24Z" fill="none" ${RS}/><path d="M188 40L202 28H216V37H204L198 44" fill="${RC.y}" ${RS}/>
+  <path d="M198 124V62H240L262 90H280V124Z" fill="${RC.o}" ${RS}/>${rigGlass("M206 68H237L254 90H206Z")}${rigShine("M214 73L224 86")}<path d="M206 96H254" stroke="${RC.od}" stroke-width="2"/><rect x="272" y="96" width="9" height="10" rx="2" fill="#fff3a8" stroke="#26262b" stroke-width="1.4"/><rect x="268" y="116" width="20" height="10" rx="3" fill="#8d929c" ${RS}/><rect x="192" y="40" width="5" height="24" fill="#8d929c" stroke="#26262b" stroke-width="1.4"/>
+  ${rigWheel(58, 130, 20)}${rigWheel(102, 130, 20)}${rigWheel(238, 130, 20)}</svg>`;
 function loadTruck(ctx, cfg) {
   const n = cfg.n || 4;
-  let r = 0;
+  let r = 0, first = true;
+  const site = el("div", "site", SITE_BG), sign = el("div", "lsign"), pile = el("div", "lpile"), lane = el("div", "llane");
+  let press = () => {};
+  site.append(sign, pile, lane, ib("▶️", "Go", () => press(), "pill go lgo"));
+  ctx.stage.replaceChildren(site);
   (function round() {
     ctx.pips(r, n);
     if (r >= n) return ctx.done();
-    const q = cfg.make(r), want = el("div", "show popin", q.show), truck = el("div", "ltruck", '<div class="bed"></div><div class="cab"></div>'), bed = truck.querySelector(".bed"), pile = el("div", "lpile");
-    let busy = false;
-    range(1, cfg.pile || 10).forEach(() => {
-      const b = btn("rock", cfg.pic || "🪨", () => { if (busy) return; sfx.pop(); (b.parentNode === pile ? bed : pile).append(b); }, "Rock");
-      pile.append(b);
+    const q = cfg.make(r), truck = el("div", "ltruck arrive", LT_BACK + '<div class="bed"></div>' + LT_FRONT + '<div class="lcount">0</div>'), bed = truck.querySelector(".bed"), count = truck.querySelector(".lcount");
+    let busy = true;
+    const tally = () => { const c = bed.children.length; count.textContent = c; count.classList.remove("bump"); void count.offsetWidth; count.classList.add("bump"); return c; };
+    const fly = (b, to) => {
+      const a = b.getBoundingClientRect(); to.append(b);
+      const z = b.getBoundingClientRect(), dx = a.left - z.left, dy = a.top - z.top;
+      if (b.animate) b.animate([{ transform: `translate(${dx}px,${dy}px) scale(${a.width / z.width})` }, { transform: `translate(${dx / 2}px,${Math.min(dy, 0) - 70}px) rotate(${dx < 0 ? 200 : -200}deg)`, offset: .55 }, { transform: "none" }], { duration: 430, easing: "ease-in-out" });
+    };
+    const rocks = range(1, cfg.pile || 10).map(k => {
+      const b = btn("rock", ROCK(k), () => {
+        if (busy) return;
+        const into = b.parentNode === pile;
+        sfx.pop(); fly(b, into ? bed : pile);
+        const c = tally(); if (into) say(String(c));
+      }, "Rock");
+      return b;
     });
-    const go = ib("▶️", "Go", () => {
+    pile.replaceChildren(...rocks);
+    sign.innerHTML = `<b class="popin">${q.show}</b>`;
+    press = () => {
       if (busy) return;
       const c = bed.children.length;
       if (c !== q.t) { wrong(truck); return say(c < q.t ? `That is ${c}. We need more.` : `That is ${c}. That is too many.`); }
-      busy = true; sfx.good(); say(q.yes || `${q.t}!`); truck.classList.add("drive"); r++;
-      ctx.later(round, 1900);
-    }, "pill go");
-    ctx.stage.replaceChildren(want, truck, pile, go);
+      busy = true; sfx.good(); say(q.yes || `${q.t}!`); truck.classList.remove("arrive"); truck.classList.add("drive"); r++;
+      ctx.later(round, 2100);
+    };
+    lane.replaceChildren(truck);
+    ctx.later(() => { busy = false; }, first ? 300 : 900); first = false;
     ctx.prompt(q.say);
   })();
 }

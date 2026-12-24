@@ -87,7 +87,8 @@ prompt = m.create_voice_clone_prompt(ref_audio=str(REF), ref_text=REF_TEXT)[0]
 log("voice model loaded in %.0fs" % (time.time() - t0))
 
 def make(texts):
-    w, sr = m.generate_voice_clone(text=[speakable(t) for t in texts], language=["English"] * len(texts), voice_clone_prompt=[prompt] * len(texts))
+    w, sr = m.generate_voice_clone(text=[speakable(t) for t in texts], language=["English"] * len(texts), voice_clone_prompt=[prompt] * len(texts),
+        max_new_tokens=max(60, int(12.5 * (3 + .9 * max(len(speakable(t).split()) for t in texts)))))  # a cap, so one runaway clip cannot stall the night
     out = []
     for x in w:
         x = x.detach().float().cpu().numpy() if hasattr(x, "detach") else np.asarray(x, dtype=np.float32)
@@ -158,7 +159,7 @@ while True:
             if x is None or d >= 50: log("could not record: " + t); continue
             save(t, x, sr); made += 1
             if d: open(flags, "a", encoding="utf-8").write("%d wrong word(s): %s  -> heard: %s\n" % (d, t, got))
-        if (i // BATCH) % 25 == 0:
+        if (i // BATCH) % 10 == 0:
             rate = (time.time() - start) / max(1, made)
             log("%d of %d done, about %.0f minutes left" % (i + len(group), len(work), rate * (len(work) - i - len(group)) / 60))
         if (i // BATCH) % 250 == 249: pack(lines)
