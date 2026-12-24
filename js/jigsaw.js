@@ -55,8 +55,8 @@ const JIG_SHAPES = [
 const JIG_TAB = [[[.42, 0], [.40, -.10], [.37, -.14]], [[.30, -.24], [.42, -.32], [.50, -.32]], [[.58, -.32], [.70, -.24], [.63, -.14]], [[.60, -.10], [.58, 0], [.65, 0]]];
 let jigLast = "";
 function jigsaw(ctx, cfg) {
-  const [lo, hi] = cfg.lv, lvl = puzLevel("jigsaw", lo, hi), T = [25, 30, 36, 42, 49][lvl - 1];
-  const [sname, W, H, D] = pick(JIG_SHAPES), [pname, scene] = pick(JIG_PICS.filter(p => p[0] !== jigLast)); jigLast = pname;
+  const [lo, hi] = cfg.lv, key = cfg.small ? "jigsawSmall" : "jigsaw", lvl = puzLevel(key, lo, hi), T = (cfg.small ? [4, 6, 9, 12] : [25, 30, 36, 42, 49])[lvl - 1];
+  const [sname, W, H, D] = cfg.small ? JIG_SHAPES[0] : pick(JIG_SHAPES), [pname, scene] = pick(JIG_PICS.filter(p => p[0] !== jigLast)); jigLast = pname;
   const st = ctx.stage, box = el("div", "jigbox"), bar = el("div", "row jbar");
   st.replaceChildren(bar, box);
   const bw = box.clientWidth || 800, bh = box.clientHeight > 120 ? box.clientHeight : 500, VW = 1200, VH = Math.round(Math.max(560, Math.min(2200, 1200 * bh / bw))), tall = VH > 1050;
@@ -65,10 +65,10 @@ function jigsaw(ctx, cfg) {
   /* choose a grid whose piece count is close to the target */
   const p2 = new Path2D(D), cx2 = document.createElement("canvas").getContext("2d"), inside = (x, y) => cx2.isPointInPath(p2, x, y);
   let best = null;
-  for (let cols = 4; cols <= 11; cols++) for (let rows = 4; rows <= 11; rows++) {
+  for (let cols = 2; cols <= 11; cols++) for (let rows = 2; rows <= 11; rows++) {
     const cw = W / cols, ch = H / rows; if (cw / ch > 1.36 || ch / cw > 1.36) continue;
     const keep = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { let n = 0; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) if (inside((c + (i + .5) / 6) * cw, (r + (j + .5) / 6) * ch)) n++; if (n >= 12) keep.push([r, c]); }
-    if (keep.length < 25 || keep.length > 50) continue;
+    if (cfg.small ? keep.length !== T : keep.length < 25 || keep.length > 50) continue;
     const score = Math.abs(keep.length - T) + Math.random() * .5; if (!best || score < best.score) best = { cols, rows, cw, ch, keep, score };
   }
   const { cols, rows, cw, ch, keep } = best, k = Math.min(cw, ch);
@@ -85,10 +85,10 @@ function jigsaw(ctx, cfg) {
   box.innerHTML = (`<svg class="jig" viewBox="0 0 ${VW} ${VH}"><defs><symbol id="jpic" viewBox="0 0 720 540" preserveAspectRatio="xMidYMid slice">${scene()}</symbol><clipPath id="jout"><path d="${D}"/></clipPath>${pieces.map((p, i) => `<clipPath id="jc${i}"><path d="${p.d}"/></clipPath>`).join("")}</defs>
     <rect x="${R[0]}" y="${R[1]}" width="${R[2]}" height="${R[3]}" rx="26" fill="rgba(255,255,255,.4)" stroke="rgba(43,35,80,.18)" stroke-width="4" stroke-dasharray="14 12"/>
     <g class="jroot" transform="translate(${bx.toFixed(1)} ${by.toFixed(1)}) scale(${s.toFixed(4)})"><path d="${D}" fill="#fff" stroke="#2b2350" stroke-width="${(6 / s).toFixed(1)}"/>
-    <g clip-path="url(#jout)">${lvl <= 3 ? `<g opacity=".2">${pic}</g>` : ""}${pieces.map(p => `<path d="${p.d}" fill="none" stroke="rgba(43,35,80,.22)" stroke-width="2.5"/>`).join("")}</g>
+    <g clip-path="url(#jout)">${cfg.small || lvl <= 3 ? `<g opacity=".28">${pic}</g>` : ""}${pieces.map(p => `<path d="${p.d}" fill="none" stroke="rgba(43,35,80,.22)" stroke-width="2.5"/>`).join("")}</g>
     <g class="jps">${pieces.map((p, i) => `<g class="jp" data-i="${i}"><g clip-path="url(#jout)"><g clip-path="url(#jc${i})">${pic}<path d="${D}" class="jedge"/></g><path d="${p.d}" class="jedge"/></g></g>`).join("")}</g>
     <g class="jfull" clip-path="url(#jout)" opacity="0" pointer-events="none">${pic}</g></g></svg>`);
-  const root = box.querySelector(".jroot"), layer = box.querySelector(".jps"), els = [...layer.children], pos = [], tol = k * .38; let placed = 0, done = false;
+  const root = box.querySelector(".jroot"), layer = box.querySelector(".jps"), els = [...layer.children], pos = [], tol = k * (cfg.small ? .5 : .38); let placed = 0, done = false;
   const toBoard = ev => new DOMPoint(ev.clientX, ev.clientY).matrixTransform(root.getScreenCTM().inverse());
   const put = (i, x, y) => { pos[i] = [x, y]; els[i].setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`); };
   /* scatter the pieces over the tray */
@@ -104,7 +104,7 @@ function jigsaw(ctx, cfg) {
       if (Math.hypot(pos[i][0], pos[i][1]) > tol) return;
       put(i, 0, 0); e.classList.add("set"); layer.prepend(e); sfx.pop(); placed++; count.textContent = `${placed} / ${N}`;
       if (placed < N) return;
-      done = true; box.querySelector(".jfull").setAttribute("opacity", "1"); box.classList.add("won"); sfx.good(); say("You finished the puzzle!"); puzUp("jigsaw", lvl, hi); ctx.later(() => ctx.done(), 3200);
+      done = true; box.querySelector(".jfull").setAttribute("opacity", "1"); box.classList.add("won"); sfx.good(); say("You finished the puzzle!"); puzUp(key, lvl, hi); ctx.later(() => ctx.done(), 3200);
     };
   });
   ctx.pips(0, 1);
@@ -113,3 +113,6 @@ function jigsaw(ctx, cfg) {
 addTo(5, A("puzzle", "🧩", "Jigsaw Puzzle", jigsaw, { lv: [1, 2] }));
 addTo(6, A("puzzle", "🧩", "Jigsaw Puzzle", jigsaw, { lv: [1, 4] }));
 addTo(7, A("puzzle", "🧩", "Jigsaw Puzzle", jigsaw, { lv: [1, 5] }));
+addTo(2, A("puzzle", "🧩", "Little Jigsaw", jigsaw, { small: true, lv: [1, 2] }));
+addTo(3, A("puzzle", "🧩", "Little Jigsaw", jigsaw, { small: true, lv: [1, 3] }));
+addTo(4, A("puzzle", "🧩", "Little Jigsaw", jigsaw, { small: true, lv: [2, 4] }));
