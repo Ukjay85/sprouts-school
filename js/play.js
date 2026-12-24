@@ -456,7 +456,7 @@ addTo(5,
   A("stem", "🌻", "Grow a Garden", garden, { n: 3 }),
   A("stem", "💧", "What Plants Need", sorting, PLANT_NEEDS),
   A("stem", "🗺️", "Town Map", quiz, { ...mapQ(false, 1), n: 6 }),
-  A("sense", "🐟", "Shape Pictures", shapePuzzle, { pics: ["fish", "sailboat", "tree"], n: 2 }));
+  A("sense", "🐟", "Shape Builder", shapePuzzle, { pics: ["fish", "sailboat", "tree"], n: 2 }));
 addTo(6,
   A("play", "🧩", "Bigger Jigsaw", jigsaw, { cols: 4, rows: 3, n: 2 }),
   A("play", "🔍", "Spot the Difference", spotDiff, { cells: 12, diffs: 4, n: 3 }),
@@ -464,7 +464,7 @@ addTo(6,
   A("math", "🥪", "Halves and Quarters", quiz, { ...partQ(true), n: 6 }),
   A("math", "📊", "Picture Graph", graph, { kinds: 4, max: 7, n: 3 }),
   A("stem", "🧭", "Town Map: Compass", quiz, { ...mapQ(true, 1), n: 6 }),
-  A("sense", "🐱", "Shape Pictures", shapePuzzle, { pics: ["cat", "fish", "sailboat", "tree"], n: 3 }));
+  A("sense", "🐱", "Shape Builder", shapePuzzle, { pics: ["cat", "fish", "sailboat", "tree"], n: 3 }));
 addTo(7,
   A("play", "🧩", "Big Jigsaw", jigsaw, { cols: 4, rows: 4, n: 2 }),
   A("life", "🕒", "Set the Clock", setClock, { step: 15, n: 6 }),
