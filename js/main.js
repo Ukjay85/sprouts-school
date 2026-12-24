@@ -11,8 +11,9 @@ function home() {
     g.append(b);
   });
   /* Sprout the puppy says hello. Tap her and she talks. */
-  const pup = btn("pup", `<img src="${SPROUT}" alt="">`, () => { sfx.pop(); pup.classList.remove("hop"); void pup.offsetWidth; pup.classList.add("hop"); say(pick(["Hi! I am Sprout. Pick your room!", "Woof! Let's learn together.", "Hello, friend! What shall we do today?"])); }, "Sprout the puppy");
+  const pup = btn("pup", pupImg("", "wave"), () => { sfx.pop(); pupPlay("wave"); pup.classList.remove("hop"); void pup.offsetWidth; pup.classList.add("hop"); say(pick(["Hi! I am Sprout. Pick your room!", "Woof! Let's learn together.", "Hello, friend! What shall we do today?"])); }, "Sprout the puppy");
   g.append(pup);
+  setTimeout(() => { const i = pup.querySelector("img"); if (i && i.dataset.clip === "wave" && !PUP_STILL) { i.dataset.clip = "idle"; i.src = pupSrc("idle"); } }, PUP_CLIPS.wave[1]);
   const bar = el("div", "homebar");
   bar.append(btn("pill", "✏️ Writing Pad", () => { const a = { age: 5, color: "#1f86cc" }; playActivity({ name: "Writing Pad", run: c => writingPad(c, { set: "upper" }) }, a, home); }),
     btn("pill", "👋 Grown-ups", gate));
@@ -83,7 +84,7 @@ function bookHome(gr) {
     if (spoken) say(A.title);
   }
   function turn(d) { sfx.soft(); i = (i + d + areas.length) % areas.length; show(true); }
-  const pup = btn("bkpup", `<img src="${SPROUT}" alt="">`, () => say(areas[i].title), "Sprout the puppy");
+  const pup = btn("bkpup", pupImg(), () => say(areas[i].title), "Sprout the puppy");
   r.append(head, main, dots, pup);
   screen(r, gr.color, true);
   show();
@@ -125,7 +126,7 @@ function town(gr) {
     b.style.setProperty("--c", A.color);
     rows.append(b);
   });
-  const pup = btn("twpup", `<img src="${SPROUT}" alt="">`, () => say("Tap a building to go inside."), "Sprout the puppy");
+  const pup = btn("twpup", pupImg(), () => say("Tap a building to go inside."), "Sprout the puppy");
   road.append(pup);
   r.append(el("span", "twhill"), head, rows, road);
   screen(r, gr.color, false);

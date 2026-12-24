@@ -34,7 +34,7 @@ function pie(n, d) {
   const p = a => `${50 + 44 * Math.sin(a * 2 * Math.PI)} ${50 - 44 * Math.cos(a * 2 * Math.PI)}`;
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${range(0, d - 1).map(i => `<path d="M50 50L${p(i / d)}A44 44 0 0 1 ${p((i + 1) / d)}Z" fill="${i < n ? "#ff8c32" : "#fff"}" stroke="#2b2350" stroke-width="3"/>`).join("")}</svg>`;
 }
-const wrong = e => { e.classList.remove("wob"); void e.offsetWidth; e.classList.add("wob"); sfx.soft(); };
+const wrong = e => { e.classList.remove("wob"); void e.offsetWidth; e.classList.add("wob"); sfx.soft(); pupPlay("tilt"); };
 
 /* ---- Montessori three-period lesson: "This is…", "Show me…" ---- */
 function lesson(ctx, cfg) {

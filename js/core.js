@@ -123,7 +123,7 @@ function tone(f, at = 0, len = .25, type = "sine", vol = .2) {
   o.start(t); o.stop(t + len);
 }
 const sfx = {
-  good() { tone(660); tone(880, .1, .3); },
+  good() { tone(660); tone(880, .1, .3); pupPlay("jump"); },
   soft() { tone(260, 0, .18, "triangle", .13); },
   pop() { tone(rnd(420, 760), 0, .1, "triangle", .25); },
   win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .12, .4)); },
@@ -133,6 +133,22 @@ const PRAISE = ["You did it!", "Great work!", "You kept trying!", "Wonderful thi
 /* Real things only: animals, plants and things that go. */
 /* Sprout the puppy, the app's helper. */
 const SPROUT = "assets/sprout.png";
+/* Sprout moves: short looping clips. The still picture is the fallback, and is used when a device asks for less motion. */
+const PUP_CLIPS = { idle: ["assets/sprout-idle.webp", 0], wave: ["assets/sprout-wave.webp", 5000], jump: ["assets/sprout-jump.webp", 4200], tilt: ["assets/sprout-tilt.webp", 5000] };
+const PUP_STILL = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pupSrc = clip => PUP_STILL ? SPROUT : PUP_CLIPS[clip][0];
+const pupImg = (alt = "", clip = "idle") => `<img class="spup" data-clip="${clip}" src="${pupSrc(clip)}" alt="${alt}" onerror="this.onerror=null;this.src='${SPROUT}'">`;
+let pupTimer = 0;
+/* play one clip on every Sprout on screen, then go back to her idle loop */
+function pupPlay(clip) {
+  if (PUP_STILL) return;
+  const pups = [...document.querySelectorAll("img.spup")].filter(i => !i.closest(".dance, .cheer"));
+  if (!pups.length) return;
+  clearTimeout(pupTimer);
+  pups.forEach(i => { if (i.dataset.clip !== clip) { i.dataset.clip = clip; i.src = PUP_CLIPS[clip][0]; } });
+  pupTimer = setTimeout(() => document.querySelectorAll("img.spup").forEach(i => { if (i.dataset.clip === clip && !i.closest(".dance, .cheer")) { i.dataset.clip = "idle"; i.src = PUP_CLIPS.idle[0]; } }), PUP_CLIPS[clip][1]);
+}
+new Image().src = pupSrc("idle");
 const STICKERS = [..."🐬🦋🌈🐙🍓🐼🐝🦁🐢🐳🦊🌻🐧🐸🍉🦉🚂🐞🦒🐨⭐🌷🌳🚗🚜🚌🐘🐰🦆🌵🍎🚒"];
 store.stickers = store.stickers.filter(s => STICKERS.includes(s));
 const SHARE = ["What will you try next?"];
@@ -174,7 +190,7 @@ function party(young, then) {
     return;
   }
   const l = el("div", "party");
-  l.append(el("div", "dance", `<img src="${SPROUT}" alt="Sprout the puppy dancing">`));
+  l.append(el("div", "dance", pupImg("Sprout the puppy dancing", "jump")));
   document.body.append(l);
   sfx.party(); confetti(); balloons(l, 10, 3.4, .25, true);
   setTimeout(() => l.classList.add("bye"), 2750);
@@ -223,7 +239,7 @@ function playActivity(act, ageInfo, back) {
   prompt.setAttribute("aria-live", "polite");
   ttl.textContent = act.name;
   head.append(btn("round", "⬅️", back, "Go back"), ttl, pips, btn("round", "🔊", () => say(lastSaid), "Hear it again"));
-  foot.append(btn("ppup", `<img src="${SPROUT}" alt="">`, () => say(lastSaid), "Sprout says it again"), prompt);
+  foot.append(btn("ppup", pupImg(), () => say(lastSaid), "Sprout says it again"), prompt);
   root.append(head, stage, foot);
   screen(root, ageInfo.color, ageInfo.age <= 4);
 
@@ -249,7 +265,7 @@ function playActivity(act, ageInfo, back) {
       if (st) store.stickers.push(st);
       save();
       const msg = pick(PRAISE), share = pick(SHARE), v = el("div", "veil"), p = el("div", "panel");
-      p.append(el("div", "cheer", `<img src="${SPROUT}" alt="Sprout the puppy">`), el("h2", "", msg), el("div", "sticker popin", st || ageInfo.plant || "🌼"));
+      p.append(el("div", "cheer", pupImg("Sprout the puppy", "jump")), el("h2", "", msg), el("div", "sticker popin", st || ageInfo.plant || "🌼"));
       if (st) p.append(el("p", "", "A new sticker for your book!"));
       p.append(el("p", "", share));
       const r = el("div", "row");

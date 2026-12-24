@@ -16,7 +16,7 @@ const NEEDS = [
 ];
 const petQ = (count, opts, bubble) => ({ make: () => {
   const pool = NEEDS.slice(0, count), need = pick(pool);
-  return { say: need[2], show: `<div class="petq"><img src="${SPROUT}" alt="Sprout the puppy">${bubble ? `<span class="petbub">${need[0]}</span>` : ""}</div>`,
+  return { say: need[2], show: `<div class="petq">${pupImg("Sprout the puppy")}${bubble ? `<span class="petbub">${need[0]}</span>` : ""}</div>`,
     opts: choices(need, pool, opts, x => ({ html: x[0], label: x[1] })), yes: need[3], hint: "Not that one. Try again." };
 } });
 
