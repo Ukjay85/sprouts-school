@@ -1110,3 +1110,14 @@ svg.ing { width: 1em; height: 1em; display: block; overflow: visible; }
 .house .roof { position: absolute; left: -4%; right: -4%; top: 0; height: 44%; background: var(--c); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .house .who { position: relative; font-size: calc(var(--w) * .46); line-height: 1; margin-bottom: 8%; min-height: 1em; }
 .wtray { --q: clamp(54px, 10vmin, 80px); min-height: var(--q); }
+
+/* ---- wash games: drawn sprayer and dish towel ---- */
+.washsteps svg, .washtip svg { width: 1em; height: 1em; display: block; }
+.washtip.spray { font-size: 0; width: clamp(120px, 22vmin, 190px); transform: translate(-7%, -93%); }
+.wash.rub .washtip.spray { animation: none; }
+.washtip.spray svg { width: 100%; height: auto; overflow: visible; }
+.washtip.spray .jet path:last-child { animation: jet .35s linear infinite; }
+@keyframes jet { to { stroke-dashoffset: -18; } }
+.washtip.spray .splash { animation: splash .3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 20% 80%; }
+@keyframes splash { to { transform: scale(1.35); opacity: .5; } }
+.washtip:not(.spray) svg { width: 1.6em; height: 1.6em; }

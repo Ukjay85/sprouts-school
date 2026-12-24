@@ -103,14 +103,20 @@ const DISHES = {
   tray: DISH_SVG('<path d="M8 90H30M210 90H232" stroke-width="16"/><rect x="28" y="40" width="184" height="104" rx="18" fill="#b9c8dc"/><rect x="50" y="60" width="140" height="64" rx="10" fill="#e8eef6"/><path d="M62 74H110" stroke="#fff" stroke-width="7"/>')
 };
 
+/* the rinse sprayer and the dish towel, drawn to match the dishes */
+const SPRAY_HEAD = '<path d="M30 30L50 10" stroke="#2b2350" stroke-width="13" stroke-linecap="round"/><path d="M30 30L50 10" stroke="#8f97a6" stroke-width="7" stroke-linecap="round"/><path d="M18 26L34 42L40 30L30 20Z" fill="#5cbdf0" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/><path d="M44 22l8 8" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/>';
+const SPRAY_ICON = `<svg viewBox="0 0 60 60" fill="none">${SPRAY_HEAD}<path d="M20 40L8 54M26 44L20 56M15 35L4 42" stroke="#3f9fe8" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="5 5"/></svg>`;
+const SPRAY_TIP = `<svg viewBox="0 0 120 120" fill="none"><g transform="translate(52 0) scale(1.1)">${SPRAY_HEAD}</g><g class="jet" stroke-linecap="round"><path d="M76 40L8 114" stroke="#8fd0f7" stroke-width="9" opacity=".55"/><path d="M78 44L22 116M72 36L2 100M76 40L8 114M80 46L36 118M70 34L0 86" stroke="#3f9fe8" stroke-width="3.6" stroke-dasharray="9 9"/></g><g class="splash" stroke="#3f9fe8" stroke-width="3" stroke-linecap="round"><path d="M8 112l-7-9M12 114l2-12M16 116l10-6"/></g></svg>`;
+const TOWEL_ICON = '<svg viewBox="0 0 60 60" fill="none" stroke="#2b2350" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M26 8Q30 2 34 8" stroke-width="3.4"/><path d="M12 10H48V46Q48 52 42 52H18Q12 52 12 46Z" fill="#fff"/><path d="M12 18H48M12 26H48" stroke="#22b0a8" stroke-width="5"/><path d="M12 44H48" stroke="#f77fb0" stroke-width="4"/><path d="M12 10H48V46Q48 52 42 52H18Q12 52 12 46Z"/><path d="M30 10V52" stroke-width="2" opacity=".35"/><path d="M18 52v4M24 52v4M30 52v4M36 52v4M42 52v4" stroke-width="2.4"/></svg>';
+
 /* ---- wash the muddy truck (or the dirty dishes): rub off the mess, soap it up, rinse it clean;
    dishes for older children get one more job, drying with the towel ---- */
 function truckWash(ctx, cfg) {
   /* a fire truck is always one of the trucks to wash */
   const dish = cfg.dishes, list = dish ? sample(Object.keys(DISHES), cfg.n || 3) : shuffle(["fire", ...sample(cfg.pics.filter(x => x !== "fire"), (cfg.n || 3) - 1)]);
-  const STEPS = dish ? [["🧽", "What a mess! Scrub the food away."], ["🧴", "Now rub on the soapy bubbles."], ["🚿", "Rinse the bubbles off with water."]]
-    : [["🧽", "So muddy! Rub the mud away."], ["🧴", "Now rub on the soapy bubbles."], ["🚿", "Rinse the bubbles off with water."]];
-  if (cfg.dry) STEPS.push(["🧻", "Wipe the water drops dry with the towel."]);
+  const STEPS = dish ? [["🧽", "What a mess! Scrub the food away."], ["🧴", "Now rub on the soapy bubbles."], [SPRAY_ICON, "Spray the bubbles off with water."]]
+    : [["🧽", "So muddy! Rub the mud away."], ["🧴", "Now rub on the soapy bubbles."], [SPRAY_ICON, "Spray the bubbles off with water."]];
+  if (cfg.dry) STEPS.push([TOWEL_ICON, "Wipe the water drops dry with the towel."]);
   let r = 0;
   (function round() {
     ctx.pips(r, list.length);
@@ -120,11 +126,23 @@ function truckWash(ctx, cfg) {
     box.append(tip);
     ctx.stage.replaceChildren(steps, box);
     const W = cv.width = box.clientWidth, H = cv.height = box.clientHeight, g = cv.getContext("2d", { willReadFrequently: true });
-    range(0, 46).forEach(() => { g.fillStyle = pick(dish ? ["#d8402f", "#e8a21c", "#8a5f38", "#6aa53a", "#c96a2b"] : ["#7a5230", "#8a5f38", "#6b4526"]); g.beginPath(); g.arc(W * (.14 + .72 * Math.random()), H * (.2 + .62 * Math.random()), W * (dish ? .045 + .04 * Math.random() : .07 + .06 * Math.random()), 0, 7); g.fill(); });
+    if (dish) {
+      /* food stuck to the dish: lumpy splats with seeds and crumbs, sauce smears and loose crumbs */
+      const shade = (c, k) => "#" + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(parseInt(c.slice(i, i + 2), 16) * k))).toString(16).padStart(2, "0")).join("");
+      const spot = () => [W * (.16 + .68 * Math.random()), H * (.22 + .58 * Math.random())];
+      range(0, 5).forEach(() => { const [x, y] = spot(), c = pick(["#d8402f", "#e8a21c", "#c96a2b"]); g.strokeStyle = c; g.globalAlpha = .8; g.lineWidth = W * (.05 + .04 * Math.random()); g.lineCap = "round"; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + W * (.1 - .2 * Math.random()), y + H * (.1 - .2 * Math.random()), x + W * (.16 - .32 * Math.random()), y + H * (.12 - .24 * Math.random())); g.stroke(); g.globalAlpha = 1; });
+      range(0, 30).forEach(() => {
+        const [x, y] = spot(), q = W * (.04 + .035 * Math.random()), c = pick(["#d8402f", "#e8a21c", "#8a5f38", "#6aa53a", "#c96a2b"]);
+        g.fillStyle = c; g.beginPath(); range(0, 5).forEach(() => { const a = Math.random() * 7, d = q * .6 * Math.random(); g.moveTo(x + d * Math.cos(a) + q * .7, y + d * Math.sin(a)); g.arc(x + d * Math.cos(a), y + d * Math.sin(a), q * (.5 + .4 * Math.random()), 0, 7); }); g.fill();
+        g.fillStyle = shade(c, .68); range(0, 4).forEach(() => { g.beginPath(); g.arc(x + q * (Math.random() - .5) * 1.3, y + q * (Math.random() - .5) * 1.3, q * (.08 + .1 * Math.random()), 0, 7); g.fill(); });
+        g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = q * .16; g.lineCap = "round"; g.beginPath(); g.arc(x - q * .15, y - q * .15, q * .55, 3.4, 4.6); g.stroke();
+      });
+      range(0, 70).forEach(() => { const [x, y] = spot(); g.fillStyle = pick(["#8a5f38", "#b98045", "#6b4526", "#e8c27a"]); g.beginPath(); g.arc(x, y, W * (.006 + .008 * Math.random()), 0, 7); g.fill(); });
+    } else range(0, 46).forEach(() => { g.fillStyle = pick(["#7a5230", "#8a5f38", "#6b4526"]); g.beginPath(); g.arc(W * (.14 + .72 * Math.random()), H * (.2 + .62 * Math.random()), W * (.07 + .06 * Math.random()), 0, 7); g.fill(); });
     const paint = () => { const d = g.getImageData(0, 0, W, H).data; let c = 0; for (let i = 3; i < d.length; i += 64) if (d[i] > 40) c++; return c; };
     const COLS = 7, ROWS = 5, cells = new Set();
     let step = 0, base = paint(), down = null, busy = false;
-    const show = () => { [...steps.children].forEach((e, i) => e.className = i === step ? "on" : i < step ? "did" : ""); tip.textContent = STEPS[step][0]; ctx.prompt(STEPS[step][1]); };
+    const show = () => { [...steps.children].forEach((e, i) => e.className = i === step ? "on" : i < step ? "did" : ""); tip.innerHTML = step === 2 ? SPRAY_TIP : STEPS[step][0]; tip.classList.toggle("spray", step === 2); ctx.prompt(STEPS[step][1]); };
     const at = ev => { const b = cv.getBoundingClientRect(); return [(ev.clientX - b.left) * W / b.width, (ev.clientY - b.top) * H / b.height]; };
     function rub(a, b) {
       tip.style.left = b[0] / W * 100 + "%"; tip.style.top = b[1] / H * 100 + "%";
