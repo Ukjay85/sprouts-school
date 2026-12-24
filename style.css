@@ -746,7 +746,7 @@ svg.rig { width: 1.5em; height: auto; display: inline-block; vertical-align: -.2
 .play.g-dotToDot .dot { width: clamp(40px, 6.4vmin, 52px); height: clamp(40px, 6.4vmin, 52px); margin: calc(clamp(40px, 6.4vmin, 52px) / -2); font-size: clamp(18px, 3vmin, 23px); background: var(--p-violet); }
 .play.g-dotToDot .dot.on { background: var(--grass-deep); }
 .play.g-maze .board { border: 5px solid var(--ink); }
-.play.g-shapePuzzle .pzboard { width: min(38vh, 80vw, 440px); border: 5px solid var(--ink); }
+.play.g-shapePuzzle .pzboard { width: min(50vh, 80vw, 520px); border: 5px solid var(--ink); }
 .play.g-shapePuzzle .pztray { background: rgba(255, 255, 255, .75); border-radius: 24px; padding: 12px 18px; max-width: 94%; }
 
 .play.g-truckWash .wash { width: min(88vw, 60vh, 640px); border: 5px solid var(--ink); }
@@ -840,3 +840,71 @@ svg.rig { width: 1.5em; height: auto; display: inline-block; vertical-align: -.2
 @media (min-width: 900px) and (orientation: landscape) { .play.side .site { --tw: min(calc(50vw - 110px), 78vh, 620px); } }
 .play.g-peek .stage { padding-top: 6px; padding-bottom: 8px; }
 .otile.txt small { font-size: 1em !important; }
+
+/* ----- sorting: woven baskets that count, a line of what comes next ----- */
+.play.g-sorting .bin { position: relative; --bb: var(--b, #c98f52); background: linear-gradient(#fff 0 46%, transparent 46%), repeating-linear-gradient(45deg, color-mix(in srgb, var(--bb) 34%, #fff) 0 9px, color-mix(in srgb, var(--bb) 56%, #fff) 9px 18px); border-color: var(--bb); justify-content: flex-start; gap: 2px; }
+.play.g-sorting .bin .in { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: auto; padding-top: 6px; min-height: 40px; font-size: clamp(20px, 3.4vmin, 32px); }
+.play.g-sorting .bin .in svg { width: clamp(20px, 3.4vmin, 32px); height: clamp(20px, 3.4vmin, 32px); }
+.bin .cnt { position: absolute; right: -14px; top: -16px; min-width: 44px; height: 44px; border-radius: 50%; background: var(--p-sun); border: 4px solid var(--ink); display: grid; place-items: center; font-size: 22px; font-weight: 800; line-height: 1; transform: scale(0); transition: transform .2s; }
+.bin .cnt.on { transform: scale(1); }
+.sq { display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: rgba(255, 255, 255, .7); border-radius: 22px; margin-left: 8px; }
+.sq:empty { display: none; }
+.sq span { font-size: clamp(26px, 5vmin, 44px); line-height: 1; opacity: .75; }
+.sq span:nth-child(2) { opacity: .5; } .sq span:nth-child(3) { opacity: .3; }
+.sq svg { width: clamp(28px, 5vmin, 46px); height: clamp(28px, 5vmin, 46px); display: block; }
+.sfly { position: fixed; z-index: 50; font-size: clamp(84px, 16vmin, 140px); line-height: 1; pointer-events: none; }
+.sfly svg { width: 110px; height: 110px; }
+@media (max-width: 560px) { .sq { display: none; } }
+/* ----- set the table: a checked cloth, friends who cheer when their place is set ----- */
+.play.g-setTable .ttable { gap: clamp(12px, 3vmin, 30px); padding: clamp(14px, 3vmin, 28px) clamp(16px, 4vmin, 40px); border-radius: 34px; background: repeating-conic-gradient(#fff 0 25%, #ffd9d6 0 50%) 0 0 / 44px 44px; box-shadow: 0 12px 0 #c98f52, 0 20px 18px rgba(43, 35, 80, .2); max-width: 100%; }
+.play.g-setTable .tseat { position: relative; }
+.play.g-setTable .tfriend { font-size: clamp(56px, 13vmin, 118px); transition: transform .2s; }
+.play.g-setTable .tseat.fed .tfriend { animation: hop2 .5s 2; }
+.play.g-setTable .tmat { gap: 6px; padding: 8px 12px; border-radius: 18px; border: 4px solid var(--p-teal); min-height: 0; }
+.play.g-setTable .tmat i { font-size: clamp(30px, 6.4vmin, 60px); }
+.play.g-setTable .tseat.fed .tmat { background: #e3f7d9; border-color: #5fb04a; }
+.tfood { position: absolute; right: -6px; bottom: -8px; font-size: clamp(26px, 5vmin, 46px); line-height: 1; }
+
+/* ----- shape builder: each picture is built in its own little scene, then comes alive ----- */
+.pzboard { overflow: hidden; }
+.pzfig { position: absolute; inset: 0; }
+.pzboard.pz-water { background: linear-gradient(#cfeaff 0 58%, #6cc4f5 58% 100%); }
+.pzboard.pz-sky { background: linear-gradient(#8fd0f7, #e6f6ff); }
+.pzboard.pz-land { background: linear-gradient(#cfeaff 0 74%, #8fd36b 74% 100%); }
+.pzslot.full { filter: drop-shadow(0 3px 0 rgba(43, 35, 80, .2)); }
+.go-swim { animation: pzswim 2.6s ease-in-out; }
+.go-sail { animation: pzsail 2.6s ease-in-out; }
+.go-drive { animation: pzdrive 2.6s ease-in-out; }
+.go-fly { animation: pzfly 2.6s ease-in; }
+.go-sway { animation: pzsway 1.3s ease-in-out 2; transform-origin: 50% 90%; }
+.go-hop { animation: hop2 .6s 4; }
+@keyframes pzswim { 0%, 100% { transform: none; } 25% { transform: translate(-16%, -4%) rotate(-5deg); } 50% { transform: translate(-4%, 4%) rotate(4deg); } 75% { transform: translate(-18%, 0) rotate(-4deg); } }
+@keyframes pzsail { 0%, 100% { transform: none; } 25% { transform: translate(8%, -2%) rotate(3deg); } 50% { transform: translate(14%, 1%) rotate(-3deg); } 75% { transform: translate(6%, -2%) rotate(3deg); } }
+@keyframes pzdrive { 0%, 100% { transform: none; } 20% { transform: translate(-3%, 0); } 60% { transform: translate(18%, 0); } 62%, 66% { transform: translate(18%, -1.5%); } 64% { transform: translate(18%, 0); } }
+@keyframes pzfly { 0% { transform: none; } 12% { transform: translate(-1%, 2%); } 16% { transform: translate(1%, 2%); } 70% { transform: translate(0, -110%); } 71% { transform: translate(0, 110%); } 100% { transform: none; } }
+@keyframes pzsway { 0%, 100% { transform: none; } 30% { transform: rotate(4deg); } 70% { transform: rotate(-4deg); } }
+.play.dock.g-shapePuzzle .pzboard { width: min(50vh, 80vw, 520px, calc(100vh - 410px)); }
+
+/* matched pairs share a color so you can see who goes with whom */
+.play.sc .col .opt.right { background: color-mix(in srgb, var(--pair, #5fb04a) 28%, #fff); border-color: var(--pair, #5fb04a); box-shadow: 0 6px 0 var(--pair, #5fb04a); }
+/* build a word: letter cards fly into places */
+.ord.letters .oslot { --k: var(--p-violet); }
+.ord.letters .otile { font-size: calc(var(--s) * .62); text-transform: none; }
+.ord.letters { gap: clamp(10px, 3vh, 28px); --s: clamp(52px, min(calc((100vw - 70px) / var(--n) - 14px), 17vh), 130px); }
+.play.side .ord.letters { --s: clamp(52px, min(calc((100vw - 290px) / var(--n) - 14px), 18vh), 130px); }
+/* golden beads: place-value mat */
+.beads.pv { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: clamp(8px, 2vmin, 18px); align-items: stretch; width: min(100%, calc(var(--n) * 250px)); min-height: 0; }
+.pvcol { display: flex; flex-direction: column; align-items: center; gap: 8px; background: #fff7dc; border: 5px solid #e0b400; border-radius: 26px; padding: 10px 8px 12px; box-shadow: 0 7px 0 rgba(43, 35, 80, .14); }
+.pvcol:nth-child(1):not(:last-child) { background: #ffe9e6; border-color: var(--p-coral); }
+.pvcol:last-child { background: #e2f6f4; border-color: var(--p-teal); }
+.pvhead { display: flex; align-items: baseline; gap: 8px; }
+.pvhead b { font-size: clamp(34px, 7vmin, 60px); line-height: 1; }
+.pvhead span { font-size: clamp(15px, 2.4vmin, 21px); font-weight: 700; }
+.pvpile { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: flex-end; align-content: flex-end; min-height: clamp(92px, 20vh, 150px); flex: 1; }
+.pvadd { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 6px 16px; border-radius: 999px; background: var(--p-sun); border: 4px solid var(--ink); box-shadow: 0 5px 0 var(--ink); font-size: 22px; font-weight: 800; }
+.pvadd svg { max-height: 40px; width: auto; }
+@media (orientation: portrait) { .play.sc.g-shapePuzzle .pzboard { width: min(80vw, calc((100vh - 240px) * .5), 520px); } }
+.play.g-setTable .tfriend { font-size: clamp(50px, 9.5vmin, 96px); }
+.play.g-setTable .tmat i { font-size: clamp(28px, 5.2vmin, 52px); }
+.play.g-setTable .ttable { padding: clamp(10px, 2vmin, 20px) clamp(14px, 3vmin, 32px); }
+.play.g-setTable .stage { gap: clamp(10px, 2vh, 20px); }

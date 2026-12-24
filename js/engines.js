@@ -112,7 +112,7 @@ function sorting(ctx, cfg) {
   hold.style.minHeight = "160px";
   ctx.stage.append(hold, bins);
   const binEls = cfg.bins.map(b => {
-    const e = btn("bin", `<span class="lab">${b.html}</span><span class="tx">${b.name}</span><span class="in"></span>`, () => drop(b.k, e), b.name);
+    const e = btn("bin", `<span class="lab">${b.html}</span><span class="tx">${b.name}</span><span class="in"></span><span class="cnt">0</span>`, () => drop(b.k, e), b.name);
     if (b.color) e.style.setProperty("--b", b.color);
     bins.append(e);
     return e;
@@ -124,7 +124,13 @@ function sorting(ctx, cfg) {
     const it = items[i];
     if (it.k !== k) { wrong(e); cur.style.transform = ""; say(it.why || "Hmm, try the other basket."); return; }
     busy = true; sfx.good();
-    e.querySelector(".in").insertAdjacentHTML("beforeend", it.html);
+    /* the thing flies into the basket, the basket counts it and gives a little jump */
+    const from = cur.getBoundingClientRect(), to = e.getBoundingClientRect(), fly = el("div", "sfly", it.html);
+    fly.style.cssText = `left:${from.left + from.width / 2}px;top:${from.top + from.height / 2}px`;
+    document.body.append(fly);
+    const an = fly.animate([{ transform: "translate(-50%,-50%) scale(1)" }, { transform: `translate(calc(-50% + ${to.left + to.width / 2 - from.left - from.width / 2}px), calc(-50% + ${to.top + to.height * .6 - from.top - from.height / 2}px)) scale(.35)` }], { duration: 380, easing: "cubic-bezier(.5,0,.6,1)" });
+    const land = () => { fly.remove(); e.querySelector(".in").insertAdjacentHTML("beforeend", it.html); const c = e.querySelector(".cnt"); c.textContent = +c.textContent + 1; c.classList.add("on"); burst(e); e.animate([{ transform: "none" }, { transform: "translateY(-14px) scale(1.04)" }, { transform: "none" }], 300); };
+    an ? an.onfinish = land : land();
     if (it.why) say(it.why);
     cur.remove(); cur = null; i++;
     ctx.later(next, it.why ? 1500 : 450);
@@ -135,7 +141,8 @@ function sorting(ctx, cfg) {
     if (i >= items.length) return ctx.done();
     const it = items[i];
     cur = el("div", "dragger popin", it.html);
-    hold.replaceChildren(cur);
+    const peek = el("div", "sq", items.slice(i + 1, i + 4).map(x => `<span>${x.html}</span>`).join(""));
+    hold.replaceChildren(cur, peek);
     if (it.name) { const c = el("span", "tx"); c.textContent = it.name; c.style.fontSize = "22px"; cur.append(c); if (i) say(it.name); }
     let sx, sy, me = cur;
     me.onpointerdown = ev => { sx = ev.clientX; sy = ev.clientY; me.setPointerCapture(ev.pointerId); me.classList.remove("popin"); };
@@ -200,10 +207,10 @@ function memory(ctx, cfg) {
       if (open.length < 2) return;
       const [x, y] = open;
       if (x.k === y.k) {
-        x.b.classList.add("hit"); y.b.classList.add("hit"); open = []; left--; sfx.good();
+        x.b.classList.add("hit"); y.b.classList.add("hit"); open = []; left--; sfx.good(); burst(x.b); burst(y.b);
         ctx.pips(pairs.length - left, pairs.length);
         if (!left) ctx.later(ctx.done, 900);
-      } else ctx.later(() => { x.b.classList.remove("up"); y.b.classList.remove("up"); open = []; }, 1000);
+      } else { ctx.later(() => { wrong(x.b); wrong(y.b); }, 450); ctx.later(() => { x.b.classList.remove("up"); y.b.classList.remove("up"); open = []; }, 1000); }
     }, "Card");
     g.append(b);
   });
@@ -376,21 +383,26 @@ function buildWord(ctx, cfg) {
   (function round() {
     ctx.pips(i, list.length);
     if (i >= list.length) return ctx.done();
-    const [word, pic] = list[i], tray = el("div", "traybox"), src = el("div", "row"); let at = 0;
-    const slots = [...word].map(() => el("div", "tile", "&nbsp;"));
+    const [word, pic] = list[i], tray = el("div", "ostrip"), src = el("div", "osrc"), wrap = el("div", "ord letters"), show = el("div", "show popin", pic); let at = 0;
+    const slots = [...word].map(() => el("div", "oslot", ""));
     tray.append(...slots);
+    wrap.style.setProperty("--n", word.length + cfg.extra);
     const extra = sample([..."abcdefghilmnoprstuw"].filter(c => !word.includes(c)), cfg.extra);
     shuffle([...word, ...extra]).forEach(c => {
-      const b = btn("tile", c, () => {
+      const b = btn("otile", c, () => {
         if (b.classList.contains("used") || at >= word.length) return;
         if (c !== word[at]) return wrong(b);
-        slots[at++].textContent = c; b.classList.add("used"); sfx.pop();
-        if (at === word.length) { i++; sfx.good(); say(`${word}!`); ctx.later(round, 1700); }
+        const slot = slots[at++], from = b.getBoundingClientRect(), put = el("div", "otile set", c);
+        put.style.color = b.style.color; slot.classList.add("full"); slot.append(put); b.classList.add("used"); sfx.pop();
+        const to = put.getBoundingClientRect();
+        put.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(1.08)` }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(.3,1.3,.5,1)" });
+        if (at === word.length) { i++; ctx.later(() => { sfx.good(); say(`${word}!`); tray.classList.add("win"); burst(show); }, 380); ctx.later(round, 2200); }
       });
       b.style.color = "aeiou".includes(c) ? "#1f5fc0" : "#d03030";
       src.append(b);
     });
-    ctx.stage.replaceChildren(el("div", "show popin", pic), tray, src);
+    wrap.append(tray, src);
+    ctx.stage.replaceChildren(show, wrap);
     ctx.prompt("Build the word.", `Build the word ${word}.`);
   })();
 }
@@ -409,15 +421,21 @@ function goldenBeads(ctx, cfg) {
     if (r >= n) return ctx.done();
     const goal = rnd(cfg.min, cfg.max), mat = el("div", "beads"), row = el("div", "row"), count = { 100: 0, 10: 0, 1: 0 };
     let locked = false;
+    /* a place-value mat: one column for hundreds, tens and ones, each showing how many it holds */
+    const vals = [100, 10, 1].filter(v => v <= cfg.max), NAME = { 100: "hundreds", 10: "tens", 1: "ones" };
+    mat.classList.add("pv"); mat.style.setProperty("--n", vals.length);
     const draw = () => {
-      mat.replaceChildren();
-      [100, 10, 1].forEach(v => range(1, count[v]).forEach(() => mat.append(btn("bd", beadSVG(v), () => { if (!locked) { count[v]--; sfx.soft(); draw(); } }, `Take away ${v}`))));
+      mat.replaceChildren(...vals.map(v => {
+        const col = el("div", "pvcol"), pile = el("div", "pvpile");
+        range(1, count[v]).forEach(() => pile.append(btn("bd", beadSVG(v), () => { if (!locked) { count[v]--; sfx.soft(); draw(); } }, `Take away ${v}`)));
+        col.append(el("div", "pvhead", `<b>${count[v]}</b><span>${NAME[v]}</span>`), pile, btn("pvadd", "➕ " + beadSVG(v), () => { if (!locked && count[v] < 9) { count[v]++; sfx.pop(); draw(); } }, "Add " + v));
+        return col;
+      }));
     };
-    [100, 10, 1].filter(v => v <= cfg.max).forEach(v => row.append(btn("pill", "➕ " + v, () => { if (!locked && count[v] < 9) { count[v]++; sfx.pop(); draw(); } })));
     row.append(btn("pill", "✅ Check", () => {
       if (locked) return;
       const have = count[100] * 100 + count[10] * 10 + count[1];
-      if (have === goal) { locked = true; r++; sfx.good(); say(`Yes! ${goal}.`); ctx.later(round, 1700); }
+      if (have === goal) { locked = true; r++; sfx.good(); burst(mat); say(`Yes! ${goal}.`); ctx.later(round, 1700); }
       else { wrong(mat); say(`You have ${have}. ${have < goal ? "Add some more." : "Take some away."}`); }
     }));
     draw();

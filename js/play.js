@@ -234,14 +234,17 @@ function setTable(ctx, cfg) {
       const s = el("div", "tseat", `<span class="tfriend">${f}</span><span class="tmat">${things.map(t => `<i data-t="${t[0]}">${t[0]}</i>`).join("")}</span>`);
       table.append(s); return s;
     });
-    things.forEach(([icon, word]) => tray.append(btn("opt sm", icon, () => {
+    things.forEach(([icon, word]) => { const tb = btn("opt sm", icon, () => {
       const spot = seats.map(s => s.querySelector(`i[data-t="${icon}"]:not(.on)`)).find(Boolean);
       if (!spot) { sfx.soft(); return say(`Everyone has a ${word}.`); }
-      spot.classList.add("on", "popin"); sfx.pop(); left--;
+      spot.classList.add("on"); sfx.pop(); left--;
+      const a = tb.getBoundingClientRect(), b = spot.getBoundingClientRect(), seat = spot.closest(".tseat");
+      spot.animate([{ transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(1.8)` }, { transform: "none" }], { duration: 360, easing: "cubic-bezier(.3,1.3,.5,1)" });
+      if (!seat.querySelector(".tmat i:not(.on)")) ctx.later(() => { seat.classList.add("fed"); burst(seat.querySelector(".tfriend")); }, 360);
       const got = seats.filter(s => s.querySelector(`i[data-t="${icon}"].on`)).length;
       say(String(got));
-      if (!left) { r++; sfx.good(); ctx.later(() => say(`Dinner time for ${friends.length} friends!`), 600); ctx.later(round, 2600); }
-    }, word)));
+      if (!left) { r++; sfx.good(); ctx.later(() => { say(`Dinner time for ${friends.length} friends!`); seats.forEach((s2, j) => s2.insertAdjacentHTML("beforeend", `<span class="tfood popin">${["🍎", "🥕", "🍌", "🍓", "🧀", "🥦"][j % 6]}</span>`)); }, 700); ctx.later(round, 3200); }
+    }, word); tray.append(tb); });
     ctx.stage.replaceChildren(table, tray);
     ctx.prompt(`Set the table. Give every friend ${things.map(t => "a " + t[1]).join(" and ")}.`);
   })();

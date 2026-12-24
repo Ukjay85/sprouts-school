@@ -21,12 +21,15 @@ function shapePuzzle(ctx, cfg) {
   (function round() {
     ctx.pips(r, n);
     if (r >= n) return ctx.done();
-    const name = names[r], parts = PUZZLES[name], board = el("div", "pzboard"), tray = el("div", "pztray");
+    const name = names[r], parts = PUZZLES[name], board = el("div", "pzboard"), tray = el("div", "pztray"), fig = el("div", "pzfig");
+    const move = { fish: "swim", sailboat: "sail", boat: "sail", truck: "drive", train: "drive", rocket: "fly", tree: "sway", flower: "sway" }[name] || "hop";
+    board.classList.add("pz-" + (move === "swim" || move === "sail" ? "water" : move === "fly" ? "sky" : "land"));
+    board.append(fig);
     ctx.stage.replaceChildren(board, tray);
     ctx.prompt(`Build the ${name}! Drag each shape to its place.`);
     const S = board.clientWidth, k = S / 300;
     let left = parts.length;
-    const slots = parts.map(p => { const s = el("div", "pzslot", pzSvg(p, true)); s.style.cssText = `left:${p.x * k}px;top:${p.y * k}px;width:${p.w * k}px;height:${p.h * k}px`; board.append(s); return { p, s, full: false }; });
+    const slots = parts.map(p => { const s = el("div", "pzslot", pzSvg(p, true)); s.style.cssText = `left:${p.x * k}px;top:${p.y * k}px;width:${p.w * k}px;height:${p.h * k}px`; fig.append(s); return { p, s, full: false }; });
     shuffle(parts.slice()).forEach(p => {
       const d = el("div", "pzpiece popin", pzSvg(p));
       d.style.width = p.w * k + "px"; d.style.height = p.h * k + "px";
@@ -39,8 +42,9 @@ function shapePuzzle(ctx, cfg) {
         const b = d.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
         const hit = slots.find(o => { if (o.full || o.p.key !== p.key) return false; const q = o.s.getBoundingClientRect(); return Math.hypot(q.left + q.width / 2 - cx, q.top + q.height / 2 - cy) < S * .17; });
         if (!hit) { d.style.transform = ""; d.style.zIndex = ""; const bb = board.getBoundingClientRect(); if (cy < bb.bottom && cy > bb.top) sfx.soft(); return; }
-        hit.full = true; hit.s.innerHTML = pzSvg(hit.p); hit.s.classList.add("full", "popin"); d.remove(); sfx.pop(); left--;
-        if (!left) { r++; sfx.good(); say(`A ${name}!`); ctx.later(round, 1700); }
+        hit.full = true; hit.s.innerHTML = pzSvg(hit.p); hit.s.classList.add("full", "popin"); d.remove(); sfx.pop(); left--; burst(hit.s);
+        /* the finished picture comes alive: the fish swims, the boat sails, the rocket flies */
+        if (!left) { r++; sfx.good(); say(`A ${name}!`); ctx.later(() => { board.classList.add("alive"); fig.classList.add("go-" + move); }, 500); ctx.later(round, 3400); }
       };
       tray.append(d);
     });
