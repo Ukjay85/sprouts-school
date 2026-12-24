@@ -443,7 +443,8 @@ function pizza(ctx, cfg) {
     TOP_KEYS.forEach(k => shelf.append(btn("cing", topIcon(k), function () {
       if (phase !== 2 || busy) return;
       if (!cfg.free && (!need.includes(k) || (cfg.count ? got[k] >= cnt[k] : got[k] > 0))) { wrong(this); return say(need.includes(k) ? `That is enough ${TOPS[k][0]}.` : "That one is not on the card."); }
-      if (cfg.free && placed.length >= 40) return;
+      /* your own pizza: each topping has its own limit, so plenty of one never blocks the others */
+      if (cfg.free) { got[k] = (got[k] || 0) + 1; if (got[k] > 4) { this.classList.add("used"); wrong(this); return say(`That is enough ${TOPS[k][0]}.`); } }
       sfx.pop(); if (cfg.count) drop(k); else range(0, cfg.free ? 3 : 5).forEach(() => drop(k));
       if (cfg.free) return;
       got[k]++;
