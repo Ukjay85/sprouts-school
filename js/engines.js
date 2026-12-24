@@ -199,11 +199,15 @@ function ordering(ctx, cfg) {
 
 /* ---- memory ---- */
 function memory(ctx, cfg) {
+  /* several boards a play, each with fresh pictures */
+  const boards = cfg.boards || (ctx.age <= 4 ? 3 : 2); let r = 0;
+  (function round() {
+  if (r >= boards) return ctx.done();
   const pairs = cfg.pairs(), cards = shuffle(pairs.flatMap((p, k) => [{ h: p[0], k }, { h: p[1], k }]));
   const g = el("div", "mem"), cols = cards.length <= 4 ? 2 : cards.length <= 6 ? 3 : 4;
   g.style.gridTemplateColumns = `repeat(${cols},auto)`;
   let open = [], left = pairs.length;
-  ctx.pips(0, pairs.length);
+  ctx.pips(r, boards);
   cards.forEach(c => {
     const b = btn("card", `<span>${c.h}</span>`, () => {
       if (open.length === 2 || b.classList.contains("up")) return;
@@ -212,14 +216,14 @@ function memory(ctx, cfg) {
       const [x, y] = open;
       if (x.k === y.k) {
         x.b.classList.add("hit"); y.b.classList.add("hit"); open = []; left--; sfx.good(); burst(x.b); burst(y.b);
-        ctx.pips(pairs.length - left, pairs.length);
-        if (!left) ctx.later(ctx.done, 900);
+        if (!left) { r++; ctx.pips(r, boards); ctx.later(round, 1100); }
       } else { ctx.later(() => { wrong(x.b); wrong(y.b); }, 450); ctx.later(() => { x.b.classList.remove("up"); y.b.classList.remove("up"); open = []; }, 1000); }
     }, "Card");
     g.append(b);
   });
-  ctx.stage.append(g);
-  ctx.prompt(cfg.say || "Find the matching pairs.");
+  ctx.stage.replaceChildren(g);
+  if (!r) ctx.prompt(cfg.say || "Find the matching pairs.");
+  })();
 }
 
 /* ---- bubbles ---- */

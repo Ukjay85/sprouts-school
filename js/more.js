@@ -6,7 +6,7 @@ const dots = n => `<span class="tf" style="--c:${n < 4 ? n : n === 4 ? 2 : n <= 
 
 /* ---- match game: everything is face up; tap one, then its partner ---- */
 function matching(ctx, cfg) {
-  const n = cfg.rounds || 2; let r = 0;
+  const n = cfg.rounds || (ctx.age <= 4 ? 4 : 3); let r = 0;
   (function round() {
     ctx.pips(r, n);
     if (r >= n) return ctx.done();
