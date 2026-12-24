@@ -129,7 +129,7 @@ function coloring(ctx, cfg) {
   const pages = nums ? Object.keys(NUMBER_KEYS).map(n => Object.values(BOOKS).flat().find(pg => pg[0] === n))
     : BOOKS[cfg.book].filter(pg => young ? levelOf(pg) <= 2 : levelOf(pg) >= 2).sort((a, b) => levelOf(a) - levelOf(b));
   const wrap = el("div", "colwrap"), box = el("div", "colbox"), side = el("div", "colside"), thumbs = el("div", "thumbs"), tray = el("div", "crayons"), tools = el("div", "tools");
-  let p = 0, palette = CRAYONS, cray = CRAYONS[0], crays = [], mode = nums || young ? "fill" : "draw", cv, g, last = null, pats = {}, left = 0, total = 0;
+  let p = 0, palette = CRAYONS, cray = CRAYONS[0], crays = [], mode = nums || young ? "fill" : "draw", cv, g, last = null, pats = {}, left = 0, total = 0, tip = 7;
   const art = (i, extra = "") => `<svg ${extra} viewBox="0 0 200 200"><rect class="bg" x="-2" y="-2" width="204" height="204"/>${pages[i][1]}</svg>`;
 
   /* crayon strokes are drawn with a speckled pattern so they look like wax */
@@ -146,7 +146,7 @@ function coloring(ctx, cfg) {
     const white = cray[0] === "white";
     g.globalCompositeOperation = white ? "destination-out" : "source-over";
     g.strokeStyle = white ? "#000" : pattern(cray[1]);
-    g.lineWidth = young ? 11 : 7; g.lineCap = g.lineJoin = "round";
+    g.lineWidth = young ? 11 : tip; g.lineCap = g.lineJoin = "round";
     g.beginPath(); g.moveTo(...a); g.lineTo(b[0] + .01, b[1]); g.stroke();
   }
 
@@ -219,6 +219,11 @@ function coloring(ctx, cfg) {
   pages.forEach((pg, i) => thumbs.append(btn("thumb", art(i, 'aria-hidden="true"') + (nums ? "" : `<span class="lv">${"●".repeat(levelOf(pg))}</span>`), () => { p = i; sfx.pop(); show(); }, `${pg[0]}, level ${levelOf(pg)}`)));
   const fillBtn = ib("🪣", "Fill", () => setMode("fill")), drawBtn = ib("🖍️", "Color by hand", () => setMode("draw"));
   if (!nums) { fillTray(); tools.append(fillBtn, drawBtn); }
+  /* older children can pick a thin, medium or thick crayon tip for finer work */
+  if (!nums && !young) {
+    const tips = [[2.5, "Thin tip"], [7, "Medium tip"], [14, "Thick tip"]].map(([w, name]) => { const b = btn("pill tipb" + (w === tip ? " on" : ""), `<i style="--w:${w}"></i>`, () => { tip = w; sfx.pop(); say(name); tips.forEach(x => x.classList.toggle("on", x === b)); if (mode !== "draw") setMode("draw", false); }, name); return b; });
+    tools.append(...tips);
+  }
   tools.append(ib("📄", "Start again", show));
   if (!nums) tools.append(ib("✅", "All done", () => ctx.done(), "pill go"));
   side.append(thumbs, tray, tools);
