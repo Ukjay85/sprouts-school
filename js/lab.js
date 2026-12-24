@@ -6,7 +6,7 @@
 
 function homeCard(ctx, why, home) {
   ctx.stage.replaceChildren(
-    el("div", "labcard", `<p><span class="ic">💡</span>${why}</p><p class="home"><span class="ic">🏠</span><b>Try it at home.</b> ${home}</p>`),
+    el("div", "labcard", `<p><span class="ic">💡</span>${why}</p><p class="athome"><span class="ic">🏠</span><b>Try it at home.</b> ${home}</p>`),
     ib("✅", "Done", () => ctx.done(), "pill go"));
   ctx.prompt("Here is why.", why);
 }
@@ -98,7 +98,7 @@ function shadowPlay(ctx, cfg) {
     const check = ib("✅", "Check", () => {
       if (busy) return;
       const H = shadowH(lx);
-      if (Math.abs(H - T) > 3.2) { wrong(box); return say(H < T ? "The shadow is too small. Move the light closer to the tree." : "The shadow is too big. Move the light away from the tree."); }
+      if (Math.abs(H - T) > 4.6) { wrong(box); return say(H < T ? "The shadow is too small. Move the light closer to the tree." : "The shadow is too big. Move the light away from the tree."); }
       busy = true; sfx.good(); say(lx > 62 ? "Yes! A close light makes a big shadow." : "Yes! A far light makes a small shadow."); r++; ctx.later(round, 2300);
     }, "pill go");
     draw();
@@ -190,7 +190,7 @@ function waterCycle(ctx) {
 }
 
 /* ---------- how a digger works: boom, arm, bucket ---------- */
-const DIG = { p0: [112, 106], L: [78, 60, 22], dirt: [196, 150, 17], bed: [234, 282, 78, 122] };
+const DIG = { p0: [112, 106], L: [78, 60, 22], dirt: [196, 150, 27], bed: [226, 290, 62, 132] };
 function diggerTip(a) {
   const rad = d => d * Math.PI / 180, pts = [DIG.p0.slice()];
   let ang = 0;
@@ -276,7 +276,7 @@ function pulley(ctx, cfg) {
         ${xs.map(x => `<path d="M${x} 22V${y}" stroke="#2b2350" stroke-width="3"/><circle cx="${x}" cy="30" r="9" fill="#9aa0a8" stroke="#2b2350" stroke-width="3"/>`).join("")}
         <path d="M${xs[n - 1] + 9} 30H178V${up ? 150 : 96}" fill="none" stroke="#2b2350" stroke-width="3"/><text x="178" y="${up ? 168 : 116}" font-size="22" text-anchor="middle">✊</text>
         <rect x="70" y="${y}" width="80" height="40" rx="5" fill="#c0703a" stroke="#2b2350" stroke-width="3"/><text x="110" y="${y + 27}" font-size="20" font-weight="800" text-anchor="middle" fill="#fff">${W}</text></svg>`;
-      info.textContent = `${W} ÷ ${n} = ${Number.isInteger(each) ? each : each.toFixed(1)}`;
+      info.textContent = Number.isInteger(each) ? `Each rope holds ${each}` : `Each rope holds more than ${Math.floor(each)}`;
       nb.forEach((b, k) => b.classList.toggle("sel", k + 1 === n));
     }
     const pull = ib("✊", "Pull", () => {

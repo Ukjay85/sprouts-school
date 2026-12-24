@@ -16,7 +16,7 @@ const NEEDS = [
 ];
 const petQ = (count, opts, bubble) => ({ make: () => {
   const pool = NEEDS.slice(0, count), need = pick(pool);
-  return { say: need[2], show: `<div class="petq"><img src="${SPROUT}" alt="Sprout the puppy">${bubble ? `<span class="bub">${need[0]}</span>` : ""}</div>`,
+  return { say: need[2], show: `<div class="petq"><img src="${SPROUT}" alt="Sprout the puppy">${bubble ? `<span class="petbub">${need[0]}</span>` : ""}</div>`,
     opts: choices(need, pool, opts, x => ({ html: x[0], label: x[1] })), yes: need[3], hint: "Not that one. Try again." };
 } });
 
@@ -382,7 +382,7 @@ const mapQ = (compass, hops) => ({ make: () => {
       const w = pick(ok); moves.push(w); c += WAY[w][0] + WAY[w][1] * 3;
     }
     if (c === start) continue;
-    const word = w => compass ? WAY[w][3] : w, steps = moves.map(w => `one step ${word(w)}`).join(", then ");
+    const word = w => compass ? WAY[w][3] : w, steps = moves.length === 2 && moves[0] === moves[1] ? `two steps ${word(moves[0])}` : moves.map(w => `one step ${word(w)}`).join(", then ");
     const map = `<div class="tmap">${compass ? '<span class="north">N ⬆️</span>' : ""}${town.map((p, i) => `<span class="${i === start ? "here" : ""}">${p[0]}</span>`).join("")}</div><div class="tsteps">${moves.map(w => compass ? `<b>${WAY[w][3][0].toUpperCase()}</b>` : WAY[w][2]).join(" ")}</div>`;
     return { say: `Start at the ${town[start][1]}. Go ${steps}. Where are you?`, show: map, cls: "text",
       opts: choices(town[c], town.filter((p, i) => i !== start), 3, p => ({ html: p[0], label: p[1], cls: "sm" })), yes: `Yes! The ${town[c][1]}.`, hint: "Follow the steps again from the yellow square." };
@@ -471,7 +471,7 @@ addTo(5,
   A("stem", "🗺️", "Town Map", quiz, { ...mapQ(false, 1), n: 6 }),
   A("sense", "🐟", "Shape Builder", shapePuzzle, { sil: true, pics: ["fish", "sailboat", "tree"], n: 2 }));
 addTo(6,
-  A("play", "🧩", "Bigger Jigsaw", jigsaw, { cols: 4, rows: 3, n: 2 }),
+  A("play", "🧩", "Bigger Jigsaw", jigsaw, { cols: 4, rows: 3, n: 2, ghost: true }),
   A("play", "🔍", "Spot the Difference", spotDiff, { cells: 12, diffs: 4, n: 3 }),
   A("life", "🕜", "Set the Clock", setClock, { plan: [[30], [15], [15], [30], [15]] }),
   A("math", "🥪", "Halves and Quarters", quiz, { ...partQ(true), n: 6 }),
@@ -479,7 +479,7 @@ addTo(6,
   A("stem", "🧭", "Town Map: Compass", quiz, { ...mapQ(true, 1), n: 6 }),
   A("sense", "🐱", "Shape Builder", shapePuzzle, { sil: true, pics: ["cat", "fish", "sailboat", "tree"], n: 3 }));
 addTo(7,
-  A("play", "🧩", "Big Jigsaw", jigsaw, { cols: 4, rows: 4, n: 2 }),
+  A("play", "🧩", "Big Jigsaw", jigsaw, { cols: 4, rows: 4, n: 2, ghost: true }),
   A("life", "🕒", "Set the Clock", setClock, { plan: [[15], [45], [30], [45], [15, 45], [45]] }),
   A("math", "📊", "Picture Graph", graph, { kinds: 4, max: 9, n: 3 }),
   A("stem", "🧭", "Town Map: Two Steps", quiz, { ...mapQ(true, 2), n: 6 }));
