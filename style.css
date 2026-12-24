@@ -1001,3 +1001,45 @@ svg.rig { width: 1.5em; height: auto; display: inline-block; vertical-align: -.2
 .breakrow { margin-top: 12px; align-items: center; }
 .breaklab { font-weight: 700; margin-right: 4px; }
 .parents .pill.picked { background: #ffd34d; box-shadow: 0 0 0 3px var(--ink), var(--shadow); }
+
+/* ---- cook on the stove ---- */
+@property --hc { syntax: "<color>"; inherits: true; initial-value: #17171c; }
+.play:has(.cstove) .stage { gap: 10px; }
+.corder { background: #fff; border: 4px solid var(--ink); border-radius: 18px; padding: 4px 16px; font-size: clamp(26px, 4.6vmin, 40px); line-height: 1.2; display: flex; gap: 10px; align-items: center; box-shadow: var(--shadow); flex: none; }
+.corder .ht { font-size: .55em; font-weight: 800; background: #ffe1d6; border-radius: 12px; padding: 4px 10px; text-transform: capitalize; }
+.cstove { --sh: min(30vh, 250px, 46vw); position: relative; width: min(92vw, 620px); height: var(--sh); background: linear-gradient(#eef1f6, #cfd6df); border: 5px solid var(--ink); border-radius: 22px; flex: none; box-shadow: var(--shadow); }
+.cburner { position: absolute; left: 30%; top: 50%; height: 84%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 5px solid #2b2350; background: repeating-radial-gradient(circle, var(--hc) 0 9%, #2b2b33 9% 13%); transition: --hc 1.4s, box-shadow 1.4s; }
+.cstove[data-heat="1"] .cburner { --hc: #7a1f1a; box-shadow: 0 0 14px 2px rgba(200, 50, 30, .35); }
+.cstove[data-heat="2"] .cburner { --hc: #cc2b1c; box-shadow: 0 0 22px 5px rgba(230, 60, 30, .55); }
+.cstove[data-heat="3"] .cburner { --hc: #ff4d1f; box-shadow: 0 0 32px 10px rgba(255, 90, 40, .75); }
+.cpan { position: absolute; top: 50%; left: 70%; height: 66%; aspect-ratio: 1.55; transform: translate(-32.3%, -50%); background: none; padding: 0; border-radius: 0; transition: left .5s; }
+.cpan.on { left: 30%; }
+.cpan svg { display: block; width: 100%; height: 100%; }
+.cpan.stir { animation: cstir .6s; }
+@keyframes cstir { 30% { transform: translate(-32.3%, -50%) rotate(-9deg); } 70% { transform: translate(-32.3%, -50%) rotate(9deg); } }
+.cfood { position: absolute; left: 32.3%; top: 50%; width: 42%; transform: translate(-50%, -50%); display: flex; flex-wrap: wrap; justify-content: center; font-size: calc(var(--sh) * .19); line-height: 1; pointer-events: none; transition: filter 1s; }
+.cfood.cooked { filter: sepia(.4) saturate(1.3) brightness(.9); }
+.cfood.sizz span { animation: csizz .28s ease-in-out infinite alternate; }
+.cfood.sizz span:nth-child(2n) { animation-delay: .14s; }
+@keyframes csizz { to { transform: translateY(-3px) rotate(6deg); } }
+.cplate { position: absolute; right: 4%; top: 52%; height: 58%; aspect-ratio: 1; transform: translateY(-50%) scale(0); border-radius: 50%; background: radial-gradient(circle, #fff 0 50%, #d9f0ff 52% 100%); border: 4px solid var(--ink); display: flex; flex-wrap: wrap; align-content: center; justify-content: center; font-size: calc(var(--sh) * .13); line-height: 1; transition: transform .4s; }
+.cplate.show { transform: translateY(-50%) scale(1); }
+.cplate span { filter: sepia(.4) saturate(1.3) brightness(.9); }
+.cmeter { position: absolute; top: 7px; left: 60%; right: 4%; height: 14px; background: #fff; border: 3px solid var(--ink); border-radius: 9px; overflow: hidden; }
+.cmeter b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd21f, #43b05c); }
+.cknobs { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; flex: none; }
+.cknob { width: 60px; height: 60px; border-radius: 50%; background: #2b2350; border: 4px solid #fff; box-shadow: var(--shadow); position: relative; transition: transform .4s; flex: none; margin-right: 6px; }
+.cknob i { position: absolute; left: 50%; top: 5px; width: 6px; height: 21px; margin-left: -3px; background: #fff; border-radius: 3px; }
+.cheat i { display: inline-block; width: 16px; height: 16px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; border: 2px solid #2b2350; }
+.play.sc .stage .cknobs .pill.cheat { background: #fff; }
+.play.sc .stage .cknobs .pill.cheat.picked { background: #ffd21f; outline: 4px solid var(--ink); }
+.cheat.hint { animation: dnext 1s ease-in-out infinite; }
+.cshelf { display: grid; grid-template-columns: repeat(6, auto); gap: 8px; justify-content: center; flex: none; }
+.cing { font-size: clamp(28px, 5.2vmin, 42px); width: clamp(50px, 8.6vmin, 74px); aspect-ratio: 1; background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 0; line-height: 1; }
+.cing.used { opacity: .35; }
+.play.sc.a-kitchen .stage { background: var(--rm-life-t) center top / 100% auto no-repeat, var(--rm-life-f) center bottom / 100% auto no-repeat, radial-gradient(circle, rgba(255,255,255,.55) 5px, transparent 6px) 0 0 / 44px 44px, #ffe2bd; }
+svg.ing { width: 1em; height: 1em; display: block; overflow: visible; }
+.corder > span { display: block; }
+.cing { display: grid; place-items: center; box-shadow: 0 4px 0 rgba(43, 35, 80, .22); }
+.cing svg.ing { width: 78%; height: 78%; }
+.cfood svg.ing, .cplate svg.ing { margin: -2%; }

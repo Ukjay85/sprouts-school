@@ -241,3 +241,12 @@ These are good to teach and stay in the room, placed at level 3 or marked as ext
 ### New total
 
 About 66 activities: the 58 before, plus Write About It, Sound Detective, Read Aloud, Word Meanings, Is It a Triangle?, Write Numbers to 120, Send a Signal and Copy Nature. Read Aloud needs a grown-up to listen, since the app cannot judge reading out loud.
+
+## 9. Kitchen (added 2026-12-24)
+
+The 2–4 and 5–7 rooms now have a Kitchen section: washing and drying dishes, putting dishes away, cooking on the stove (pan, knob, burner that glows from black to red, a shelf of 11 ingredients), and putting kitchen steps in order. Carry the Kitchen section into the 7–8 room with first-grade versions:
+
+- **Read the Recipe:** a short written recipe card to read and follow, instead of picture cards.
+- **Measure It:** cups and spoons, halves and quarters of a cup, tied to the fractions work in Math.
+- **Two Burners:** two pans at different heats, each with its own timer, so the child plans what to start first.
+- **Kitchen Timer:** set and read a timer to the half hour and hour, tied to telling time.

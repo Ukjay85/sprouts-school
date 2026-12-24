@@ -90,21 +90,37 @@ function catcher(ctx, cfg) {
   })(0);
 }
 
-/* ---- wash the muddy truck: rub off the mud, soap it up, rinse it clean ---- */
+/* ---- dishes to wash: flat drawings with the same bold outline as the trucks ---- */
+const DISH_SVG = b => `<svg class="rig" viewBox="0 0 240 180" fill="none" stroke="#2b2350" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${b}</svg>`;
+const DISHES = {
+  plate: DISH_SVG('<ellipse cx="120" cy="92" rx="100" ry="74" fill="#8fd0f7"/><ellipse cx="120" cy="92" rx="66" ry="48" fill="#d9f0ff"/><path d="M62 70Q84 44 120 40" stroke="#fff" stroke-width="7"/>'),
+  bowl: DISH_SVG('<path d="M22 62H218Q214 136 150 150H90Q26 136 22 62Z" fill="#f77fb0"/><ellipse cx="120" cy="62" rx="98" ry="20" fill="#ffd3e4"/><path d="M92 152H148V164H92Z" fill="#e0568f"/><path d="M44 92Q54 124 84 136" stroke="#fff" stroke-width="7"/>'),
+  mug: DISH_SVG('<path d="M166 66H190Q214 66 214 94T190 122H166" stroke-width="16" stroke="#2b2350"/><path d="M166 66H190Q214 66 214 94T190 122H166" stroke-width="7" stroke="#ffb020"/><path d="M44 36H170V132Q170 156 146 156H68Q44 156 44 132Z" fill="#ffcb2b"/><ellipse cx="107" cy="36" rx="63" ry="13" fill="#fff0b3"/><path d="M62 62V124" stroke="#fff" stroke-width="7"/>'),
+  pot: DISH_SVG('<path d="M12 78H40M200 78H228" stroke-width="16"/><path d="M40 52H200V134Q200 156 178 156H62Q40 156 40 134Z" fill="#5cbdf0"/><ellipse cx="120" cy="52" rx="80" ry="15" fill="#c9e9fb"/><path d="M58 76V130" stroke="#fff" stroke-width="7"/>'),
+  pan: DISH_SVG('<path d="M150 96L226 58" stroke-width="20"/><path d="M150 96L226 58" stroke="#c9853f" stroke-width="10"/><ellipse cx="92" cy="104" rx="80" ry="58" fill="#59616e"/><ellipse cx="92" cy="104" rx="58" ry="40" fill="#8f97a6"/><path d="M50 86Q66 66 92 64" stroke="#fff" stroke-width="6" opacity=".8"/>'),
+  glass: DISH_SVG('<path d="M66 24H174L158 158H82Z" fill="#d9f0ff"/><path d="M72 70H168L158 158H82Z" fill="#8fd0f7" stroke="none"/><path d="M66 24H174L158 158H82Z"/><path d="M88 44L98 138" stroke="#fff" stroke-width="7"/>'),
+  spoon: DISH_SVG('<path d="M70 96V164" stroke-width="18"/><path d="M70 96V164" stroke="#cfd6df" stroke-width="8"/><ellipse cx="70" cy="56" rx="30" ry="42" fill="#cfd6df"/><path d="M58 36Q54 56 60 72" stroke="#fff" stroke-width="6"/><path d="M170 92V164" stroke-width="18"/><path d="M170 92V164" stroke="#cfd6df" stroke-width="8"/><path d="M142 18V62Q142 92 170 92T198 62V18M161 18V60M179 18V60" fill="none" stroke-width="14"/><path d="M142 18V62Q142 92 170 92T198 62V18M161 18V60M179 18V60" stroke="#cfd6df" stroke-width="5"/>'),
+  tray: DISH_SVG('<path d="M8 90H30M210 90H232" stroke-width="16"/><rect x="28" y="40" width="184" height="104" rx="18" fill="#b9c8dc"/><rect x="50" y="60" width="140" height="64" rx="10" fill="#e8eef6"/><path d="M62 74H110" stroke="#fff" stroke-width="7"/>')
+};
+
+/* ---- wash the muddy truck (or the dirty dishes): rub off the mess, soap it up, rinse it clean;
+   dishes for older children get one more job, drying with the towel ---- */
 function truckWash(ctx, cfg) {
   /* a fire truck is always one of the trucks to wash */
-  const list = shuffle(["fire", ...sample(cfg.pics.filter(x => x !== "fire"), (cfg.n || 3) - 1)]);
-  const STEPS = [["🧽", "So muddy! Rub the mud away."], ["🧴", "Now rub on the soapy bubbles."], ["🚿", "Rinse the bubbles off with water."]];
+  const dish = cfg.dishes, list = dish ? sample(Object.keys(DISHES), cfg.n || 3) : shuffle(["fire", ...sample(cfg.pics.filter(x => x !== "fire"), (cfg.n || 3) - 1)]);
+  const STEPS = dish ? [["🧽", "What a mess! Scrub the food away."], ["🧴", "Now rub on the soapy bubbles."], ["🚿", "Rinse the bubbles off with water."]]
+    : [["🧽", "So muddy! Rub the mud away."], ["🧴", "Now rub on the soapy bubbles."], ["🚿", "Rinse the bubbles off with water."]];
+  if (cfg.dry) STEPS.push(["🧻", "Wipe the water drops dry with the towel."]);
   let r = 0;
   (function round() {
     ctx.pips(r, list.length);
     if (r >= list.length) return ctx.done();
     const steps = el("div", "washsteps", STEPS.map(s => `<span>${s[0]}</span>`).join("")), tip = el("span", "washtip");
-    const box = el("div", "wash", `<span class="veh">${rig(list[r])}</span><canvas></canvas>`), cv = box.querySelector("canvas");
+    const box = el("div", "wash", `<span class="veh">${dish ? DISHES[list[r]] : rig(list[r])}</span><canvas></canvas>`), cv = box.querySelector("canvas");
     box.append(tip);
     ctx.stage.replaceChildren(steps, box);
     const W = cv.width = box.clientWidth, H = cv.height = box.clientHeight, g = cv.getContext("2d", { willReadFrequently: true });
-    range(0, 46).forEach(() => { g.fillStyle = pick(["#7a5230", "#8a5f38", "#6b4526"]); g.beginPath(); g.arc(W * (.14 + .72 * Math.random()), H * (.2 + .62 * Math.random()), W * (.07 + .06 * Math.random()), 0, 7); g.fill(); });
+    range(0, 46).forEach(() => { g.fillStyle = pick(dish ? ["#d8402f", "#e8a21c", "#8a5f38", "#6aa53a", "#c96a2b"] : ["#7a5230", "#8a5f38", "#6b4526"]); g.beginPath(); g.arc(W * (.14 + .72 * Math.random()), H * (.2 + .62 * Math.random()), W * (dish ? .045 + .04 * Math.random() : .07 + .06 * Math.random()), 0, 7); g.fill(); });
     const paint = () => { const d = g.getImageData(0, 0, W, H).data; let c = 0; for (let i = 3; i < d.length; i += 64) if (d[i] > 40) c++; return c; };
     const COLS = 7, ROWS = 5, cells = new Set();
     let step = 0, base = paint(), down = null, busy = false;
@@ -133,8 +149,17 @@ function truckWash(ctx, cfg) {
       if (!ok) return;
       if (step !== 1) g.clearRect(0, 0, W, H);
       sfx.pop();
-      if (step < 2) { step++; if (step === 2) base = paint(); return show(); }
-      busy = true; tip.textContent = ""; steps.lastChild.className = "did"; box.classList.add("shine"); sfx.good(); say("All clean and shiny!"); r++;
+      if (step < STEPS.length - 1) {
+        step++;
+        if (step === 3) {
+          /* water drops left behind for the towel */
+          g.globalCompositeOperation = "source-over";
+          range(0, 26).forEach(() => { const x = W * (.14 + .72 * Math.random()), y = H * (.2 + .62 * Math.random()), q = W * (.022 + .02 * Math.random()); g.beginPath(); g.moveTo(x, y - q * 1.7); g.quadraticCurveTo(x + q * 1.5, y + q * .4, x, y + q); g.quadraticCurveTo(x - q * 1.5, y + q * .4, x, y - q * 1.7); g.fillStyle = "rgba(92,189,240,.9)"; g.fill(); g.lineWidth = 2; g.strokeStyle = "#2f7fe0"; g.stroke(); });
+        }
+        if (step >= 2) base = paint();
+        return show();
+      }
+      busy = true; tip.textContent = ""; steps.lastChild.className = "did"; box.classList.add("shine"); sfx.good(); say(cfg.dry ? "All clean and dry!" : "All clean and shiny!"); r++;
       ctx.later(round, 1800);
     }
     cv.onpointerdown = ev => { cv.setPointerCapture(ev.pointerId); down = at(ev); box.classList.add("rub"); rub(down, down); };
@@ -217,3 +242,96 @@ addTo(4, A("play", "🚀", "Bigger Shape Puzzle", shapePuzzle, { pics: ["rocket"
 addTo(5, A("play", "🚂", "Shape Puzzle", shapePuzzle, { pics: ["train", "rocket", "flower"], n: 3 }), A("play", "🧺", "Catch the Number", catcher, { goal: numBubble(20), n: 8, secs: 5 }), A("play", "🪨", "Load the Truck: Sums", loadTruck, { ...loadSumQ(8), n: 4, pile: 12 }));
 addTo(6, A("play", "🧺", "Catch the Sums", catcher, { goal: mathBubble, n: 8, secs: 6 }), A("play", "🪨", "Load the Truck: Bigger Sums", loadTruck, { ...loadSumQ(12), n: 5, pile: 15 }));
 addTo(7, A("play", "🧺", "Fast Catch", catcher, { goal: mathBubble, n: 10, secs: 4.5, gap: 1100 }));
+
+/* ---- washing the dishes, and putting them away ---- */
+const DISH_AWAY = basket("Put the clean dishes away. Where does it go?", [["d", "🍽️", "Plates and bowls"], ["c", "🥛", "Cups"], ["s", "🥄", "Spoons and forks"]],
+  [["🍽️", "plate", "d"], ["🥣", "bowl", "d"], ["🍲", "pot", "d"], ["🥛", "glass", "c"], ["☕", "mug", "c"], ["🍵", "tea cup", "c"], ["🥤", "cup", "c"], ["🥄", "spoon", "s"], ["🍴", "fork", "s"], ["🥢", "chopsticks", "s"]]);
+addTo(2, A("kitchen", "🍽️", "Wash the Dishes", truckWash, { dishes: true, n: 2 }));
+addTo(3, A("kitchen", "🥣", "Wash More Dishes", truckWash, { dishes: true, n: 3 }));
+addTo(4, A("kitchen", "🧽", "Wash and Dry the Dishes", truckWash, { dishes: true, dry: true, n: 3 }), A("kitchen", "🥄", "Put Away the Dishes", sorting, DISH_AWAY));
+addTo(5, A("kitchen", "🧽", "Wash and Dry the Dishes", truckWash, { dishes: true, dry: true, n: 4 }), A("kitchen", "🥄", "Put Away the Dishes", sorting, DISH_AWAY));
+
+/* ---- cook on the stove: pan on the burner, turn the knob (the burner glows from black to red),
+   add the ingredients, watch it cook, turn the stove off, serve ---- */
+const ING = b => `<svg class="ing" viewBox="0 0 60 60" fill="none" stroke="#2b2350" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${b}</svg>`;
+const INGREDIENTS = {
+  egg: ING('<path d="M30 6C42 6 50 24 50 36A20 18 0 0 1 10 36C10 24 18 6 30 6Z" fill="#fff6e0"/><path d="M20 22Q22 14 28 12" stroke="#fff" stroke-width="4"/>'),
+  butter: ING('<path d="M6 30L22 18H54L40 30Z" fill="#fff0a6"/><path d="M6 30H40V46H6Z" fill="#ffd84a"/><path d="M40 30L54 18V34L40 46Z" fill="#f0bd1e"/>'),
+  cheese: ING('<path d="M6 40L50 14Q56 26 54 40Z" fill="#ffc531"/><path d="M6 40H54V50H6Z" fill="#f2a516"/><circle cx="40" cy="30" r="4" fill="#f2a516"/><circle cx="26" cy="36" r="2.6" fill="#f2a516"/><circle cx="46" cy="45" r="2.4" fill="#d98a0c"/>'),
+  tomato: ING('<circle cx="30" cy="34" r="21" fill="#e8433f"/><path d="M30 16L24 10M30 16L38 11M30 16L30 7M30 16L20 17M30 16L41 18" stroke="#2f8f47" stroke-width="5"/><path d="M16 30Q18 22 24 20" stroke="#fff" stroke-width="4" opacity=".7"/>'),
+  onion: ING('<path d="M30 12C30 12 52 22 52 38A22 16 0 0 1 8 38C8 22 30 12 30 12Z" fill="#b879d6"/><path d="M30 12V4M30 16C22 24 20 40 26 52M30 16C38 24 40 40 34 52" stroke-width="2.4"/>'),
+  carrot: ING('<path d="M22 20L42 26L16 56Q8 56 8 48Z" fill="#ff8c32" transform="rotate(8 30 30)"/><path d="M34 22L38 6M36 22L48 10M38 24L54 20" stroke="#3fae58" stroke-width="5"/><path d="M22 34L28 36M17 42L22 44" stroke-width="2.4"/>'),
+  mushroom: ING('<path d="M24 32H36L38 52H22Z" fill="#fff6e0"/><path d="M6 34C6 16 18 8 30 8S54 16 54 34Z" fill="#c9853f"/><circle cx="20" cy="22" r="3.4" fill="#fff6e0" stroke="none"/><circle cx="36" cy="18" r="4" fill="#fff6e0" stroke="none"/><circle cx="44" cy="27" r="2.6" fill="#fff6e0" stroke="none"/>'),
+  potato: ING('<path d="M6 36C4 24 16 16 30 18S56 22 56 34S44 50 30 50S8 48 6 36Z" fill="#d9b278"/><path d="M18 28Q21 26 23 29M36 26Q39 25 40 28M28 40Q31 38 33 41M44 38Q46 36 48 39" stroke-width="2.2"/><path d="M12 30Q16 22 26 22" stroke="#fff" stroke-width="3.4" opacity=".55"/>'),
+  rice: ING('<path d="M12 30C14 16 24 10 30 10S46 16 48 30Z" fill="#fff"/><path d="M6 30H54Q52 48 38 52H22Q8 48 6 30Z" fill="#5cbdf0"/><path d="M22 20L25 22M32 16L35 18M38 24L41 25M28 25L31 26" stroke-width="2"/>'),
+  corn: ING('<path d="M30 4C40 4 44 20 44 34S38 54 30 54S16 48 16 34S20 4 30 4Z" fill="#ffd21f"/><path d="M23 12V46M30 8V50M37 12V46M18 22H42M17 32H43M19 42H41" stroke-width="1.6" opacity=".6"/><path d="M16 34C8 38 8 50 18 56Q26 56 30 54Q20 50 16 34ZM44 34C52 38 52 50 42 56Q34 56 30 54Q40 50 44 34Z" fill="#3fae58"/>'),
+  broccoli: ING('<path d="M24 34H36L38 54H22Z" fill="#8fd36b"/><path d="M12 34A9 9 0 0 1 12 18A10 10 0 0 1 28 10A10 10 0 0 1 46 14A9 9 0 0 1 50 32A8 8 0 0 1 40 38H20A8 8 0 0 1 12 34Z" fill="#3fae58"/><path d="M22 20Q26 16 30 18M36 22Q40 20 42 24" stroke-width="2.2" opacity=".6"/>')
+};
+const RECIPES = [
+  ["cheesy eggs", ["egg", "butter", "cheese"], 2], ["tomato eggs", ["egg", "tomato", "onion"], 2], ["veggie rice", ["rice", "carrot", "corn"], 3],
+  ["mushroom rice", ["rice", "mushroom", "onion"], 3], ["fried potatoes", ["potato", "butter", "onion"], 3], ["cheesy potatoes", ["potato", "cheese", "broccoli"], 2],
+  ["buttery corn", ["corn", "butter"], 1], ["warm tomato sauce", ["tomato", "onion", "carrot"], 1], ["veggie mix", ["broccoli", "carrot", "mushroom"], 3], ["butter rice", ["rice", "butter"], 1]
+];
+const HEAT = ["off", "low", "medium", "high"], HEAT_DOT = ["#17171c", "#7a1f1a", "#cc2b1c", "#ff4d1f"];
+const PAN_SVG = '<svg viewBox="0 0 155 100"><rect x="88" y="40" width="64" height="20" rx="9" fill="#c9853f" stroke="#2b2350" stroke-width="4"/><circle cx="50" cy="50" r="46" fill="#3a3f48" stroke="#2b2350" stroke-width="4"/><circle cx="50" cy="50" r="35" fill="#6a7280"/><path d="M24 40Q32 24 50 20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg>';
+const listOf = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+function stove(ctx, cfg) {
+  const recs = sample(RECIPES, cfg.n); let r = 0;
+  (function round() {
+    ctx.pips(r, cfg.n);
+    if (r >= cfg.n) return homeCard(ctx, "Heat changes food. Low heat warms it slowly. High heat cooks it fast.", "Help a grown-up cook dinner. Stir, pour and wash. A grown-up always works the stove.");
+    const [name, need, target] = recs[r], want = cfg.free ? 3 : need.length;
+    const card = el("div", "corder", cfg.free ? `<span>🧾</span><span class="ht">Pick ${want}</span><span class="ht">🔥 ${HEAT[target]}</span>` : `<span>🧾</span>${need.map(k => `<span>${INGREDIENTS[k]}</span>`).join("")}<span class="ht">🔥 ${HEAT[target]}</span>`);
+    const top = el("div", "cstove", '<div class="cburner"></div><div class="cmeter"><b></b></div><div class="cplate"></div>');
+    const pan = btn("cpan", PAN_SVG + '<span class="cfood"></span>', onPan, "Pan"), food = pan.querySelector(".cfood"), plate = top.querySelector(".cplate"), bar = top.querySelector(".cmeter b");
+    const knobs = el("div", "cknobs"), knob = el("div", "cknob", "<i></i>"), shelf = el("div", "cshelf"), added = [];
+    let phase = 0, lvl = 0, prog = 0, stirred = !cfg.stir, waitStir = false, nag = 0;
+    top.append(pan); top.dataset.heat = 0; knobs.append(knob);
+    const pills = HEAT.map((h, i) => { const b = btn("pill cheat", `<i style="background:${HEAT_DOT[i]}"></i>${h[0].toUpperCase() + h.slice(1)}`, () => setHeat(i), h); knobs.append(b); return b; });
+    const mark = () => { pills.forEach((b, i) => { b.classList.toggle("picked", i === lvl); b.classList.toggle("hint", !!cfg.hint && ((phase === 1 && i === target) || (phase === 4 && i === 0))); }); knob.style.transform = `rotate(${lvl * 70 - 105}deg)`; top.dataset.heat = lvl; };
+    function setHeat(i) {
+      if (phase === 0) { wrong(pan); return say("Put the pan on the burner first."); }
+      if (phase === 5) return;
+      lvl = i; sfx.pop();
+      if (phase === 1 && i === target) { phase = 2; ctx.prompt(cfg.free ? `The burner is hot. Pick ${want} things to cook.` : `Let's make ${name}. Add ${listOf(need)}.`); }
+      else if (phase === 4 && i === 0) { phase = 5; plate.classList.add("show"); ctx.prompt("The stove is off. Tap the pan to serve the food."); }
+      mark();
+    }
+    function onPan() {
+      if (phase === 0) { phase = 1; pan.classList.add("on"); sfx.soft(); ctx.prompt(`Turn the knob to ${HEAT[target]}.`); return mark(); }
+      if (phase === 3 && waitStir) { waitStir = false; stirred = true; sfx.pop(); pan.classList.add("stir"); ctx.later(() => pan.classList.remove("stir"), 600); return ctx.prompt("Sizzle! Watch it cook."); }
+      if (phase === 5) {
+        phase = 6; plate.append(...food.children); food.className = "cfood"; sfx.good(); r++;
+        say(cfg.free ? "Yum! Your own recipe!" : `Yum! ${name[0].toUpperCase() + name.slice(1)}!`);
+        return void ctx.later(round, 2400);
+      }
+      wrong(top);
+    }
+    function tick() {
+      if (!ctx.alive() || phase !== 3) return;
+      if (!waitStir) prog += lvl / target * 100 / (cfg.secs || 5000);
+      if (!stirred && prog >= .5) { waitStir = true; ctx.prompt("Give it a stir! Tap the pan."); }
+      food.classList.toggle("sizz", lvl > 0 && !waitStir); food.classList.toggle("cooked", prog >= .6);
+      bar.style.width = Math.min(100, prog * 100) + "%";
+      if (prog >= 1) { phase = 4; food.classList.remove("sizz"); sfx.good(); ctx.prompt("It is cooked! Turn the stove off."); return mark(); }
+      if (lvl === 0 && Date.now() - nag > 6000) { nag = Date.now(); say("The stove is off. Turn the knob to cook."); }
+      ctx.later(tick, 100);
+    }
+    Object.entries(INGREDIENTS).forEach(([k, pic]) => {
+      const b = btn("cing", pic, () => {
+        if (phase !== 2 || added.includes(k)) return void (phase === 2 || wrong(b));
+        if (!cfg.free && !need.includes(k)) { wrong(b); return say("That is not in this recipe."); }
+        added.push(k); b.classList.add("used"); food.append(el("span", "", pic)); sfx.pop();
+        if (added.length === want) { phase = 3; ctx.prompt("Sizzle! Watch it cook."); tick(); }
+      }, k);
+      shelf.append(b);
+    });
+    mark();
+    ctx.stage.replaceChildren(card, top, knobs, shelf);
+    ctx.prompt("Put the pan on the burner. Tap the pan.");
+  })();
+}
+const KITCHEN = [["Make a cheese sandwich. Put the steps in order.", ["🍞", "🧈", "🧀", "🥪"], ["bread", "butter", "cheese", "sandwich"]], ["Cook an egg. Put the steps in order.", ["🥚", "🍳", "🍽️", "😋"], ["egg", "cook in the pan", "put on a plate", "eat"]], ["From the field to the table. Put it in order.", ["🌾", "🥣", "🍞", "🥪"], ["wheat", "mix the dough", "bake the bread", "make a sandwich"]]];
+addTo(5, A("kitchen", "🍳", "Cook on the Stove", stove, { n: 2, hint: true }), A("kitchen", "🧾", "Kitchen Steps", ordering, steps(KITCHEN)));
+addTo(6, A("kitchen", "🍳", "Cook on the Stove", stove, { n: 3 }), A("kitchen", "🥘", "My Own Recipe", stove, { n: 2, free: true }), A("kitchen", "🧾", "Kitchen Steps", ordering, steps(KITCHEN)));
+addTo(7, A("kitchen", "🍳", "Cook and Stir", stove, { n: 3, stir: true }), A("kitchen", "🥘", "My Own Recipe", stove, { n: 3, free: true, stir: true }));
