@@ -479,17 +479,19 @@ function pizza(ctx, cfg) {
       /* your own pizza: each topping has its own limit, so plenty of one never blocks the others */
       if (cfg.free) { got[k] = (got[k] || 0) + 1; if (got[k] > 4) { this.classList.add("used"); wrong(this); return say(`That is enough ${TOPS[k][0]}.`); } }
       sfx.pop(); if (cfg.count) drop(k); else range(0, cfg.free ? 3 : 5).forEach(() => drop(k));
-      if (cfg.free) return;
+      if (cfg.free) return hintKnob();
       got[k]++;
       const tag = card.querySelector(`[data-k="${k}"]`); if (cfg.count) tag.querySelector("b").textContent = cnt[k] - got[k] || "✓";
       if (!cfg.count || got[k] === cnt[k]) { tag.classList.add("ok"); this.classList.add("used"); }
-      if (ready()) { phase = 3; sfx.good(); ctx.prompt("The pizza is ready to bake. Turn the oven on. Tap the knob."); }
+      if (ready()) { phase = 3; sfx.good(); hintKnob(); ctx.prompt("The pizza is ready to bake. Turn the oven on. Tap the knob."); }
     }, TOPS[k][0])));
+    /* on the first pizza levels the oven knob pulses once the pizza can be baked */
+    function hintKnob() { knob.classList.toggle("tap", !!cfg.hint && (phase === 3 || phase === 2 && !!cfg.free && ready())); }
     function tapKnob() {
       if (busy) return;
       if (phase === 2 && cfg.free && ready()) phase = 3;
       if (phase !== 3) { wrong(knob); return say(phase < 3 ? "Build the pizza first. Then we bake it." : ""); }
-      oven.classList.add("on"); sfx.pop(); phase = 4; ctx.prompt("The oven is hot. Slide the pizza in. Tap the pizza.");
+      oven.classList.add("on"); sfx.pop(); phase = 4; hintKnob(); ctx.prompt("The oven is hot. Slide the pizza in. Tap the pizza.");
     }
     function slideIn() {
       const a = pz.getBoundingClientRect(), b = win.getBoundingClientRect();
@@ -519,9 +521,9 @@ function pizza(ctx, cfg) {
     ctx.stage.addEventListener("pointerdown", () => demo.remove(), { once: true, capture: true });
   })();
 }
-addTo(2, A("kitchen", "🍕", "Make a Pizza", pizza, { n: 1, free: true }));
-addTo(3, A("kitchen", "🍕", "Make a Pizza", pizza, { n: 1, free: true }));
-addTo(4, A("kitchen", "🍕", "Make a Pizza", pizza, { n: 2, free: true }));
-addTo(5, A("kitchen", "🍕", "Pizza Shop", pizza, { n: 2, tops: 2 }), A("kitchen", "🧑‍🍳", "My Own Pizza", pizza, { n: 1, free: true }));
+addTo(2, A("kitchen", "🍕", "Make a Pizza", pizza, { n: 1, free: true, hint: true }));
+addTo(3, A("kitchen", "🍕", "Make a Pizza", pizza, { n: 1, free: true, hint: true }));
+addTo(4, A("kitchen", "🍕", "Make a Pizza", pizza, { n: 2, free: true, hint: true }));
+addTo(5, A("kitchen", "🍕", "Pizza Shop", pizza, { n: 2, tops: 2, hint: true }), A("kitchen", "🧑‍🍳", "My Own Pizza", pizza, { n: 1, free: true, hint: true }));
 addTo(6, A("kitchen", "🍕", "Pizza Shop", pizza, { n: 3, tops: 2, count: [2, 5] }), A("kitchen", "🧑‍🍳", "My Own Pizza", pizza, { n: 2, free: true }));
 addTo(7, A("kitchen", "🍕", "Pizza Shop", pizza, { n: 3, tops: 3, count: [3, 8] }), A("kitchen", "🧑‍🍳", "My Own Pizza", pizza, { n: 2, free: true }));
