@@ -510,6 +510,10 @@ function pizza(ctx, cfg) {
     shelf.classList.add("wait");
     ctx.stage.replaceChildren(card, row, shelf);
     ctx.prompt("Spread the tomato sauce. Rub the dough.");
+    /* show the first move: a hand rubs round the dough until the child touches the screen */
+    const demo = el("div", "pzdemo", "👆");
+    pz.parentNode.append(demo);
+    ctx.stage.addEventListener("pointerdown", () => demo.remove(), { once: true, capture: true });
   })();
 }
 addTo(2, A("kitchen", "🍕", "Make a Pizza", pizza, { n: 1, free: true }));

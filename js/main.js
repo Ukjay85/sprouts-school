@@ -129,18 +129,56 @@ function bookTiles(gr, k) {
   show();
 }
 
+/* ---- the orchard (7–8 room): drawn apple trees, a treehouse on the hill ---- */
+function g1Tree(x, y, k, kind) {
+  const dots = [[-26, -8], [20, -22], [4, 12], [-8, -34], [30, 8], [-34, 16]].map(([a, b]) => kind === "apple"
+    ? `<circle cx="${a}" cy="${b - 70}" r="7" fill="#d8433b" stroke="#2b2350" stroke-width="2"/><circle cx="${a - 2}" cy="${b - 73}" r="2" fill="#fff" opacity=".7"/>`
+    : kind === "green" ? `<circle cx="${a}" cy="${b - 70}" r="7" fill="#b5d84a" stroke="#2b2350" stroke-width="2"/>`
+    : `<circle cx="${a}" cy="${b - 70}" r="7" fill="#ffd9e6" stroke="#e58aa6" stroke-width="2"/><circle cx="${a}" cy="${b - 70}" r="2.4" fill="#f2b705"/>`).join("");
+  return `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="2" rx="40" ry="8" fill="rgba(43,35,80,.14)"/><path d="M-9 0Q-5 -30 -8 -52H8Q5 -30 9 0Z" fill="#8a5a2b" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/>
+    <g stroke="#2b2350" stroke-width="3"><circle cx="-24" cy="-62" r="30" fill="#3f9a4a"/><circle cx="24" cy="-62" r="30" fill="#3f9a4a"/><circle cx="0" cy="-88" r="34" fill="#4fae58"/></g><circle cx="0" cy="-66" r="30" fill="#4fae58"/><circle cx="-12" cy="-96" r="9" fill="#7cc96f" opacity=".8"/>${dots}</g>`;
+}
+const G1_HOUSE = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="6" rx="84" ry="14" fill="rgba(43,35,80,.14)"/>
+  <path d="M-18 0Q-10 -70 -16 -150H16Q10 -70 18 0Z" fill="#8a5a2b" stroke="#2b2350" stroke-width="4" stroke-linejoin="round"/>
+  <g stroke="#2b2350" stroke-width="4"><circle cx="-70" cy="-176" r="52" fill="#3f9a4a"/><circle cx="72" cy="-176" r="54" fill="#3f9a4a"/><circle cx="0" cy="-222" r="62" fill="#4fae58"/></g><circle cx="0" cy="-180" r="56" fill="#4fae58"/>
+  <g stroke="#2b2350" stroke-width="4" stroke-linejoin="round"><rect x="-74" y="-126" width="148" height="14" rx="5" fill="#c9a26e"/><rect x="-52" y="-196" width="104" height="72" rx="6" fill="#f6e3b9"/><path d="M-64 -194L0 -240L64 -194Z" fill="#d8433b"/><rect x="-12" y="-166" width="26" height="42" rx="5" fill="#2f6fd0"/><rect x="22" y="-174" width="22" height="22" rx="4" fill="#bfe6fb"/><rect x="-44" y="-174" width="22" height="22" rx="4" fill="#bfe6fb"/>
+  <path d="M38 -112V0M62 -112V0M38 -92H62M38 -70H62M38 -48H62M38 -26H62" fill="none" stroke-linecap="round"/></g></g>`;
+const g1Cloud = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#fff"><ellipse cx="0" cy="0" rx="46" ry="20"/><circle cx="-18" cy="-12" r="20"/><circle cx="14" cy="-16" r="24"/></g>`;
+const g1Fence = (x0, x1, y) => { let s = `<path d="M${x0} ${y - 20}H${x1}M${x0} ${y - 8}H${x1}" stroke="#2b2350" stroke-width="9" stroke-linecap="round"/><path d="M${x0} ${y - 20}H${x1}M${x0} ${y - 8}H${x1}" stroke="#f3e2bd" stroke-width="5" stroke-linecap="round"/>`; for (let x = x0; x <= x1; x += 34) s += `<path d="M${x - 6} ${y}V${y - 30}L${x} ${y - 38}L${x + 6} ${y - 30}V${y}Z" fill="#f3e2bd" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/>`; return s; };
+const g1Scene = () => `<svg class="g1orch" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="g1sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#79c2ef"/><stop offset=".5" stop-color="#bfe6fb"/><stop offset=".62" stop-color="#e8f6ff"/></linearGradient><linearGradient id="g1near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb350"/><stop offset="1" stop-color="#3f9440"/></linearGradient></defs>
+  <rect width="1000" height="700" fill="url(#g1sky)"/>${g1Cloud(150, 110, 1.1)}${g1Cloud(520, 70, .8)}${g1Cloud(760, 150, .7)}
+  <ellipse cx="300" cy="470" rx="520" ry="190" fill="#86cc6c"/><ellipse cx="820" cy="500" rx="420" ry="210" fill="#78c463"/>
+  ${[[60, 392, .5, "b"], [170, 380, .46, "apple"], [300, 372, .5, "green"], [430, 380, .46, "b"], [560, 392, .5, "apple"]].map(t => g1Tree(...t)).join("")}
+  ${G1_HOUSE(870, 420, .82)}
+  <rect y="400" width="1000" height="300" fill="url(#g1near)"/>${g1Fence(-10, 1010, 412)}
+  ${[[40, 690, 1.25, "apple"], [962, 696, 1.3, "b"]].map(t => g1Tree(...t)).join("")}
+  ${[[130, 470], [240, 640], [420, 452], [610, 668], [720, 462], [840, 610], [330, 560], [540, 520]].map(([x, y], i) => `<g transform="translate(${x} ${y})"><path d="M0 0V-14" stroke="#2f7d3a" stroke-width="3" stroke-linecap="round"/><circle cx="0" cy="-18" r="6" fill="${["#ffd21f", "#f77fb0", "#fff", "#8f6fe0"][i % 4]}" stroke="#2b2350" stroke-width="2"/><circle cx="0" cy="-18" r="2" fill="#ee8420"/></g>`).join("")}
+</svg>`;
+/* each shelf is an apple basket crate with a painted sign */
+const g1Crate = icon => `<svg viewBox="0 0 200 190" aria-hidden="true"><ellipse cx="100" cy="176" rx="88" ry="12" fill="rgba(43,35,80,.18)"/>
+  <g stroke="#2b2350" stroke-width="5" stroke-linejoin="round"><path d="M20 70H180L166 172H34Z" fill="#c98f4e"/><path d="M27 104H173M32 138H168" fill="none" stroke-width="4"/><path d="M62 70L68 172M100 70V172M138 70L132 172" fill="none" stroke-width="3" opacity=".55"/>
+  <rect x="12" y="56" width="176" height="22" rx="9" fill="#e2b06d"/>
+  <circle cx="52" cy="46" r="20" fill="#d8433b"/><circle cx="148" cy="46" r="20" fill="#b5d84a"/><circle cx="84" cy="34" r="20" fill="#f2685f"/><circle cx="118" cy="36" r="20" fill="#d8433b"/></g>
+  <g fill="#fff" opacity=".75"><circle cx="46" cy="40" r="4"/><circle cx="78" cy="28" r="4"/><circle cx="112" cy="30" r="4"/><circle cx="142" cy="40" r="4"/></g>
+  <path d="M84 16q4 -10 12 -8M118 18q2 -10 10 -10" fill="none" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/><path d="M96 8q12 -8 18 2q-10 6 -18 -2z" fill="#4fae58" stroke="#2b2350" stroke-width="3"/>
+  <circle cx="100" cy="124" r="42" fill="#fffdf6" stroke="#2b2350" stroke-width="5"/><circle cx="100" cy="124" r="34" fill="none" stroke="var(--c)" stroke-width="5"/>
+  <text x="100" y="142" font-size="50" text-anchor="middle">${icon}</text></svg>`;
 function town(gr) {
   const r = el("div", "tw" + (gr.g1 ? " g1" : "")), head = el("div", "bkhead"), rows = el("div", "twrows"), road = el("div", "twroad");
   head.append(btn("round", "🏠", home, "Home"), el("h1", "", gr.title || "Sprout's Town"), ...starChip());
   areasIn(gr).forEach(A => {
     const left = gr.acts.filter(x => x.act.area === A.k), got = left.filter(isDone).length;
-    const b = btn("twb", `<span class="roof"></span><span class="wall"><span class="ic">${A.icon}</span></span><span class="nm">${A.title}</span><span class="ct">⭐ ${got} / ${left.length}</span>`, () => { sfx.pop(); trail(gr, A.k); }, A.title);
+    const b = gr.g1
+      ? btn("twb g1crate", `${g1Crate(A.icon)}<span class="nm">${A.title}</span><span class="ct">⭐ ${got} / ${left.length}</span>`, () => { sfx.pop(); trail(gr, A.k); }, A.title)
+      : btn("twb", `<span class="roof"></span><span class="wall"><span class="ic">${A.icon}</span></span><span class="nm">${A.title}</span><span class="ct">⭐ ${got} / ${left.length}</span>`, () => { sfx.pop(); trail(gr, A.k); }, A.title);
     b.style.setProperty("--c", A.color);
     rows.append(b);
   });
-  const pup = btn("twpup", pupImg(), () => say("Tap a building to go inside."), "Sprout the puppy");
+  const pup = btn("twpup", pupImg(), () => say(gr.g1 ? "Tap a basket to open it." : "Tap a building to go inside."), "Sprout the puppy");
   road.append(pup);
-  r.append(el("span", "twhill"), head, rows, road);
+  if (gr.g1) { r.insertAdjacentHTML("afterbegin", g1Scene()); r.append(head, rows, road); }
+  else r.append(el("span", "twhill"), head, rows, road);
   screen(r, gr.color, false);
 }
 
@@ -156,7 +194,7 @@ const TRAIL_DECO = [
 ];
 
 function trail(gr, k) {
-  const A = areaOf(k), acts = gr.acts.filter(x => x.act.area === k), r = el("div", "tr"), head = el("div", "bkhead"), sc = el("div", "trscroll"), inner = el("div", "trin");
+  const A = areaOf(k), acts = gr.acts.filter(x => x.act.area === k), r = el("div", "tr" + (gr.g1 ? " g1" : "")), head = el("div", "bkhead"), sc = el("div", "trscroll"), inner = el("div", "trin");
   head.append(btn("round", "⬅️", () => town(gr), "Back to town"), el("h1", "", `<span class="ic">${A.icon}</span>${A.title}`), ...starChip());
   const STEP = 208, X0 = 140, H = 600, CY = 312, pt = i => [X0 + i * STEP, CY + 84 * Math.sin(i * 1.3)], W = X0 * 2 + (acts.length - 1) * STEP;
   let d = "", next = acts.findIndex(x => !isDone(x)), lv = 0;
@@ -165,13 +203,13 @@ function trail(gr, k) {
   inner.innerHTML = `<svg width="${W}" height="${H}"><path d="${d}" fill="none" stroke="#3f8f3a" stroke-opacity=".35" stroke-width="76" stroke-linecap="round" transform="translate(0 7)"/><path d="${d}" fill="none" stroke="#c9a465" stroke-width="68" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f3deab" stroke-width="56" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 34"/></svg>`;
   acts.forEach((x, i) => {
     const [px, py] = pt(i);
-    const t = el("span", "trdeco", TRAIL_DECO[(i * 5 + 2) % TRAIL_DECO.length]);
+    const t = el("span", "trdeco", gr.g1 ? `<svg viewBox="-70 -130 140 140">${g1Tree(0, 0, 1, ["b", "green", "apple"][x.lv - 1])}</svg>` : TRAIL_DECO[(i * 5 + 2) % TRAIL_DECO.length]);
     t.style.left = px + STEP / 2 + "px"; t.style.top = (py > CY ? 96 + 26 * (i % 2) : 530 - 22 * (i % 2)) + "px"; inner.append(t);
     const s = btn("trstone" + (isDone(x) ? " done" : "") + (i === next ? " now" : ""), `<span class="ic">${x.act.icon}</span><span class="nm">${x.act.name}</span>`,
       () => playActivity(x.act, { ...x.a, color: gr.color }, () => trail(gr, k)), x.act.name);
     s.style.left = px + "px"; s.style.top = py + "px"; s.style.setProperty("--k", TRAIL_PAL[i % TRAIL_PAL.length]);
     inner.append(s);
-    if (x.lv !== lv) { lv = x.lv; const f = el("span", "trflag", String(lv)); f.style.left = px - 70 + "px"; f.style.top = py - 70 + "px"; f.setAttribute("aria-label", "Level " + lv); inner.append(f); }
+    if (x.lv !== lv) { lv = x.lv; const f = el("span", "trflag", gr.g1 ? ["🌸", "🍏", "🍎"][lv - 1] : String(lv)); f.style.left = px - 70 + "px"; f.style.top = py - 70 + "px"; f.setAttribute("aria-label", "Level " + lv); inner.append(f); }
     if (i === next) { const p = el("img", "trpup"); p.src = SPROUT; p.alt = ""; p.style.left = px + "px"; p.style.top = py - 70 + "px"; inner.append(p); }
   });
   sc.append(inner);
