@@ -524,7 +524,7 @@ function bridge(ctx, cfg) {
     if (r >= n) return ctx.done();
     const L = lens[r], a = rnd(2, L - 2), rods = shuffle([a, L - a, ...range(1, cfg.extra).map(() => rnd(1, L - 1))]);
     const u = Math.min(44, Math.floor((Math.min(innerWidth, 900) - 70) / L)), river = el("div", "river"), row = el("div", "row");
-    river.style.cssText = `--u:${u}px;width:${u * L + 10}px`; row.style.setProperty("--u", u + "px");
+    river.style.cssText = `--u:${u}px;--len:${L};width:${u * L + 10}px`; row.style.setProperty("--u", u + "px");
     let sum = 0, locked = false, placed = [];
     rods.forEach(v => {
       const b = btn("rod", v, () => {
@@ -532,10 +532,10 @@ function bridge(ctx, cfg) {
         if (sum + v > L) { wrong(b); return say("That one is too long for the gap."); }
         sum += v; placed.push(v); b.classList.add("used"); sfx.pop();
         const p = btn("rod", v, () => { if (locked) return; sum -= v; placed.splice(placed.indexOf(v), 1); p.remove(); b.classList.remove("used"); }, `Take back ${v}`);
-        p.style.width = v * u + "px"; river.append(p);
-        if (sum === L) { locked = true; r++; sfx.good(); say(`${placed.join(" plus ")} makes ${L}. The bridge is strong!`); ctx.later(round, 2700); }
+        p.style.width = v * u + "px"; p.style.setProperty("--v", v); river.append(p);
+        if (sum === L) { locked = true; river.classList.add("full"); r++; sfx.good(); say(`${placed.join(" plus ")} makes ${L}. The bridge is strong!`); ctx.later(round, 2700); }
       }, "Rod " + v);
-      b.style.width = v * u + "px"; row.append(b);
+      b.style.width = v * u + "px"; b.style.setProperty("--v", v); row.append(b);
     });
     const across = el("div", "row", "🚗"); across.style.fontSize = "clamp(76px, 15vw, 112px)"; across.style.lineHeight = "1";
     ctx.stage.replaceChildren(across, river, row);

@@ -1188,6 +1188,106 @@ const g1NatureQ = (lv, pool) => ({ make: () => {
 } });
 function g1Nature(ctx, cfg) { quiz(ctx, cfg); }
 
+/* ================= Bridge Challenge, Water Pipes, Who Lives Where ================= */
+/* Three older games (engines.js, puzzles.js) keep their rules and their words. In this room each one is
+   handed drawn pictures to use and a stage of its own: whatever it puts there is set into a workshop scene. */
+const g1xSkin = (ctx, skin, lay) => ({ ...ctx, skin, stage: { replaceChildren: (...kids) => ctx.stage.replaceChildren(lay(...kids)) } });
+
+/* the bridge: a river valley with the dump truck waiting on one bank and the building site on the other */
+function g1Bridge(ctx, cfg) {
+  bridge(g1xSkin(ctx, {}, (car, river, rods) => {
+    const t = el("div", "g1t g1x-bridge"), gorge = el("div", "g1x-gorge"), span = el("div", "g1x-span");
+    t.style.setProperty("--len", river.style.getPropertyValue("--len"));
+    span.append(river, el("i", "g1x-pier a"), el("i", "g1x-pier b"));
+    gorge.append(el("div", "g1x-bank l"), span, el("div", "g1x-bank r", G1TA_SITE), el("span", "g1x-car", rig("dump")));
+    rods.classList.add("g1x-rods");
+    t.append(gorge, rods);
+    return t;
+  }), cfg);
+}
+
+/* water pipes: steel pipes with collars on a peg board, a brass tap and a flower pot */
+const G1X_ARM = [["M20 20V0", "M16.9 15.5V5.5", "10.5 0 19 4.6"], ["M20 20H40", "M24.5 16.9H34.5", "35.4 10.5 4.6 19"], ["M20 20V40", "M16.9 24.5V34.5", "10.5 35.4 19 4.6"], ["M20 20H0", "M5.5 16.9H15.5", "0 10.5 4.6 19"]];
+const g1xPipe = (mask, wet) => {
+  const arms = G1X_ARM.filter((_, d) => mask & 1 << d), col = wet ? "#49a9ef" : "#b7bfcc", rim = wet ? "#2f7fe0" : "#8d95a3", draw = f => arms.map(f).join("");
+  return `<svg viewBox="0 0 40 40" data-m="${mask}" aria-hidden="true">${mask ? draw(a => `<path d="${a[0]}" stroke="#2b2350" stroke-width="17"/>`) + '<circle cx="20" cy="20" r="8.5" fill="#2b2350"/>'
+    + draw(a => `<path d="${a[0]}" stroke="${col}" stroke-width="11.4"/>`) + `<circle cx="20" cy="20" r="5.7" fill="${col}"/>`
+    + (wet ? draw(a => `<path class="g1x-flow" d="${a[0]}" stroke="#d9f0ff" stroke-width="2.6" stroke-dasharray="3 5" stroke-linecap="round"/>`) : "")
+    + draw(a => `<path d="${a[1]}" stroke="#fff" stroke-opacity="${wet ? .5 : .75}" stroke-width="2" stroke-linecap="round"/>`) + `<circle cx="17.6" cy="17.6" r="1.5" fill="#fff" opacity=".7"/>`
+    + draw(a => { const [x, y, w, h] = a[2].split(" "); return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${rim}" stroke="#2b2350" stroke-width="1.6"/>`; }) : ""}</svg>`;
+};
+const G1X_STUB = `<path d="M40 20H31" stroke="#2b2350" stroke-width="17"/><path d="M40 20H31" stroke="#b7bfcc" stroke-width="11.4"/>`;
+const G1X_TAP = `<svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="19" cy="37.4" rx="14" ry="2" fill="#2b2350" opacity=".14"/>
+  <path d="M5 20H40" stroke="#2b2350" stroke-width="17"/><path d="M5 20H40" stroke="#e9b84a" stroke-width="11.4"/><path class="g1x-water" d="M28 20H40" stroke="#49a9ef" stroke-width="11.4"/><path class="g1x-water g1x-flow" d="M28 20H40" stroke="#d9f0ff" stroke-width="2.6" stroke-dasharray="3 5" stroke-linecap="round"/>
+  <path d="M8 16.9H33" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/><path d="M6 24.2H34" stroke="#9a6a10" stroke-opacity=".45" stroke-width="2.6"/>
+  <g ${g1taO(1.8)}><rect x="1" y="8.5" width="6" height="23" rx="2" fill="#aab1bd"/><rect x="35.4" y="10.5" width="4.6" height="19" fill="#c9952a"/>
+  <path d="M17.6 12V7H22.4V12" fill="#c9952a"/><circle cx="20" cy="20" r="8.6" fill="#f2c860"/><rect x="8.5" y="1.6" width="23" height="6.4" rx="3.2" fill="#e8433f"/></g>
+  <path d="M15.4 16.4A6 6 0 0 1 21 14" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.8" stroke-linecap="round"/><path d="M12 3.8H27" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round"/><circle cx="20" cy="20" r="2.4" fill="#c9952a" stroke="#2b2350" stroke-width="1.4"/></svg>`;
+const G1X_POT = `<ellipse cx="25" cy="38" rx="12" ry="1.8" fill="#2b2350" opacity=".16"/><path d="M0 20H8" stroke="#2b2350" stroke-width="17"/><path d="M0 20H8" stroke="#b7bfcc" stroke-width="11.4"/><path d="M1 16.9H6" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/><rect x="5.6" y="10.5" width="4.6" height="19" fill="#8d95a3" stroke="#2b2350" stroke-width="1.6"/>
+  <g ${g1taO(2)}><path d="M16.4 29H33.6L31.4 37.4H18.6Z" fill="#d9774a"/><rect x="14.6" y="25.4" width="20.8" height="4.6" rx="1.6" fill="#e8905f"/></g><path d="M17 27H28" stroke="#fff" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/><path d="M29 30.6L27.6 36.6H30.6L32.4 30.6Z" fill="#2b2350" opacity=".18"/>`;
+const G1X_SPROUT = `<svg viewBox="0 0 40 40" aria-hidden="true">${G1X_POT}<path d="M25 25.4V16" fill="none" stroke="#2b2350" stroke-width="3.6" stroke-linecap="round"/><path d="M25 25.4V16" fill="none" stroke="#5cba68" stroke-width="1.8" stroke-linecap="round"/>
+  <g ${g1taO(1.6)}><path d="M25 18.4Q18 18.6 16.6 11.6Q23.6 11.4 25 18.4Z" fill="#6fca6a"/><path d="M25 16.4Q31.6 16 33.4 9.4Q26.4 9.6 25 16.4Z" fill="#8fdc7a"/></g><path d="M18.6 13.2Q21 14 23 16.4M31.6 11Q29 12 26.6 14.6" fill="none" stroke="#2f7a3c" stroke-width="1" stroke-linecap="round"/></svg>`;
+const G1X_FLOWER = `<svg viewBox="0 0 40 40" aria-hidden="true">${G1X_POT}<path d="M25 25.4V12" fill="none" stroke="#2b2350" stroke-width="3.8" stroke-linecap="round"/><path d="M25 25.4V12" fill="none" stroke="#4fae5c" stroke-width="2" stroke-linecap="round"/>
+  <g ${g1taO(1.5)}><path d="M25 22.6Q19 22.6 17.6 17.6Q23.4 17.4 25 22.6Z" fill="#6fca6a"/><path d="M25 20.4Q31 20.2 32.6 15.2Q26.6 15.2 25 20.4Z" fill="#8fdc7a"/>
+  ${range(0, 11).map(i => `<ellipse cx="25" cy="3.6" rx="2.3" ry="3.6" fill="${i % 2 ? "#ffcb2b" : "#ffb21f"}" transform="rotate(${i * 30} 25 10)"/>`).join("")}<circle cx="25" cy="10" r="4.4" fill="#8a5526"/></g>
+  <g fill="#5c3716"><circle cx="23.6" cy="9" r=".7"/><circle cx="26.2" cy="9.4" r=".7"/><circle cx="24.6" cy="11.4" r=".7"/><circle cx="26.6" cy="11.6" r=".6"/></g><path d="M22.4 8.4Q23.4 6.8 25.4 6.6" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1" stroke-linecap="round"/></svg>`;
+function g1Pipes(ctx, cfg) {
+  pipes(g1xSkin(ctx, { pipe: g1xPipe, tap: G1X_TAP, sprout: G1X_SPROUT, flower: G1X_FLOWER }, (tag, box) => {
+    const t = el("div", "g1t g1x-pipes"), scene = el("div", "g1tscene");
+    scene.append(box); t.append(tag, scene);
+    return t;
+  }), cfg);
+}
+
+/* who lives where: five animal faces and a house with an open door, in the house's own colour (--c) */
+const G1X_PETS = (() => {
+  const o = g1taO(3.4), o2 = g1taO(2.2), hi = (d, op = .45, w = 2.6) => `<path d="${d}" fill="none" stroke="#fff" stroke-opacity="${op}" stroke-width="${w}" stroke-linecap="round"/>`, line = (d, w = 2) => `<path d="${d}" fill="none" stroke="#2b2350" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const blush = (x, y, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f77fa0" opacity=".4"/>`;
+  const P = {};
+  P.fox = `<g ${o}><path d="M24 44L15 9L46 26Z" fill="#ee7a22"/><path d="M76 44L85 9L54 26Z" fill="#ee7a22"/></g><path d="M25 33L21.6 17L36 25.6Z" fill="#4a3340"/><path d="M75 33L78.4 17L64 25.600Z" fill="#4a3340"/>
+    <path d="M50 22Q76 22 87 47Q89 58 73 70Q60 85 50 87Q40 85 27 70Q11 58 13 47Q24 22 50 22Z" fill="#ee7a22" ${o}/>
+    <path d="M14.6 49Q31 52 44 79Q34 77 27 70Q13 59 14.6 49Z" fill="#fffaf2"/><path d="M85.4 49Q69 52 56 79Q66 77 73 70Q87 59 85.4 49Z" fill="#fffaf2"/><path d="M39 64Q50 54 61 64Q61 80 50 86Q39 80 39 64Z" fill="#fffaf2"/>
+    <path d="M30 71Q40 83 50 85.4Q60 83 70 71Q60 79 50 80Q40 79 30 71Z" fill="#2b2350" opacity=".12"/>
+    <path d="M50 22Q76 22 87 47Q89 58 73 70Q60 85 50 87Q40 85 27 70Q11 58 13 47Q24 22 50 22Z" fill="none" ${o}/>
+    <ellipse cx="50" cy="73" rx="5.6" ry="4.2" fill="#2b2350"/>${line("M50 77V80.6M45 81.6Q50 85 55 81.6", 1.8)}${g1taEye(36, 51, 4.4)}${g1taEye(64, 51, 4.4)}${line("M30 43Q35 40 41 42.6M59 42.6Q65 40 70 43", 2)}${hi("M30 36Q38 28 50 27")}`;
+  P.bear = `<g ${o}><circle cx="24" cy="27" r="13" fill="#9a6a3f"/><circle cx="76" cy="27" r="13" fill="#9a6a3f"/></g><circle cx="24" cy="27" r="6.4" fill="#e3b98a"/><circle cx="76" cy="27" r="6.4" fill="#e3b98a"/>
+    <ellipse cx="50" cy="55" rx="37" ry="33" fill="#9a6a3f" ${o}/><path d="M16 66Q26 86 50 86.4Q74 86 84 66Q72 80 50 80Q28 80 16 66Z" fill="#77502d" opacity=".6"/>
+    <ellipse cx="50" cy="67" rx="16" ry="12.4" fill="#ecd0a6" ${o2}/><ellipse cx="50" cy="61.4" rx="6.4" ry="4.6" fill="#2b2350"/><circle cx="48" cy="60" r="1.4" fill="#fff" opacity=".7"/>${line("M50 66V70M43.6 71Q50 76 56.4 71", 2)}
+    ${g1taEye(35, 49, 4.2)}${g1taEye(65, 49, 4.2)}${blush(24, 62)}${blush(76, 62)}${hi("M22 44Q30 29 46 25.6")}`;
+  P.rabbit = `<g ${o}><path d="M35 46Q20 12 33 4Q47 8 45 44Z" fill="#efe6da"/><path d="M65 46Q80 12 67 4Q53 8 55 44Z" fill="#efe6da"/></g><path d="M36.4 40Q28 18 34 11Q41 17 40.6 40Z" fill="#f9b3c6"/><path d="M63.6 40Q72 18 66 11Q59 17 59.4 40Z" fill="#f9b3c6"/>
+    <ellipse cx="50" cy="63" rx="31" ry="27" fill="#f6efe6" ${o}/><path d="M21.6 72Q30 88 50 88.400Q70 88 78.4 72Q68 83 50 83Q32 83 21.6 72Z" fill="#cdbfae" opacity=".7"/>
+    ${blush(30, 71, 5.6)}${blush(70, 71, 5.6)}<path d="M45.6 65H54.400L50 70.600Z" fill="#f47fa4" ${o2}/>${line("M50 70.600V74.400M50 74.400Q46 79 42.4 75.600M50 74.400Q54 79 57.6 75.6", 1.9)}
+    ${line("M31 66L17 63.400M31.6 70L18.4 73.600M69 66L83 63.400M68.4 70L81.6 73.6", 1.3)}${g1taEye(38, 57, 4.4)}${g1taEye(62, 57, 4.4)}${hi("M28 52Q34 42 46 40", .8)}`;
+  P.owl = `<g ${o}><path d="M24 36L18 9L44 23Z" fill="#7a4f2b"/><path d="M76 36L82 9L56 23Z" fill="#7a4f2b"/></g>
+    <path d="M50 16Q83 16 85 52Q85 88 50 88Q15 88 15 52Q17 16 50 16Z" fill="#9b6b43" ${o}/><path d="M17.4 62Q22 86 50 86.400Q78 86 82.6 62Q74 80 50 80.600Q26 80 17.4 62Z" fill="#6d4526" opacity=".55"/>
+    <path d="M50 60Q64 62 65 74Q62 85 50 86.400Q38 85 35 74Q36 62 50 60Z" fill="#edd5ad"/>${line("M41 70l4 3l4 -3M51 70l4 3l4 -3M46 78l4 3l4 -3", 1.8).replace('stroke="#2b2350"', 'stroke="#9b6b43"')}
+    <g ${o2}><circle cx="35" cy="45" r="15.4" fill="#f8ebd2"/><circle cx="65" cy="45" r="15.4" fill="#f8ebd2"/><circle cx="35" cy="45" r="8.6" fill="#ffcb2b"/><circle cx="65" cy="45" r="8.6" fill="#ffcb2b"/><path d="M44.6 53H55.400L50 64Z" fill="#ff9d2e"/></g>
+    ${g1taEye(35, 45, 5)}${g1taEye(65, 45, 5)}${hi("M27 27Q36 21 48 20.6")}`;
+  P.frog = `<g ${o}><circle cx="29" cy="31" r="15" fill="#6cc24a"/><circle cx="71" cy="31" r="15" fill="#6cc24a"/></g>
+    <path d="M50 32Q89 32 91 60Q89 87 50 87Q11 87 9 60Q11 32 50 32Z" fill="#6cc24a" ${o}/><path d="M17 43Q22 34 32 36M83 43Q78 34 68 36" fill="none" stroke="#6cc24a" stroke-width="5"/>
+    <path d="M11.6 66Q18 85 50 85.400Q82 85 88.4 66Q78 80 50 80Q22 80 11.6 66Z" fill="#3f8f36" opacity=".5"/><ellipse cx="50" cy="75" rx="22" ry="7" fill="#c8ee9c" opacity=".9"/>
+    <g ${o2}><circle cx="29" cy="30" r="9.6" fill="#fff"/><circle cx="71" cy="30" r="9.6" fill="#fff"/></g>${g1taEye(30, 31, 5.4)}${g1taEye(70, 31, 5.4)}
+    ${line("M24 61Q50 78 76 61", 2.6)}<circle cx="45" cy="52" r="1.5" fill="#2b2350"/><circle cx="55" cy="52" r="1.5" fill="#2b2350"/>${blush(20, 62, 4.6)}${blush(80, 62, 4.6)}${hi("M36 40Q43 36.6 52 36.4", .5)}`;
+  return P;
+})();
+const g1xPet = name => `<svg class="g1x-pet" viewBox="0 0 100 100" aria-hidden="true">${G1X_PETS[name]}</svg>`;
+const G1X_HOUSE = `<svg class="g1x-home" viewBox="0 0 100 108" aria-hidden="true"><ellipse cx="50" cy="104" rx="46" ry="3.6" fill="#2b2350" opacity=".18"/>
+  <g ${g1taO(3)}><rect x="67" y="12" width="12" height="24" fill="#c9624a"/><rect x="64.6" y="8" width="16.8" height="6.4" rx="2" fill="#aab1bd"/></g><path d="M68.6 22H77.400M68.6 29H77.400M73 15V22M71 22V29M75 29V34" stroke="#8a3b2a" stroke-width="1.1"/>
+  <path d="M14 46H86V98Q86 102 82 102H18Q14 102 14 98Z" style="fill:color-mix(in srgb, var(--c) 24%, #fffdf6)" ${g1taO(4)}/>
+  <path d="M16 62H84M16 75H84M16 88H84" style="stroke:var(--c)" stroke-opacity=".3" stroke-width="1.6"/><path d="M76 50H84V98Q84 100 82 100H76Z" fill="#2b2350" opacity=".1"/><path d="M16 50H84V55H16Z" fill="#2b2350" opacity=".14"/>
+  <path d="M27 102V71Q27 54 50 54Q73 54 73 71V102Z" fill="#fffdf6" ${g1taO(3)}/><path d="M31.6 102V72Q31.6 58.6 50 58.600Q68.4 58.6 68.4 72V102Z" fill="#4b4378"/><path d="M31.6 102V72Q31.6 58.6 50 58.600Q56 58.6 60 60.400Q40 62 38 76V102Z" fill="#2b2350" opacity=".3"/>
+  <path d="M50 5L96.4 45Q99 50 93 50H7Q1 50 3.6 45Z" style="fill:var(--c)" ${g1taO(4)}/><path d="M9 43.600H91L93.4 47.600H6.600Z" fill="#2b2350" opacity=".2"/>
+  <path d="M38 30q4 4 8 0q4 4 8 0q4 4 8 0M28 39q4 4 8 0q4 4 8 0q4 4 8 0q4 4 8 0q4 4 8 0" fill="none" stroke="#2b2350" stroke-opacity=".28" stroke-width="1.5" stroke-linecap="round"/><path d="M48 11.600L17 38.4" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+  <rect x="22" y="99" width="56" height="5.6" rx="2" fill="#c3c8d1" ${g1taO(2.2)}/></svg>`;
+function g1Who(ctx, cfg) {
+  whoLives(g1xSkin(ctx, { pet: g1xPet, house: G1X_HOUSE }, (tag, clues, street, tray) => {
+    const t = el("div", "g1t g1x-who"), notes = el("div", "g1x-notes"), town = el("div", "g1x-town"), play = el("div", "g1x-play");
+    t.style.setProperty("--hn", street.children.length);
+    notes.append(tag, clues); town.append(street); play.append(town, tray); t.append(notes, play);
+    return t;
+  }), cfg);
+}
+
 /* ================= what goes on the shelves ================= */
 const g1ThinkAct = (...a) => A("think", ...a), g1ThinkYoung = (...a) => A("stem", ...a);
 const G1_PLAN_ASK = "Plan the whole trip to the building site. Use Repeat to keep the plan short. Then press Run.";
@@ -1202,9 +1302,9 @@ const G1_THINK = {
     g1ThinkAct("⛵", "Boat Load", g1Boat, { boats: 2, guess: true, max: 10, n: 3 }),
     g1ThinkAct("🚚", "Truck Planner", g1Plan, { size: 5, rocks: 3, maxRep: 4, tpl: G1_TPL1, ask: G1_PLAN_ASK, n: 3 }),
     g1ThinkAct("🛠️", "Fix the Code", g1FixCode, { size: 4, rocks: 2, len: [4, 5], mode: "wrong", n: 3 }),
-    g1ThinkAct("🌉", "Bridge Challenge", bridge, { len: 11, extra: 2 }),
-    g1ThinkAct("🚰", "Water Pipes", pipes, { lv: [2, 3] }),
-    g1ThinkAct("🏠", "Who Lives Where", whoLives, { lv: [1, 1], n: 2 }),
+    g1ThinkAct("🌉", "Bridge Challenge", g1Bridge, { len: 11, extra: 2 }),
+    g1ThinkAct("🚰", "Water Pipes", g1Pipes, { lv: [2, 3] }),
+    g1ThinkAct("🏠", "Who Lives Where", g1Who, { lv: [1, 1], n: 2 }),
     g1ThinkAct("🛝", "Fair Test", g1Fair, { ask: ["h"], n: 3 }),
     g1ThinkAct("⚙️", "Gear Train", g1Gear, { gap: [2, 3], n: 4 }),
     g1ThinkAct("🔦", "Send a Signal", g1Signal, { kinds: ["light"], words: 3, len: 2, n: 3 }),
@@ -1218,9 +1318,9 @@ const G1_THINK = {
     g1ThinkAct("⛵", "Boat Load", g1Boat, { boats: 3, guess: true, max: 12, n: 3 }),
     g1ThinkAct("🚚", "Truck Planner", g1Plan, { size: 5, rocks: 4, maxRep: 4, tpl: G1_TPL2, ask: G1_PLAN_ASK, n: 3 }),
     g1ThinkAct("🛠️", "Fix the Code", g1FixCode, { size: 5, rocks: 4, len: [5, 6], mode: "missing", n: 3 }),
-    g1ThinkAct("🌉", "Bridge Challenge", bridge, { len: 13, extra: 3 }),
-    g1ThinkAct("🚰", "Water Pipes", pipes, { lv: [4, 5] }),
-    g1ThinkAct("🏠", "Who Lives Where", whoLives, { lv: [2, 2], n: 2 }),
+    g1ThinkAct("🌉", "Bridge Challenge", g1Bridge, { len: 13, extra: 3 }),
+    g1ThinkAct("🚰", "Water Pipes", g1Pipes, { lv: [4, 5] }),
+    g1ThinkAct("🏠", "Who Lives Where", g1Who, { lv: [2, 2], n: 2 }),
     g1ThinkAct("🛝", "Fair Test", g1Fair, { ask: ["s"], n: 3 }),
     g1ThinkAct("⚙️", "Gear Train", g1Gear, { gap: [4, 5], n: 4 }),
     g1ThinkAct("🥁", "Send a Signal", g1Signal, { kinds: ["light", "sound"], words: 4, len: 3, n: 3 }),
@@ -1234,9 +1334,9 @@ const G1_THINK = {
     g1ThinkAct("⛵", "Boat Load", g1Boat, { design: true, n: 3 }),
     g1ThinkAct("🚚", "Truck Planner", g1Plan, { size: 6, rocks: 4, maxRep: 6, cmds: ["F", "TL", "TR", "IF"], tpl: ["if", "if", G1_TPL2[0]], ask: "Plan the trip. The rock block turns the truck right when a rock is in the way. Use it inside Repeat.", n: 3 }),
     g1ThinkAct("🛠️", "Fix the Code", g1FixCode, { size: 5, rocks: 5, len: [6, 8], mode: "two", n: 3 }),
-    g1ThinkAct("🌉", "Bridge Challenge", bridge, { len: 15, extra: 4 }),
-    g1ThinkAct("🚰", "Water Pipes", pipes, { lv: [5, 6] }),
-    g1ThinkAct("🏠", "Who Lives Where", whoLives, { lv: [3, 4], n: 2 }),
+    g1ThinkAct("🌉", "Bridge Challenge", g1Bridge, { len: 15, extra: 4 }),
+    g1ThinkAct("🚰", "Water Pipes", g1Pipes, { lv: [5, 6] }),
+    g1ThinkAct("🏠", "Who Lives Where", g1Who, { lv: [3, 4], n: 2 }),
     g1ThinkAct("🛝", "Fair Test", g1Fair, { ask: ["h", "s"], pick: true, n: 4 }),
     g1ThinkAct("⚙️", "Gear Train", g1Gear, { gap: [3, 5], speed: true, n: 4 }),
     g1ThinkAct("🔦", "Send a Signal", g1Signal, { kinds: ["light", "sound"], words: 3, len: 2, design: true, n: 2 }),

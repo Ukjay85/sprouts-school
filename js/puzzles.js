@@ -161,8 +161,8 @@ function pipes(ctx, cfg) {
     do m.forEach((x, k) => { let t = x; range(0, rnd(0, 3)).forEach(() => t = turn(t)); m[k] = t; }); while (solved(flow()));
     const box = el("div", "pipes"), tiles = []; let busy = false;
     box.style.setProperty("--n", N);
-    const art = (mask, wet) => `<svg viewBox="0 0 40 40">${["M20 20V0", "M20 20H40", "M20 20V40", "M20 20H0"].filter((_, d) => mask & 1 << d).map(p => `<path d="${p}" stroke="#2b2350" stroke-width="17"/>`).join("")}${mask ? '<circle cx="20" cy="20" r="8.5" fill="#2b2350"/>' : ""}${["M20 20V0", "M20 20H40", "M20 20V40", "M20 20H0"].filter((_, d) => mask & 1 << d).map(p => `<path d="${p}" stroke="${wet ? "#5cbdf0" : "#c5ccd8"}" stroke-width="10"/>`).join("")}${mask ? `<circle cx="20" cy="20" r="5" fill="${wet ? "#5cbdf0" : "#c5ccd8"}"/>` : ""}</svg>`;
-    const tap = el("div", "pend", "🚰"), flower = el("div", "pend", "🌱");
+    const sk = ctx.skin || {}, art = sk.pipe || ((mask, wet) => `<svg viewBox="0 0 40 40">${["M20 20V0", "M20 20H40", "M20 20V40", "M20 20H0"].filter((_, d) => mask & 1 << d).map(p => `<path d="${p}" stroke="#2b2350" stroke-width="17"/>`).join("")}${mask ? '<circle cx="20" cy="20" r="8.5" fill="#2b2350"/>' : ""}${["M20 20V0", "M20 20H40", "M20 20V40", "M20 20H0"].filter((_, d) => mask & 1 << d).map(p => `<path d="${p}" stroke="${wet ? "#5cbdf0" : "#c5ccd8"}" stroke-width="10"/>`).join("")}${mask ? `<circle cx="20" cy="20" r="5" fill="${wet ? "#5cbdf0" : "#c5ccd8"}"/>` : ""}</svg>`);
+    const tap = el("div", "pend", sk.tap || "🚰"), flower = el("div", "pend", sk.sprout || "🌱");
     function draw() { const w = flow(); tiles.forEach((t, k) => { t.innerHTML = art(m[k], w.has(k)); }); tap.classList.toggle("wet", !!(m[y0 * N] & 8)); return w; }
     for (let y = 0; y < N; y++) {
       box.append(y === y0 ? tap : el("div", "pend"));
@@ -170,7 +170,7 @@ function pipes(ctx, cfg) {
         const k = y * N + x, t = btn("ptile" + (m[k] ? "" : " none"), "", () => {
           if (busy || !m[k]) return;
           m[k] = turn(m[k]); sfx.pop();
-          if (solved(draw())) { busy = true; flower.textContent = "🌻"; flower.classList.add("wet", "grow"); sfx.good(); say("The water made it. The flower can drink!"); puzUp("pipes", lvl, hi); r++; ctx.later(round, 2100); }
+          if (solved(draw())) { busy = true; flower.innerHTML = sk.flower || "🌻"; flower.classList.add("wet", "grow"); sfx.good(); say("The water made it. The flower can drink!"); puzUp("pipes", lvl, hi); r++; ctx.later(round, 2100); }
         }, "Pipe");
         tiles[k] = t; box.append(t);
       }
@@ -208,13 +208,13 @@ function whoLives(ctx, cfg) {
       for (let i = clues.length - 1; i >= 0; i--) { const rest = clues.filter((_, j) => j !== i); if (fits(rest) === 1) clues = rest; }
       if (clues.length >= 2 && clues.length <= N + 2) break;
     }
-    const nm = a => pets[a][0], hs = h => houses[h][0], chip = h => `<i class="hc" style="background:${houses[h][1]}"></i>`;
+    const sk = ctx.skin || {}, face = a => sk.pet ? sk.pet(pets[a][0]) : pets[a][1], nm = a => pets[a][0], hs = h => houses[h][0], chip = h => `<i class="hc" style="background:${houses[h][1]}"></i>`;
     const text = c => c.t === "in" ? `The ${nm(c.a)} lives in the ${hs(c.h)} house.` : c.t === "not" ? `The ${nm(c.a)} does not live in the ${hs(c.h)} house.` : c.t === "next" ? `The ${nm(c.a)} lives next to the ${nm(c.b)}.` : c.t === "left" ? `The ${nm(c.a)} lives somewhere to the left of the ${nm(c.b)}.` : `The ${nm(c.a)} lives in a house at one end.`;
-    const icon = c => pets[c.a][1] + (c.t === "in" ? ` ➡️ ${chip(c.h)}` : c.t === "not" ? ` 🚫 ${chip(c.h)}` : c.t === "next" ? ` ↔️ ${pets[c.b][1]}` : c.t === "left" ? ` ⬅️ ${pets[c.b][1]}` : " ⇤ ⇥");
+    const icon = c => face(c.a) + (c.t === "in" ? ` ➡️ ${chip(c.h)}` : c.t === "not" ? ` 🚫 ${chip(c.h)}` : c.t === "next" ? ` ↔️ ${face(c.b)}` : c.t === "left" ? ` ⬅️ ${face(c.b)}` : " ⇤ ⇥");
     const list = el("div", "clues"), street = el("div", "street"), tray = el("div", "row wtray"), at = Array(N).fill(-1); let held = -1, busy = false;
     const cl = clues.map(c => { const b = btn("clue", `<span class="ci">${icon(c)}</span><span>${text(c)}</span>`, () => say(text(c)), "Hear this clue"); list.append(b); return b; });
     const hb = houses.map(([name, col], h) => {
-      const b = btn("house", '<i class="roof"></i><span class="who"></span>', () => {
+      const b = btn("house", (sk.house || '<i class="roof"></i>') + '<span class="who"></span>', () => {
         if (busy) return;
         if (held < 0) { if (at[h] >= 0) { at[h] = -1; sfx.soft(); draw(); } return; }
         const from = at.indexOf(held); if (from >= 0) at[from] = -1;
@@ -222,8 +222,8 @@ function whoLives(ctx, cfg) {
       }, name + " house");
       b.style.setProperty("--c", col); street.append(b); return b;
     });
-    const tb = pets.map(([name, pic], a) => { const b = btn("scell pick", pic, () => { if (busy) return; held = held === a ? -1 : a; draw(); }, name); tray.append(b); return b; });
-    function draw() { hb.forEach((b, h) => { b.querySelector(".who").textContent = at[h] < 0 ? "" : pets[at[h]][1]; }); tb.forEach((b, a) => { b.classList.toggle("sel", held === a); b.classList.toggle("used", at.includes(a) && held !== a); }); cl.forEach(b => b.classList.remove("bad")); }
+    const tb = pets.map(([name], a) => { const b = btn("scell pick", face(a), () => { if (busy) return; held = held === a ? -1 : a; draw(); }, name); tray.append(b); return b; });
+    function draw() { hb.forEach((b, h) => { b.querySelector(".who").innerHTML = at[h] < 0 ? "" : face(at[h]); }); tb.forEach((b, a) => { b.classList.toggle("sel", held === a); b.classList.toggle("used", at.includes(a) && held !== a); }); cl.forEach(b => b.classList.remove("bad")); }
     function check() {
       if (at.includes(-1)) return;
       const p = []; at.forEach((a, h) => p[a] = h);
