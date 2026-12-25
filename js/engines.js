@@ -614,6 +614,17 @@ const MAZE_PALS = [
 ];
 /* vehicles in a maze are drawn from above, so they can point whichever way they drive */
 const MAZE_RIDES = { "🚗": ["#e5484d", "car"], "🚚": ["#ee8420", "truck"], "🚒": ["#e5484d", "fire"], "🚂": ["#2f8a43", "train"], "🚜": ["#ffcb2b", "digger"], "🚌": ["#ffcb2b", "bus"], "🚓": ["#3f86e0", "car"], "🚕": ["#ffcb2b", "car"], "🚙": ["#3f86e0", "car"] };
+/* the fire station at the end of a fire truck maze: red brick, a wide roll-up door, a flat roof with a light */
+function mazeStation(g, x, y, q) {
+  const u = q * .0114, rr = (a, b, w, h, r, fill) => { g.beginPath(); g.roundRect(a * u, b * u, w * u, h * u, r * u); g.fillStyle = fill; g.fill(); g.stroke(); };
+  g.save(); g.translate(x, y + q * .02); g.lineJoin = "round"; g.strokeStyle = "#2b2350"; g.lineWidth = Math.max(1.6, q * .04);
+  rr(-5, -36, 10, 10, 3, "#ffd21f");
+  rr(-34, -18, 68, 50, 3, "#e5484d"); rr(-38, -27, 76, 11, 3, "#b52f35");
+  rr(-23, -8, 46, 40, 2, "#f4f6fa");
+  g.lineWidth = Math.max(1, q * .022); g.strokeStyle = "#8f97a6"; g.beginPath(); [9, 17, 25].forEach(b => { g.moveTo(-21 * u, b * u); g.lineTo(21 * u, b * u); }); g.stroke();
+  g.strokeStyle = "#2b2350"; [-16, -4.5, 7].forEach(a => rr(a, -4, 9, 8, 1.5, "#8fd0f7"));
+  g.restore();
+}
 function mazeRide(g, x, y, q, ang, [col, kind]) {
   const rr = (a, b, w, h, r, fill) => { g.beginPath(); g.roundRect(a, b, w, h, r); g.fillStyle = fill; g.fill(); g.stroke(); };
   g.save(); g.translate(x, y); g.rotate(ang); g.lineWidth = Math.max(2, q * .045); g.strokeStyle = "#2b2350"; g.lineJoin = "round";
@@ -666,7 +677,7 @@ function maze(ctx, cfg) {
       g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#000";
       g.font = `${q * .46}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`; stars.forEach(k => g.fillText("⭐", ...mid(k)));
       g.font = `${q * .6}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`;
-      g.fillText(home, ...mid(S * S - 1));
+      if (who === "🚒" && /station/.test(line)) mazeStation(g, ...mid(S * S - 1), q); else g.fillText(home, ...mid(S * S - 1));
       if (MAZE_RIDES[who]) mazeRide(g, ...mid(path[path.length - 1]), q, head, MAZE_RIDES[who]); else g.fillText(who, ...mid(path[path.length - 1]));
     }
     function go(k) {
