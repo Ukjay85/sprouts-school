@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* sideways phones: show the tablet layout, shrunk to fit */(function(){var m=document.querySelector('meta[name=viewport]'),S=window.screen,mq=matchMedia('(orientation: landscape)'),t;function fit(){var a=Math.min(S.width,S.height),b=Math.max(S.width,S.height),c=navigator.maxTouchPoints>0&&mq.matches&&a<=500?'width='+Math.round(660*b/a):'width=device-width, initial-scale=1';if(m.content!==c)m.content=c}function soon(){clearTimeout(t);t=setTimeout(fit,120)}fit();mq.addEventListener?mq.addEventListener('change',soon):mq.addListener(soon);addEventListener('orientationchange',soon);addEventListener('resize',soon)})();</script>
 <title>Sprout&#39;s School</title>
 <meta name="claude:search" content="Sprout&#39;s School is a colorful preschool learning app for ages 2 to 7. A child picks an age and chooses Montessori-style lessons and games from classroom shelves: letters, numbers, science, coloring books, matching, memory, mazes and a lined writing pad for tracing print and cursive letters. Also known as an early learning app, kindergarten games or toddler learning games.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">

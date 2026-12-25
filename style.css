@@ -2630,3 +2630,10 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
   .g1x-rods { padding: 8px 8px 10px; gap: 8px !important; }
   .g1x-who .clue .ci { min-width: 4.6em; }
 }
+
+/* ---- short sideways screens (phones showing the shrunk tablet layout) ---- */
+@media (orientation: landscape) and (max-height: 700px) {
+  .play.dock.g-painting .stage { gap: 8px; padding-bottom: 4px; }
+  .play.dock.g-spotDiff .stage { gap: 10px; }
+  .play.dock.g-spotDiff .spwrap { zoom: .86; }
+}
