@@ -650,8 +650,12 @@ function maze(ctx, cfg) {
     cv.tabIndex = 0; cv.setAttribute("aria-label", "Maze. Use arrow keys or drag.");
     let path = [0], won = false, told = 0, head = 0;
     const [who, home, line] = r ? pals[(r - 1) % pals.length] : [...cfg.pics, cfg.say], mid = k => [(k % S + .5) * q, ((k / S | 0) + .5) * q];
-    /* star mazes: pick up every star before going home */
-    const stars = new Set(sample(range(1, S * S - 2), cfg.stars || 0));
+    /* star mazes: pick up every star before going home. The stars sit on the way from the start to the end,
+       so nobody has to go past the end or turn back to fetch one */
+    const from = new Map([[0, -1]]), todo = [0];
+    while (todo.length) { const c = todo.shift(); open[c].forEach(k => { if (!from.has(k)) { from.set(k, c); todo.push(k); } }); }
+    const way = []; for (let k = from.get(S * S - 1); k > 0; k = from.get(k)) way.push(k);
+    const stars = new Set(sample(way, Math.min(cfg.stars || 0, way.length)));
     function draw() {
       g.clearRect(0, 0, W, W);
       g.lineWidth = q * .34; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#ffd34d";
