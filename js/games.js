@@ -322,20 +322,22 @@ function stove(ctx, cfg) {
     let phase = 0, lvl = 0, prog = 0, stirred = !cfg.stir, waitStir = false, nag = 0;
     top.append(pan); top.dataset.heat = 0; knobs.append(knob);
     const pills = HEAT.map((h, i) => { const b = btn("pill cheat", `<i style="background:${HEAT_DOT[i]}"></i>${h[0].toUpperCase() + h.slice(1)}`, () => setHeat(i), h); knobs.append(b); return b; });
+    /* in the first cooking games the pan pulses whenever it is the thing to tap */
+    const tapMe = on => pan.classList.toggle("tap", !!cfg.hint && on);
     const mark = () => { pills.forEach((b, i) => { b.classList.toggle("picked", i === lvl); b.classList.toggle("hint", !!cfg.hint && ((phase === 1 && i === target) || (phase === 4 && i === 0))); }); knob.style.transform = `rotate(${lvl * 70 - 105}deg)`; top.dataset.heat = lvl; };
     function setHeat(i) {
       if (phase === 0) { wrong(pan); return say("Put the pan on the burner first."); }
       if (phase === 5) return;
       lvl = i; sfx.pop();
       if (phase === 1 && i === target) { phase = 2; ctx.prompt(cfg.free ? `The burner is hot. Pick ${want} things to cook.` : `Let's make ${name}. Add ${listOf(need)}.`); }
-      else if (phase === 4 && i === 0) { phase = 5; plate.classList.add("show"); ctx.prompt("The stove is off. Tap the pan to serve the food."); }
+      else if (phase === 4 && i === 0) { phase = 5; plate.classList.add("show"); tapMe(true); ctx.prompt("The stove is off. Tap the pan to serve the food."); }
       mark();
     }
     function onPan() {
-      if (phase === 0) { phase = 1; pan.classList.add("on"); sfx.soft(); ctx.prompt(`Turn the knob to ${HEAT[target]}.`); return mark(); }
-      if (phase === 3 && waitStir) { waitStir = false; stirred = true; sfx.pop(); mix.querySelectorAll(".pw").forEach(scatter); pan.classList.add("stir"); ctx.later(() => pan.classList.remove("stir"), 600); return ctx.prompt("Sizzle! Watch it cook."); }
+      if (phase === 0) { phase = 1; tapMe(false); pan.classList.add("on"); sfx.soft(); ctx.prompt(`Turn the knob to ${HEAT[target]}.`); return mark(); }
+      if (phase === 3 && waitStir) { waitStir = false; stirred = true; tapMe(false); sfx.pop(); mix.querySelectorAll(".pw").forEach(scatter); pan.classList.add("stir"); ctx.later(() => pan.classList.remove("stir"), 600); return ctx.prompt("Sizzle! Watch it cook."); }
       if (phase === 5) {
-        phase = 6; plate.append(mix); food.className = "cfood"; sfx.good(); r++;
+        phase = 6; tapMe(false); plate.append(mix); food.className = "cfood"; sfx.good(); r++;
         say(cfg.free ? "Yum! Your own recipe!" : `Yum! ${name[0].toUpperCase() + name.slice(1)}!`);
         return void ctx.later(round, 2400);
       }
@@ -344,7 +346,7 @@ function stove(ctx, cfg) {
     function tick() {
       if (!ctx.alive() || phase !== 3) return;
       if (!waitStir) prog += lvl / target * 100 / (cfg.secs || 5000);
-      if (!stirred && !waitStir && prog >= .5) { waitStir = true; sfx.soft(); ctx.prompt("Give it a stir! Tap the pan."); }
+      if (!stirred && !waitStir && prog >= .5) { waitStir = true; tapMe(true); sfx.soft(); ctx.prompt("Give it a stir! Tap the pan."); }
       food.classList.toggle("sizz", lvl > 0 && !waitStir); food.classList.toggle("cooked", prog >= .6);
       bar.style.width = Math.min(100, prog * 100) + "%";
       if (prog >= 1) { phase = 4; food.classList.remove("sizz"); sfx.good(); ctx.prompt("It is cooked! Turn the stove off."); return mark(); }
@@ -364,6 +366,7 @@ function stove(ctx, cfg) {
     });
     mark();
     ctx.stage.replaceChildren(card, top, knobs, shelf);
+    tapMe(true);
     ctx.prompt("Put the pan on the burner. Tap the pan.");
   })();
 }
