@@ -113,7 +113,7 @@ const NUMBER_KEYS = {
   flower: [["sky blue", 30, 30], "green", ["light green", 100, 166], "light green", "light green", ...range(0, 5).map(k => ["pink", 100 + 40 * Math.cos(k * Math.PI / 3), 70 + 40 * Math.sin(k * Math.PI / 3), 9]), "yellow"],
   car: [["sky blue", 40, 40], "yellow", "gray", ["red", 100, 124], "teal", "teal", "yellow", ["black", 56, 130, 7], "gray", ["black", 146, 130, 7], "gray"],
   house: [["sky blue", 30, 30], "yellow", "green", ["brown", 134, 60, 8], ["peach", 70, 158], "red", "brown", "teal", "teal"],
-  sailboat: [["sky blue", 150, 30], "yellow", "blue", "red", "brown", ["orange", 124, 100], ["orange", 80, 102]]
+  sailboat: [["sky blue", 150, 30], "yellow", "red", "blue", "brown", ["orange", 124, 100], ["orange", 80, 102], "red"]
 };
 function sumFor(n) {
   if (Math.random() < .5) { const a = rnd(0, n); return `${a}+${n - a}`; }

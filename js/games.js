@@ -434,7 +434,7 @@ function pizza(ctx, cfg) {
       phase = 2; shelf.classList.remove("wait");
       ctx.prompt(cfg.free ? "Pick your toppings. Then turn the oven on." : cfg.count ? "Put on the toppings from the card. Count them out!" : "Put on the toppings from the card.");
     }
-    svg.onpointerdown = ev => { if (phase < 2) { down = true; svg.setPointerCapture(ev.pointerId); rub(ev); } else if (phase === 4) slideIn(); else if (phase === 7) { cutFrom = spot(ev); svg.setPointerCapture(ev.pointerId); roll(ev); } };
+    svg.onpointerdown = ev => { if (phase < 2) { down = true; svg.setPointerCapture(ev.pointerId); rub(ev); } else if (phase === 4) slideIn(); else if (phase === 6) tapOven(); else if (phase === 7) { cutFrom = spot(ev); svg.setPointerCapture(ev.pointerId); roll(ev); } };
     svg.onpointermove = ev => { rub(ev); roll(ev); }; svg.onpointerup = svg.onpointercancel = () => { down = false; cutFrom = null; };
     /* the last step: roll the pizza wheel across to cut the slices */
     let cutFrom = null, wheel = null, guides = [], slices = 4;
