@@ -32,7 +32,7 @@ function shapePuzzle(ctx, cfg) {
     const slots = parts.map(p => { const s = el("div", "pzslot", pzSvg(p, true)); s.style.cssText = `left:${p.x * k}px;top:${p.y * k}px;width:${p.w * k}px;height:${p.h * k}px`; fig.append(s); return { p, s, full: false }; });
     shuffle(parts.slice()).forEach(p => {
       const d = el("div", "pzpiece popin", pzSvg(p));
-      d.style.width = p.w * k + "px"; d.style.height = p.h * k + "px";
+      d.style.width = p.w * k + "px"; d.style.height = p.h * k + "px"; if (Math.min(p.w, p.h) * k < 40) d.classList.add("thin");
       let sx, sy;
       d.onpointerdown = ev => { sx = ev.clientX; sy = ev.clientY; d.setPointerCapture(ev.pointerId); d.classList.remove("popin"); d.style.zIndex = 5; };
       d.onpointermove = ev => { if (sx !== undefined) d.style.transform = `translate(${ev.clientX - sx}px,${ev.clientY - sy}px)`; };
@@ -263,7 +263,7 @@ addTo(7, A("play", "🧺", "Fast Catch", catcher, { goal: mathBubble, n: 10, sec
 
 /* ---- washing the dishes, and putting them away ---- */
 const DISH_AWAY = basket("Put the clean dishes away. Where does it go?", [["d", "🍽️", "Plates and bowls"], ["c", "🥛", "Cups"], ["s", "🥄", "Spoons and forks"]],
-  [["🍽️", "plate", "d"], ["🥣", "bowl", "d"], ["🍲", "pot", "d"], ["🥛", "glass", "c"], ["☕", "mug", "c"], ["🍵", "tea cup", "c"], ["🥤", "cup", "c"], ["🥄", "spoon", "s"], ["🍴", "fork", "s"], ["🥢", "chopsticks", "s"]]);
+  [["🍽️", "plate", "d"], ["🥣", "bowl", "d"], ["🥛", "glass", "c"], ["☕", "mug", "c"], ["🍵", "tea cup", "c"], ["🥤", "cup", "c"], ["🥄", "spoon", "s"], ["🍴", "fork", "s"], ["🥢", "chopsticks", "s"]]);
 addTo(2, A("kitchen", "🍽️", "Wash the Dishes", truckWash, { dishes: true, n: 2 }));
 addTo(3, A("kitchen", "🥣", "Wash More Dishes", truckWash, { dishes: true, n: 3 }));
 addTo(4, A("kitchen", "🧽", "Wash and Dry the Dishes", truckWash, { dishes: true, dry: true, n: 3 }), A("kitchen", "🥄", "Put Away the Dishes", sorting, DISH_AWAY));

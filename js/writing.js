@@ -83,6 +83,8 @@ function writingPad(ctx, cfg = {}) {
     letters.className = "letters" + (PADS[set].cur ? " cur" : "");
     letters.replaceChildren(...(set === "name" ? [nameBox] : PADS[set].list.map((t, i) => btn("", t, () => { idx = i; fresh(); }, LINE_NAMES[t]))));
   }
+  const more = () => letters.classList.toggle("more", letters.scrollWidth - letters.clientWidth - letters.scrollLeft > 6);
+  letters.addEventListener("scroll", more);
   function speak() {
     const t = text();
     if (set === "lines") return ctx.prompt(`Trace the lines: ${LINE_NAMES[t]}.`);
@@ -94,6 +96,9 @@ function writingPad(ctx, cfg = {}) {
   function fresh(talk = true) {
     ink = []; animating++;
     [...letters.children].forEach((b, i) => b.classList?.toggle("on", set !== "name" && i === idx));
+    const on = set !== "name" && letters.children[idx];
+    if (on) letters.scrollLeft = on.offsetLeft - letters.offsetLeft - (letters.clientWidth - on.offsetWidth) / 2;
+    more();
     layout(); if (talk) speak();
   }
 
@@ -115,17 +120,24 @@ function writingPad(ctx, cfg = {}) {
     }
     const room = W - left - 14;
     if (w > room) { const k = room / w; U *= k; w *= k; if (curs) { cs *= k; font = `${cs}px ${CURSIVE}`; } }
-    const rowH = 196 * U; H = rowH * 3 + 16 * U;
+    /* fit the page on the screen: shrink a little, and drop to two rows before the letters get small */
+    cv.style.height = "3000px";
+    const top = pad.getBoundingClientRect().top + scrollY, rest = Math.max(0, document.documentElement.scrollHeight - top - pad.offsetHeight);
+    const fit = n => (innerHeight - top - 34 - rest - 10) / (196 * n + 16);
+    rows = fit(3) < U * .8 ? 2 : 3;
+    const kf = Math.min(1, Math.max(fit(rows) / U, .6));
+    if (kf < 1) { U *= kf; w *= kf; if (curs) { cs *= kf; font = `${cs}px ${CURSIVE}`; } }
+    const rowH = 196 * U; H = rowH * rows + 16 * U;
     [cv, layer].forEach(c => { c.width = W * dpr; c.height = H * dpr; });
     cv.style.height = H + "px";
     g.setTransform(dpr, 0, 0, dpr, 0, 0); ig.setTransform(dpr, 0, 0, dpr, 0, 0);
     const gapped = w + 30 * U, per = Math.max(1, Math.floor((room + 30 * U) / gapped));
     guides = [];
-    for (let r = 0; r < 3; r++) for (let i = 0; i < (r === 2 ? 1 : per); i++) guides.push({ x: left + 8 + i * gapped, y: 30 * U + r * rowH, r, first: i === 0, t, w, font });
+    for (let r = 0; r < rows; r++) for (let i = 0; i < (r === rows - 1 ? 1 : per); i++) guides.push({ x: left + 8 + i * gapped, y: 30 * U + r * rowH, r: rows === 2 && r ? 2 : r, first: i === 0, t, w, font });
     guides.forEach(gd => { gd.pts = curs ? inkPoints(gd) : strokePoints(gd); });
     left0 = left; draw();
   }
-  let left0 = 60;
+  let left0 = 60, rows = 3;
   function eachStroke(gd, fn) {
     let x = gd.x, n = 0;
     for (const c of gd.t) { if (c === " ") { x += 40 * U; continue; } STROKES[c].slice(1).forEach(d => fn(d, x, n++)); x += (STROKES[c][0] + 12) * U; }
@@ -146,7 +158,7 @@ function writingPad(ctx, cfg = {}) {
 
   function lines() {
     g.clearRect(0, 0, W, H);
-    for (let r = 0; r < 3; r++) {
+    for (let r = 0; r < rows; r++) {
       const y = 30 * U + r * 196 * U;
       g.lineWidth = 2; g.setLineDash([]); g.strokeStyle = "#6bb4ea";
       [0, 100].forEach(k => { g.beginPath(); g.moveTo(0, y + k * U); g.lineTo(W, y + k * U); g.stroke(); });

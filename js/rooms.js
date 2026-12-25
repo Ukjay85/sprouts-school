@@ -59,8 +59,8 @@ const MONEY = [card("🌎", "planet", "Land and sea together make our planet, Ea
 /* ---------- question makers ---------- */
 const many = (e, n) => Array(n).fill(e).join("");
 const dotQ = max => ({ make: () => { const n = rnd(1, max), e = pick(FOOD); return { say: "How many do you see? Tap the same number of dots.", show: many(e, n), opts: shuffle(range(1, max)).map(k => ({ html: `<span class="dotopt">${many("<i></i>", k)}</span>`, ok: k === n, label: String(k) })), yes: `${n}!` }; } });
-const countQ = max => ({ make: () => { const n = rnd(1, max), e = pick(FOOD); return { say: "How many do you see?", show: many(e, n), opts: numbersNear(n, 3, 1), yes: `${n}!` }; } });
-const shadowQ = n => ({ make: () => { const s = sample(CRITTERS.concat(FOOD), n), r = s[0]; return { say: "Who does this shadow belong to?", show: `<span class="dark">${r}</span>`, opts: choices(r, s, n, x => ({ html: x })) }; } });
+const countQ = max => ({ make: () => { const n = rnd(1, max), e = pick(FOOD); return { say: "How many do you see?", show: many(e, n), opts: numbersNear(n, 3, 1, max), yes: `${n}!` }; } });
+const shadowQ = n => ({ make: () => { const s = sample(CRITTERS.concat(FOOD), n), r = s[0]; return { say: "What made this shadow?", show: `<span class="dark">${r}</span>`, opts: choices(r, s, n, x => ({ html: x })) }; } });
 const oddQ = groups => ({ make: () => { const [a, b] = sample(groups, 2), odd = pick(b), g = sample(a, 3); return { say: "Which one does not belong?", opts: choices(odd, [odd, ...g], 4, x => ({ html: x })) }; } });
 const ODD_EASY = [[..."🐶🐱🐰🐻"], [..."🍎🍌🍓🍇"], [..."🚗🚌🚂🚜"], [..."🌸🌻🌷🌹"]];
 const ODD_HARD = [[..."🐟🐙🐳🦀"], [..."🐦🦋🐝🦆"], [..."🐘🦒🦓🦏"], [..."🎻🥁🎺🎸"], [..."🔨🪚🔧🪛"]];

@@ -65,9 +65,9 @@ function lesson(ctx, cfg) {
 function choices(right, pool, n, view) {
   return shuffle([right, ...sample(pool.filter(x => x !== right), n - 1)]).map(x => ({ ...view(x), ok: x === right }));
 }
-function numbersNear(n, count = 3, min = 0) {
+function numbersNear(n, count = 3, min = 0, max = Infinity) {
   const s = new Set([n]);
-  while (s.size < count) { const k = n + rnd(-3, 3); if (k >= min) s.add(k); }
+  while (s.size < count) { const k = n + rnd(-3, 3); if (k >= min && k <= max) s.add(k); }
   return shuffle([...s]).map(k => ({ html: String(k), ok: k === n }));
 }
 
@@ -656,7 +656,7 @@ function maze(ctx, cfg) {
       const [a, b] = pick(nb), k = b * S + a;
       open[c].add(k); open[k].add(c); seen.add(k); st.push(k);
     }
-    const W = Math.min(640, (ctx.stage.clientWidth || innerWidth) - 40, Math.max(280, innerHeight - 200)), cv = el("canvas", "board"), g = cv.getContext("2d"), q = W / S, dpr = devicePixelRatio || 1;
+    const W = Math.min(640, (ctx.stage.clientWidth || innerWidth) - 40, Math.max(280, innerHeight - 206)), cv = el("canvas", "board"), g = cv.getContext("2d"), q = W / S, dpr = devicePixelRatio || 1;
     cv.width = cv.height = W * dpr; cv.style.width = cv.style.height = W + "px"; g.scale(dpr, dpr);
     cv.tabIndex = 0; cv.setAttribute("aria-label", "Maze. Use arrow keys or drag.");
     let path = [0], won = false, told = 0, head = 0;
@@ -812,7 +812,7 @@ function dotToDot(ctx, cfg) {
 
 /* ---- painting ---- */
 function painting(ctx) {
-  const W = Math.min(900, innerWidth - 36), H = Math.max(300, Math.min(480, innerHeight - 330)), cv = el("canvas", "board"), g = cv.getContext("2d"), dpr = devicePixelRatio || 1;
+  const W = Math.min(900, innerWidth - 36), H = Math.max(300, Math.min(480, innerHeight - (ctx.age <= 4 ? 372 : 330))), cv = el("canvas", "board"), g = cv.getContext("2d"), dpr = devicePixelRatio || 1;
   cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; g.scale(dpr, dpr);
   let col = COLORS.red, stamp = null, last = null;
   const at = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height]; };
