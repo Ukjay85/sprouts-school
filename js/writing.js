@@ -224,7 +224,8 @@ function writingPad(ctx, cfg = {}) {
   function pageLabel() {
     const t = text();
     return { lines: "Lines: " + LINE_NAMES[t], upper: "Big " + t, lower: "Little " + t, num: "Number " + t, words: "Word: " + t,
-      cupper: "Cursive big " + t, clower: "Cursive little " + t, cwords: "Cursive word: " + t, name: "My name" }[set];
+      cupper: "Cursive big " + t, clower: "Cursive little " + t, cwords: "Cursive word: " + t, name: "My name" }[set]
+      || (/^g1w/.test(set) ? "Word: " + t : /^g1s/.test(set) ? "Sentence: " + t : /^g1n/.test(set) ? "Number " + t : "My writing");
   }
   async function savePage() {
     if (!ink.length) { sfx.soft(); return say("Write something first. Then save it."); }

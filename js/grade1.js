@@ -129,7 +129,7 @@ function g1Grid(ctx, cfg) {
     }
     function finish() {
       if (done) return; done = true; sfx.good(); burst(board); board.classList.add("won");
-      say(`You made a ${name}!`);
+      say(`You made ${/^[aeiou]/.test(name) ? "an" : "a"} ${name}!`);
       r++; ctx.later(round, 2300);
     }
     ctx.stage.replaceChildren(wrap, pal);

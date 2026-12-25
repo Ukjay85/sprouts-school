@@ -98,7 +98,7 @@ function quiz(ctx, cfg) {
           locked = true; b.classList.add("right"); sfx.good(); burst(b);
           if (q.flash) showEl.innerHTML = q.show;
           if (q.yes) say(q.yes);
-          i++; ctx.later(next, q.yes ? 2100 : 900);
+          i++; ctx.later(next, q.yes ? Math.max(2100, 600 + q.yes.length * 62) : 900);   /* long enough to hear the whole reason */
         } else { b.classList.add("no"); sfx.soft(); say(q.hint || (q.flash ? "Look again." : "Try another one.")); glimpse(); }
       }, o.label);
       row.append(b);
