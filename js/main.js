@@ -4,7 +4,7 @@
 function home() {
   const h = el("div", "home");
   h.innerHTML = '<span class="cloud" style="top:4%;left:4%">☁️</span><span class="cloud" style="top:11%;right:9%;animation-delay:-8s">☁️</span><header><h1>Sprout&#39;s School</h1><p>How old are you?</p></header>';
-  const g = el("div", "garden two");
+  const g = el("div", "garden " + (GROUPS.length > 2 ? "three" : "two"));
   GROUPS.forEach(gr => {
     const b = btn("plant", `<span class="art">${gr.plant}</span><span class="age wide">${gr.label}</span>`, () => { sfx.pop(); room(gr); }, `Ages ${gr.say}`);
     b.style.cssText = `--c:${gr.color};--g:${gr.g}`;
@@ -24,10 +24,19 @@ function home() {
 
 /* Young children do best with short sessions, so we suggest a break. */
 const breakAfter = () => ([10, 20, 30].includes(store.breakMin) ? store.breakMin : 20) * 60 * 1000;
-let sessionStart = Date.now();
+/* Only time spent really playing counts. Each touch adds the time since the last one,
+   unless the tablet sat untouched: a pause of over a minute is not play, and after
+   five quiet minutes the count starts again (that was a break already). */
+let played = 0, lastTouch = Date.now();
+addEventListener("pointerdown", () => {
+  const gap = Date.now() - lastTouch;
+  lastTouch = Date.now();
+  if (gap > 5 * 60 * 1000) played = 0; else if (gap < 60 * 1000) played += gap;
+}, true);
 function maybeBreak() {
-  if (!store.breaks || Date.now() - sessionStart < breakAfter()) return false;
-  sessionStart = Date.now();
+  if (Date.now() - lastTouch > 5 * 60 * 1000) played = 0;
+  if (!store.breaks || played < breakAfter()) return false;
+  played = 0;
   const v = el("div", "veil"), p = el("div", "panel"), idea = pick(Object.values(HOME_IDEAS));
   p.append(el("h2", "", "Time for a break!"), el("div", "sticker", "🌳"), el("p", "", "You have played for a while. Let's rest our eyes and play with real things."),
     el("p", "", `<b>Try this together:</b> ${idea}`), btn("pill go", "OK", () => v.remove()));
@@ -41,8 +50,11 @@ function maybeBreak() {
 const SAME_AT_EVERY_LEVEL = new Set(["Xylophone", "Color Lab", "Recycling Helper", "Life Cycles", "Rhyme Time"]);
 const GROUPS = [
   { label: "2–4", say: "2 to 4", plant: "🌱", color: "#dd8f00", ages: [2, 3, 4], g: 2 },
-  { label: "5–7", say: "5 to 7", plant: "🌻", color: "#7a52c7", ages: [5, 6, 7], g: 5 }
-].map(gr => {
+  { label: "5–7", say: "5 to 7", plant: "🌻", color: "#7a52c7", ages: [5, 6, 7], g: 5 },
+  /* first grade: three levels (blossom, green apple, red apple), kept as "ages" 8, 9 and 10 inside the app */
+  { label: "7–8", say: "7 to 8", plant: "🍎", color: "#12908a", ages: [8, 9, 10], g: 6, g1: true, title: "Sprout's Orchard",
+    order: ["read", "write", "math1", "sci", "think", "art", "play", "kitchen", "puzzle"] }
+].filter(gr => gr.ages.every(age => AGES.some(x => x.age === age))).map(gr => {
   const seen = new Set(), names = new Set();
   gr.acts = [];
   gr.ages.forEach((age, i) => {
@@ -61,12 +73,12 @@ const GROUPS = [
    choices on a page. Ages 5 to 7: a little town, and a path of activities inside
    each building. */
 const areaOf = k => { const [t, color] = AREAS[k], i = t.indexOf(" "); return { k, icon: t.slice(0, i), title: t.slice(i + 1), color }; };
-const areasIn = gr => Object.keys(AREAS).filter(k => gr.acts.some(x => x.act.area === k)).map(areaOf);
+const areasIn = gr => (gr.order || Object.keys(AREAS)).filter(k => gr.acts.some(x => x.act.area === k)).map(areaOf);
 const isDone = x => !!store.done[x.a.age + ":" + x.act.name];
 const starChip = () => store.stickersOn ? [el("span", "starcount", `⭐ ${store.stars}`)] : [];
 function room(gr) {
   (gr.ages[0] < 5 ? bookHome : town)(gr);
-  if (!maybeBreak()) say("What would you like to do?");
+  if (!maybeBreak() && !gr.g1) say("What would you like to do?");
 }
 
 function bookHome(gr) {
@@ -118,8 +130,8 @@ function bookTiles(gr, k) {
 }
 
 function town(gr) {
-  const r = el("div", "tw"), head = el("div", "bkhead"), rows = el("div", "twrows"), road = el("div", "twroad");
-  head.append(btn("round", "🏠", home, "Home"), el("h1", "", "Sprout's Town"), ...starChip());
+  const r = el("div", "tw" + (gr.g1 ? " g1" : "")), head = el("div", "bkhead"), rows = el("div", "twrows"), road = el("div", "twroad");
+  head.append(btn("round", "🏠", home, "Home"), el("h1", "", gr.title || "Sprout's Town"), ...starChip());
   areasIn(gr).forEach(A => {
     const left = gr.acts.filter(x => x.act.area === A.k), got = left.filter(isDone).length;
     const b = btn("twb", `<span class="roof"></span><span class="wall"><span class="ic">${A.icon}</span></span><span class="nm">${A.title}</span><span class="ct">⭐ ${got} / ${left.length}</span>`, () => { sfx.pop(); trail(gr, A.k); }, A.title);

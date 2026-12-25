@@ -3,7 +3,9 @@
 
 const AREAS = {
   life: ["🧺 Everyday Skills", "#f0a030"], kitchen: ["🍳 Kitchen", "#e2603a"], puzzle: ["🧩 Puzzles", "#4f67d8"], sense: ["🌈 Senses", "#f06a9b"], lang: ["🔤 Letters & Words", "#3f86e0"],
-  math: ["🔢 Numbers", "#e8574a"], stem: ["🔬 Science & Building", "#35a564"], art: ["🎨 Coloring & Art", "#1fa6a0"], play: ["🎈 Games", "#8d5bd0"]
+  math: ["🔢 Numbers", "#e8574a"], stem: ["🔬 Science & Building", "#35a564"], art: ["🎨 Coloring & Art", "#1fa6a0"], play: ["🎈 Games", "#8d5bd0"],
+  /* shelves of the 7–8 room (first grade) */
+  read: ["📖 Reading", "#2f6fd6"], write: ["✏️ Writing", "#b96a24"], math1: ["🔢 Math", "#d3453a"], sci: ["🔬 Science", "#2c9957"], think: ["🧠 Thinking", "#7449c2"]
 };
 /* Real-world versions of each shelf, shown to grown-ups and at break time. */
 const HOME_IDEAS = {
@@ -15,7 +17,12 @@ const HOME_IDEAS = {
   math: "Count real things together: stairs, apple slices, spoons at the table.",
   stem: "Fill a bowl with water and test what sinks and what floats.",
   art: "Color on paper with chunky crayons and name the colors together.",
-  play: "Play a memory game with pairs of socks or playing cards."
+  play: "Play a memory game with pairs of socks or playing cards.",
+  read: "Read a page of a picture book together, taking turns with each sentence.",
+  write: "Write a shopping list or a short note together and read it back.",
+  math1: "Count out coins, or add up the dots on two dice.",
+  sci: "Go outside and look at your shadow in the morning and again in the afternoon.",
+  think: "Build a marble run or a bridge from cardboard tubes and tape, test it, and fix what fails."
 };
 const A = (area, icon, name, engine, cfg) => ({ area, icon, name, eng: engine.name, run: ctx => engine(ctx, cfg || {}) });
 

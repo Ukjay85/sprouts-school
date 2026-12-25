@@ -233,6 +233,10 @@ function playActivity(act, ageInfo, back) {
   /* The little ones get a picture-book screen: the game on top, Sprout and what
      to do in a strip along the bottom. The big ones get Sprout in a side panel. */
   root.classList.add(ageInfo.age <= 4 ? "dock" : "side");
+  /* In the 7–8 room the child reads the question. Sprout reads it aloud only when she is tapped. */
+  const quiet = ageInfo.age >= 8;
+  let earned = 0;
+  if (quiet) root.classList.add("g1");
   root.classList.add("g-" + (act.eng || "x"), "a-" + act.area);
   if (!["coloring", "painting", "writingPad"].includes(act.eng)) root.classList.add("sc");
   const prompt = el("p", "prompt"), pips = el("div", "pips"), stage = el("div", "stage"), head = el("div", "phead"), foot = el("div", "pfoot"), ttl = el("h1");
@@ -250,7 +254,9 @@ function playActivity(act, ageInfo, back) {
     age: ageInfo.age, stage,
     alive: () => alive,
     onExit: f => leaving.push(f),
-    prompt(text, spoken) { prompt.textContent = text; lastSaid = spoken || text; say(lastSaid); },
+    prompt(text, spoken) { prompt.textContent = text; lastSaid = spoken || text; if (quiet) hush(); else say(lastSaid); },
+    /* thinking games: a working answer earns one star, a smarter one up to three */
+    stars(n) { earned = Math.max(1, Math.min(3, Math.round(n) || 1)); },
     later(f, ms) { const t = setTimeout(() => { timers.delete(t); if (alive) f(); }, ms); timers.add(t); return t; },
     pips(i, n) { pips.replaceChildren(...range(1, n).map(k => el("i", k <= i ? "on" : ""))); },
     freeplay() { stage.append(ib("✅", "All done", () => ctx.done())); },
@@ -266,6 +272,7 @@ function playActivity(act, ageInfo, back) {
       save();
       const msg = pick(PRAISE), share = pick(SHARE), v = el("div", "veil"), p = el("div", "panel");
       p.append(el("div", "cheer", pupImg("Sprout the puppy", "jump")), el("h2", "", msg), el("div", "sticker popin", st || ageInfo.plant || "🌼"));
+      if (earned) p.append(el("div", "g1stars", "⭐".repeat(earned) + '<span class="off">' + "⭐".repeat(3 - earned) + "</span>"));
       if (st) p.append(el("p", "", "A new sticker for your book!"));
       p.append(el("p", "", share));
       const r = el("div", "row");

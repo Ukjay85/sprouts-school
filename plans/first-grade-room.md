@@ -186,7 +186,7 @@ Each stage is tested on all screen sizes and its lines recorded in Maple's voice
 
 ## 7. Decisions made (24 December 2026)
 
-- **The 7–8 room is unlocked.** A child does not have to finish the earlier rooms. (One nephew is already 6 and past them.)
+- **The 7–8 room is unlocked.** A child does not have to finish the earlier rooms.
 - **Simpler versions of the thinking games go into the 5–7 room** as well: Bridge Challenge, Marble Run, Tower Test, Boat Load, Gear Train, Water Pipes, Growing Patterns and What Is My Rule? at an easier setting.
 - **Look:** mock pictures are in `mocks/first-grade.html` (trail, reading page, thinking game).
 

@@ -77,7 +77,7 @@ function writingPad(ctx, cfg = {}) {
   const text = () => set === "name" ? (store.name.replace(/[^A-Za-z ]/g, "").trim() || "Me") : PADS[set].list[idx];
   const letterSize = () => (ctx.age <= 4 ? 118 : 88) * (innerWidth < 640 ? .75 : 1);
 
-  Object.entries(PADS).filter(([k]) => ctx.age > 4 || !/^c|words/.test(k)).forEach(([k, p]) => { const b = btn("", p.name, () => { set = k; idx = 0; tabsOn(); fresh(); }); b.dataset.k = k; tabs.append(b); });
+  Object.entries(PADS).filter(([k, p]) => p.g1 ? k === set : cfg.only ? k === set : (ctx.age > 4 || !/^c|words/.test(k))).forEach(([k, p]) => { const b = btn("", p.name, () => { set = k; idx = 0; tabsOn(); fresh(); }); b.dataset.k = k; tabs.append(b); });
   function tabsOn() {
     [...tabs.children].forEach(b => b.classList.toggle("on", b.dataset.k === set));
     letters.className = "letters" + (PADS[set].cur ? " cur" : "");
@@ -87,6 +87,7 @@ function writingPad(ctx, cfg = {}) {
     const t = text();
     if (set === "lines") return ctx.prompt(`Trace the lines: ${LINE_NAMES[t]}.`);
     if (set === "name") return ctx.prompt("Write your name!");
+    if (PADS[set].g1) return ctx.prompt(/^g1s/.test(set) ? "Trace the sentence. Then write it on your own." : `Trace the ${/^g1n/.test(set) ? "number" : "word"} ${t}. Then write it on your own.`);
     const kind = set === "num" ? "number " : set.endsWith("upper") ? "big " : set.endsWith("lower") ? "little " : "";
     ctx.prompt(`Trace the ${PADS[set].cur ? "cursive " : ""}${kind}${t}. Then write your own.`);
   }
@@ -101,6 +102,8 @@ function writingPad(ctx, cfg = {}) {
     const dpr = devicePixelRatio || 1;
     W = pad.clientWidth; U = letterSize() / 100;
     const t = text(), curs = PADS[set].cur, left = Math.min(66, W * .1);
+    /* a whole sentence is written smaller so it fits on one line */
+    if (!curs && t.length > 6) U = Math.min(U, (W - left - 24) / [...t].reduce((s, c) => s + (c === " " ? 40 : STROKES[c][0] + 12), 0));
     let w = curs ? 0 : [...t].reduce((s, c) => s + (c === " " ? 40 : STROKES[c][0] + 12), 0) * U, font = "", cs = 1;
     if (curs) {
       /* size cursive so the small letters reach the middle line */
