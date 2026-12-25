@@ -115,7 +115,10 @@ const NUMBER_KEYS = {
   house: [["sky blue", 30, 30], "yellow", "green", ["brown", 134, 60, 8], ["peach", 70, 158], "red", "brown", "teal", "teal"],
   sailboat: [["sky blue", 150, 30], "yellow", "red", "blue", "brown", ["orange", 124, 100], ["orange", 80, 102], "red"]
 };
-function sumFor(n) {
+const NUM_FIRST = Object.keys(NUMBER_KEYS);
+function sumFor(n, hard) {
+  /* harder: no adding zero, more taking away, and still short enough to fit on a small part */
+  if (hard) { const b = rnd(1, Math.max(1, 9 - n)); if (n === 1 || (n < 9 && Math.random() < .6)) return `${n + b}−${b}`; const a = rnd(1, n - 1); return `${a}+${n - a}`; }
   if (Math.random() < .5) { const a = rnd(0, n); return `${a}+${n - a}`; }
   const b = rnd(1, 4); return `${n + b}−${b}`;
 }
@@ -126,7 +129,7 @@ const levelOf = pg => pg[2] || 2;
 
 function coloring(ctx, cfg) {
   const young = ctx.age <= 4, nums = cfg.numbers;
-  const pages = nums ? Object.keys(NUMBER_KEYS).map(n => Object.values(BOOKS).flat().find(pg => pg[0] === n))
+  const pages = nums ? (cfg.pages || NUM_FIRST).map(n => Object.values(BOOKS).flat().find(pg => pg[0] === n))
     : BOOKS[cfg.book].filter(pg => young ? levelOf(pg) <= 2 : levelOf(pg) >= 2).sort((a, b) => levelOf(a) - levelOf(b));
   const wrap = el("div", "colwrap"), box = el("div", "colbox"), side = el("div", "colside"), thumbs = el("div", "thumbs"), tray = el("div", "crayons"), tools = el("div", "tools");
   let p = 0, palette = CRAYONS, cray = CRAYONS[0], crays = [], mode = nums || young ? "fill" : "draw", cv, g, last = null, pats = {}, left = 0, total = 0, tip = 7;
@@ -169,7 +172,7 @@ function coloring(ctx, cfg) {
     left = total = parts.length;
     parts.forEach((e, i) => {
       const [name, x, y, size] = [].concat(key[i]), n = names.indexOf(name) + 1, bb = e.getBBox();
-      const label = nums === "sums" ? sumFor(n) : String(n), t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      const label = nums === "plain" ? String(n) : sumFor(n, nums === "sums2"), t = document.createElementNS("http://www.w3.org/2000/svg", "text");
       t.setAttribute("class", "num");
       t.setAttribute("x", x ?? bb.x + bb.width / 2); t.setAttribute("y", y ?? bb.y + bb.height / 2);
       t.setAttribute("font-size", size ? size * (label.length > 1 ? .85 : 1) : Math.max(4.5, Math.min(13, bb.height * .6, bb.width * 1.5 / label.length)));
@@ -192,7 +195,7 @@ function coloring(ctx, cfg) {
     [...thumbs.children].forEach((b, i) => b.classList.toggle("on", i === p));
     if (nums) { numberParts(); fillTray(); }
     setMode(mode, false);
-    ctx.prompt(nums === "sums" ? "Work out the sum on each part. Then use the crayon with that number."
+    ctx.prompt(nums !== "plain" ? "Work out the sum on each part. Then use the crayon with that number."
       : nums ? "Color by number! Pick a crayon, then tap the parts with its number."
       : `Color the ${pages[p][0]}! Pull out a crayon, then ${mode === "fill" ? "tap a part" : "color it in"}.`);
   }
@@ -207,7 +210,7 @@ function coloring(ctx, cfg) {
     if (mode !== "fill" || !(t instanceof SVGGeometryElement)) return;
     if (nums) {
       if (t.dataset.ok) return;
-      if (+t.dataset.n !== palette.indexOf(cray) + 1) { wrong(box); return say(nums === "sums" ? "Not that crayon. Work out the sum on that part." : `That part is number ${t.dataset.n}.`); }
+      if (+t.dataset.n !== palette.indexOf(cray) + 1) { wrong(box); return say(nums !== "plain" ? "Not that crayon. Work out the sum on that part." : `That part is number ${t.dataset.n}.`); }
       t.dataset.ok = 1; t.numLabel.remove(); left--;
       ctx.pips(total - left, total);
       if (!left) ctx.later(ctx.done, 1000);

@@ -65,6 +65,10 @@ const GROUPS = [
       gr.acts.push({ act, a, lv: i + 1 });
     });
   });
+  /* the same game at a harder level keeps its name and gets a small tag under it */
+  const same = {};
+  gr.acts.forEach(x => (same[x.act.name] = same[x.act.name] || []).push(x));
+  Object.values(same).forEach(v => v.forEach((x, i) => { if (i) x.tag = v.length > 2 && i === v.length - 1 ? "hardest" : "harder"; x.stars = v.length > 1 ? Math.min(i + 1, 3) : 0; }));
   return gr;
 });
 
@@ -74,6 +78,7 @@ const GROUPS = [
    each building. */
 const areaOf = k => { const [t, color] = AREAS[k], i = t.indexOf(" "); return { k, icon: t.slice(0, i), title: t.slice(i + 1), color }; };
 const areasIn = gr => (gr.order || Object.keys(AREAS)).filter(k => gr.acts.some(x => x.act.area === k)).map(areaOf);
+const lvTag = (x, gr) => x.tag || (x.stars && gr.ages[0] < 5) ? `<span class="lvtag">${gr.ages[0] < 5 ? "⭐".repeat(x.stars) + " " : ""}${x.tag ? "(" + x.tag + ")" : ""}</span>` : "";
 const isDone = x => !!store.done[x.a.age + ":" + x.act.name];
 const starChip = () => store.stickersOn ? [el("span", "starcount", `⭐ ${store.stars}`)] : [];
 function room(gr) {
@@ -113,8 +118,8 @@ function bookTiles(gr, k) {
     gr.tpage[k] = p;
     const grid = el("div", "bktiles");
     acts.slice(p * 3, p * 3 + 3).forEach(x => {
-      const t = btn("bktile popin" + (isDone(x) ? " done" : ""), `<span class="big">${x.act.icon}</span><span class="lbl">${x.act.name}</span>`,
-        () => playActivity(x.act, { ...x.a, color: gr.color }, () => bookTiles(gr, k)), x.act.name);
+      const t = btn("bktile popin" + (isDone(x) ? " done" : ""), `<span class="big">${x.act.icon}</span><span class="lbl">${x.act.name}${lvTag(x, gr)}</span>`,
+        () => playActivity(x.act, { ...x.a, color: gr.color }, () => bookTiles(gr, k)), x.act.name + (x.tag ? ", " + x.tag : ""));
       grid.append(t);
     });
     const L = btn("bkarrow", "◀", () => { sfx.soft(); p--; show(); }, "Page before"), R = btn("bkarrow", "▶", () => { sfx.soft(); p++; show(); }, "Next page");
@@ -205,8 +210,8 @@ function trail(gr, k) {
     const [px, py] = pt(i);
     const t = el("span", "trdeco", gr.g1 ? `<svg viewBox="-70 -130 140 140">${g1Tree(0, 0, 1, ["b", "green", "apple"][x.lv - 1])}</svg>` : TRAIL_DECO[(i * 5 + 2) % TRAIL_DECO.length]);
     t.style.left = px + STEP / 2 + "px"; t.style.top = (py > CY ? 96 + 26 * (i % 2) : 530 - 22 * (i % 2)) + "px"; inner.append(t);
-    const s = btn("trstone" + (isDone(x) ? " done" : "") + (i === next ? " now" : ""), `<span class="ic">${x.act.icon}</span><span class="nm">${x.act.name}</span>`,
-      () => playActivity(x.act, { ...x.a, color: gr.color }, () => trail(gr, k)), x.act.name);
+    const s = btn("trstone" + (isDone(x) ? " done" : "") + (i === next ? " now" : ""), `<span class="ic">${x.act.icon}</span><span class="nm">${x.act.name}${lvTag(x, gr)}</span>`,
+      () => playActivity(x.act, { ...x.a, color: gr.color }, () => trail(gr, k)), x.act.name + (x.tag ? ", " + x.tag : ""));
     s.style.left = px + "px"; s.style.top = py + "px"; s.style.setProperty("--k", TRAIL_PAL[i % TRAIL_PAL.length]);
     inner.append(s);
     if (x.lv !== lv) { lv = x.lv; const f = el("span", "trflag", gr.g1 ? ["🌸", "🍏", "🍎"][lv - 1] : String(lv)); f.style.left = px - 70 + "px"; f.style.top = py - 70 + "px"; f.setAttribute("aria-label", "Level " + lv); inner.append(f); }
