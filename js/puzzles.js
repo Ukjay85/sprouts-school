@@ -237,6 +237,96 @@ function whoLives(ctx, cfg) {
   })();
 }
 
+/* ---- Build the Tower: a crane moves the floors of a building between three pads, one floor at a time.
+   A bigger floor can never sit on a smaller one. Build the whole tower on the star pad.
+   Levels: [floors, mixed-up start]. 3 floors takes 7 moves, 4 takes 15, 5 takes 31. ---- */
+const BT_LV = [[3, 0], [4, 0], [5, 1], [5, 0]];
+const BT_X = [112, 320, 528], BT_GROUND = 338, BT_H = 36;
+function towerMove(ctx, cfg) {
+  const [lo, hi] = cfg.lv, n = cfg.n || 1; let r = 0;
+  (function round() {
+    ctx.pips(r, n);
+    if (r >= n) return ctx.done();
+    const lvl = puzLevel("tower", lo, hi), [N, mixed] = BT_LV[lvl - 1], GOAL = 2;
+    const code = p => p.reduce((t, v, i) => t + v * 3 ** i, 0), top = (p, a) => p.indexOf(a);
+    const nexts = p => { const o = []; for (let a = 0; a < 3; a++) { const i = top(p, a); if (i < 0) continue; for (let b = 0; b < 3; b++) { const j = top(p, b); if (b !== a && (j < 0 || j > i)) { const q = p.slice(); q[i] = b; o.push([q, a, b]); } } } return o; };
+    /* how many moves every layout is from the finished tower */
+    const goal = Array(N).fill(GOAL), dist = new Map([[code(goal), 0]]);
+    for (const q = [goal]; q.length;) { const p = q.shift(), d = dist.get(code(p)); nexts(p).forEach(([x]) => { if (!dist.has(code(x))) { dist.set(code(x), d + 1); q.push(x); } }); }
+    let start = Array(N).fill(0);
+    if (mixed) do start = range(0, N - 1).map(() => rnd(0, 2)); while (dist.get(code(start)) < 17 || dist.get(code(start)) > 24 || start[N - 1] === GOAL || new Set(start).size < 3);
+    const best = dist.get(code(start));
+    let pos = start.slice(), held = -1, from = 0, crane = 0, moves = 0, hist = [], busy = false, told = 0;
+    const wOf = i => 62 + i * 26;
+    const floor = i => {
+      const w = wOf(i), c = ["#3f9be8", "#f77fb0", "#ee8420", "#5fb04a", "#8f6fe0"][i % 5], k = i + 2, gap = (w - 16) / k;
+      const wins = range(0, k - 1).map(j => `<rect x="${(-w / 2 + 8 + j * gap + (gap - 11) / 2).toFixed(1)}" y="-9" width="11" height="15" rx="2.5" fill="#cfeefc" stroke="#2b2350" stroke-width="2"/>`).join("");
+      const roof = i ? "" : `<path d="M-37 -17L0 -40L37 -17Z" fill="#c9503f" stroke="#2b2350" stroke-width="4" stroke-linejoin="round"/><path d="M0 -40V-58" stroke="#2b2350" stroke-width="3.5" stroke-linecap="round"/><path d="M0 -58L17 -52L0 -46Z" fill="#ffd21f" stroke="#2b2350" stroke-width="2.5" stroke-linejoin="round"/>`;
+      return `<g class="btblk" data-i="${i}">${roof}<rect x="${-w / 2}" y="-17" width="${w}" height="34" rx="6" fill="${c}" stroke="#2b2350" stroke-width="4"/><rect x="${-w / 2 + 5}" y="-14" width="${w - 10}" height="4" rx="2" fill="#fff" opacity=".4"/>${wins}<rect x="${-w / 2 + 3}" y="11" width="${w - 6}" height="4" fill="#2b2350" opacity=".16"/></g>`;
+    };
+    const pad = a => `<g class="btpad${a === GOAL ? " goal" : ""}" data-a="${a}" role="button" tabindex="0" aria-label="${a === GOAL ? "Star pad" : "Pad " + (a + 1)}">
+      <rect x="${BT_X[a] - 100}" y="66" width="200" height="318" fill="transparent"/>
+      <rect class="slab" x="${BT_X[a] - 96}" y="${BT_GROUND - 2}" width="192" height="24" rx="7" fill="${a === GOAL ? "#7fd08a" : "#c9ced9"}" stroke="#2b2350" stroke-width="4"/>
+      ${a === GOAL ? `<path transform="translate(${BT_X[a]} ${BT_GROUND + 10}) scale(.62)" d="M0 -14L4.1 -4.9L14 -4.3L6.4 2.2L8.7 12L0 6.8L-8.7 12L-6.4 2.2L-14 -4.3L-4.1 -4.9Z" fill="#ffd21f" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/>` : `<path d="M${BT_X[a] - 60} ${BT_GROUND + 10}h120" stroke="#2b2350" stroke-width="3" stroke-dasharray="10 9" stroke-linecap="round" opacity=".35"/>`}</g>`;
+    const scene = el("div", "btscene");
+    scene.innerHTML = `<svg viewBox="0 0 640 400" role="img" aria-label="Building site with three pads and a crane">
+      <defs><linearGradient id="btsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8fb"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient><clipPath id="btclip"><rect width="640" height="400" rx="22"/></clipPath></defs>
+      <g clip-path="url(#btclip)"><rect width="640" height="400" fill="url(#btsky)"/>
+      <g fill="#fff" opacity=".95"><ellipse cx="150" cy="118" rx="44" ry="15"/><ellipse cx="176" cy="106" rx="28" ry="15"/><ellipse cx="470" cy="150" rx="50" ry="16"/><ellipse cx="444" cy="138" rx="28" ry="15"/></g>
+      <path d="M0 300Q110 236 240 284T470 270T640 290V400H0Z" fill="#a9dc8c"/><path d="M0 322Q160 286 330 314T640 304V400H0Z" fill="#8ccb72"/>
+      <rect y="352" width="640" height="48" fill="#d9a465"/><path d="M0 352H640" stroke="#2b2350" stroke-width="4"/>
+      <g fill="#b98447">${range(0, 13).map(i => `<ellipse cx="${24 + i * 46}" cy="${372 + i % 3 * 8}" rx="${6 + i % 2 * 3}" ry="2.6"/>`).join("")}</g>
+      <g stroke="#2b2350" stroke-width="3" stroke-linejoin="round">${[214, 424].map(x => `<path d="M${x} 352l7 -24h4l7 24Z" fill="#ff8a3a"/><path d="M${x + 3.6} 340h10.8" stroke="#fff" stroke-width="3.5"/>`).join("")}</g>
+      <g stroke="#2b2350" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="14" y="40" width="22" height="312" fill="#ffcb2b"/><path d="M14 80l22 34M36 80l-22 34M14 150l22 34M36 150l-22 34M14 220l22 34M36 220l-22 34M14 290l22 34M36 290l-22 34" stroke-width="2.5" fill="none"/>
+        <rect x="6" y="30" width="628" height="18" rx="5" fill="#ffcb2b"/><path d="${range(0, 14).map(i => `M${50 + i * 40} 46l20 -14l20 14`).join("")}" stroke-width="2.5" fill="none"/>
+        <rect x="4" y="50" width="42" height="30" rx="6" fill="#ffe27a"/><rect x="11" y="56" width="16" height="14" rx="3" fill="#cfeefc" stroke-width="3"/></g>
+      ${[0, 1, 2].map(pad).join("")}
+      <g class="bttrol"><path class="btcable" d="M0 52V84" stroke="#2b2350" stroke-width="3.5"/><rect x="-20" y="42" width="40" height="15" rx="5" fill="#e5484d" stroke="#2b2350" stroke-width="4"/><path d="M-7 84h14v7a7 7 0 0 1 -14 0Z" fill="#8f97a6" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/></g>
+      ${range(0, N - 1).map(floor).join("")}</g></svg>`;
+    const svg = scene.firstChild, blk = [...svg.querySelectorAll(".btblk")], pads = [...svg.querySelectorAll(".btpad")], trol = svg.querySelector(".bttrol");
+    const stat = el("div", "btstat"), bar = el("div", "row btbar");
+    function draw() {
+      for (let a = 0; a < 3; a++) range(0, N - 1).filter(i => pos[i] === a).reverse().forEach((i, h) => { blk[i].style.transform = `translate(${BT_X[a]}px, ${BT_GROUND - 2 - (h + .5) * BT_H}px)`; blk[i].classList.remove("held"); });
+      if (held >= 0) { blk[held].style.transform = `translate(${BT_X[crane]}px, ${held ? 112 : 150}px)`; blk[held].classList.add("held"); }
+      trol.style.transform = `translate(${BT_X[crane]}px, 0px)`; trol.classList.toggle("has", held >= 0);
+      stat.innerHTML = `Moves <b>${moves}</b><i>Fewest ${best}</i>`;
+    }
+    const putBack = () => { if (held >= 0) { pos[held] = from; crane = from; held = -1; } };
+    function tap(a) {
+      if (busy) return;
+      if (held < 0) {
+        const i = top(pos, a);
+        if (i < 0) return wrong(pads[a]);
+        held = i; from = crane = a; pos[i] = -1; sfx.pop(); return draw();
+      }
+      if (a === from) { putBack(); sfx.pop(); return draw(); }
+      const j = top(pos, a);
+      if (j >= 0 && j < held) { wrong(blk[held]); if (Date.now() - told > 5000) { told = Date.now(); say("That floor is too big to go there. A big floor can never sit on a smaller one."); } return; }
+      hist.push([held, from]); pos[held] = a; crane = a; held = -1; moves++; sfx.pop(); draw();
+      if (pos.every(v => v === GOAL)) {
+        busy = true; sfx.good(); scene.classList.add("won"); puzUp("tower", lvl, hi); r++;
+        say(moves <= best ? "You built the tower in the fewest moves! That is great thinking!" : "You built the tower! Next time, try to use fewer moves.");
+        ctx.later(round, 3600);
+      }
+    }
+    pads.forEach((g, a) => { g.addEventListener("click", () => tap(a)); g.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); tap(a); } }); });
+    bar.append(stat,
+      ib("↩️", "Undo", () => { if (busy) return; if (held >= 0) putBack(); else if (hist.length) { const [i, a] = hist.pop(); pos[i] = a; crane = a; moves--; } else return; sfx.pop(); draw(); }),
+      ib("💡", "Hint", () => {
+        if (busy) return; putBack(); draw();
+        const d = dist.get(code(pos)), m = nexts(pos).find(([x]) => dist.get(code(x)) === d - 1); if (!m) return;
+        say("Here is a good move. Watch the pads light up.");
+        pads[m[1]].classList.add("glow"); ctx.later(() => pads[m[2]].classList.add("glow"), 900); ctx.later(() => pads.forEach(g => g.classList.remove("glow")), 2800);
+      }),
+      ib("🔄", "Start over", () => { if (busy) return; pos = start.slice(); held = -1; crane = 0; moves = 0; hist = []; sfx.pop(); draw(); }));
+    draw();
+    ctx.stage.replaceChildren(puzTag(lvl), scene, bar);
+    ctx.prompt(mixed ? "The floors are mixed up. Build the whole tower on the star pad. Tap a pad to lift its top floor, then tap where it goes. A big floor can never sit on a smaller one."
+      : "Move the whole tower to the star pad. Tap a pad to lift its top floor, then tap where it goes. A big floor can never sit on a smaller one.");
+  })();
+}
+
 addTo(4, A("puzzle", "🐸", "Picture Sudoku", sudoku, { lv: [1, 4] }), A("puzzle", "🚰", "Pipe Path", pipes, { lv: [1, 2] }), A("puzzle", "🚒", "Truck Jam", truckJam, { lv: [1, 2] }));
 addTo(5, A("puzzle", "🐸", "Picture Sudoku", sudoku, { lv: [2, 7] }), A("puzzle", "🚰", "Pipe Path", pipes, { lv: [1, 3] }), A("puzzle", "🚒", "Truck Jam", truckJam, { lv: [1, 3] }), A("puzzle", "🔺", "Number Pyramid", pyramid, { lv: [1, 2] }));
 addTo(6, A("puzzle", "🐸", "Picture Sudoku", sudoku, { lv: [5, 9] }), A("puzzle", "🚰", "Pipe Path", pipes, { lv: [3, 5] }), A("puzzle", "🚒", "Truck Jam", truckJam, { lv: [2, 5] }), A("puzzle", "🔺", "Number Pyramid", pyramid, { lv: [1, 4] }), A("puzzle", "🏠", "Who Lives Where", whoLives, { lv: [1, 3] }));

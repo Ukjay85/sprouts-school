@@ -2665,3 +2665,20 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
 .oknob.tap { animation: oknobpulse 1.1s ease-in-out infinite; }
 @keyframes oknobpulse { 0%, 100% { scale: 1; box-shadow: 0 0 0 5px #fff2a8; } 50% { scale: 1.22; box-shadow: 0 0 0 9px #ffd21f, 0 0 18px 10px rgba(255, 210, 31, .7); } }
 @media (prefers-reduced-motion: reduce) { .oknob.tap { animation: none; box-shadow: 0 0 0 9px #ffd21f; } }
+
+/* ---- Build the Tower (7–8 room puzzle) ---- */
+.btscene { width: min(96%, 760px, calc((100vh - 250px) * 1.6)); flex: none; }
+.btscene svg { width: 100%; display: block; border-radius: 22px; border: 4px solid var(--ink); box-shadow: var(--shadow); touch-action: manipulation; }
+.btscene.won { animation: yum2 .6s; }
+.btblk { transition: transform .24s ease-out; pointer-events: none; }
+.btblk.held { filter: drop-shadow(0 6px 0 rgba(43, 35, 80, .22)); }
+.bttrol { transition: transform .24s ease-out; pointer-events: none; }
+.btpad { cursor: pointer; outline: none; }
+.btpad:focus-visible .slab { stroke: #e5484d; }
+.btpad.glow .slab { fill: #ffd21f; animation: btglow .5s ease-in-out infinite alternate; }
+@keyframes btglow { to { fill: #fff2a8; } }
+.btpad.wob { animation: none; }
+.btbar { gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.btstat { background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 4px 16px; font-weight: 800; font-size: clamp(16px, 2.6vmin, 22px); display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.btstat b { color: #e5484d; } .btstat i { font-style: normal; font-size: .7em; opacity: .75; }
+@media (prefers-reduced-motion: reduce) { .btblk, .bttrol { transition: none; } .btpad.glow .slab { animation: none; } }

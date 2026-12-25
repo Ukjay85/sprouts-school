@@ -148,7 +148,7 @@ const G1_MINE = {
     A("play", "🐝", "Bee Maze", maze, { size: 10, pics: ["🐝", "🌻"], say: "Help the bee find the flower." }), A("play", "✨", "Dots by Tens", dotToDot, { by: 10 }),
     A("play", "🃏", "Word Memory", memory, wordPairs(WORDS7, 6)), A("play", "🪨", "Load the Truck", loadTruck, { ...loadSumQ(12), n: 4, pile: 15 }), A("play", "🦩", "Move Your Body", moveBreak, { n: 3, times: 10 }),
     A("kitchen", "🍲", "Big Recipe", stove, { n: 2, big: true, stir: true }), A("kitchen", "🍕", "Pizza Shop", pizza, { n: 2, tops: 3, count: [3, 8] }),
-    A("puzzle", "🐸", "Sudoku", sudoku, { lv: [5, 8] }), A("puzzle", "🔺", "Number Pyramid", pyramid, { lv: [2, 4] }), A("puzzle", "🚒", "Truck Jam", truckJam, { lv: [3, 5] })
+    A("puzzle", "🐸", "Sudoku", sudoku, { lv: [5, 8] }), A("puzzle", "🔺", "Number Pyramid", pyramid, { lv: [2, 4] }), A("puzzle", "🚒", "Truck Jam", truckJam, { lv: [3, 5] }), A("puzzle", "🏗️", "Build the Tower", towerMove, { lv: [1, 2], n: 2 })
   ],
   2: [
     g1Pad("✏️", "Write Words", "g1w2"), g1Pad("📝", "Write a Sentence", "g1s2"), g1Pad("🔢", "Write Numbers", "g1n2"), g1Pad("🖋️", "Cursive Capitals", "cupper"),
@@ -157,7 +157,7 @@ const G1_MINE = {
     A("play", "🚒", "Fire Truck Maze", maze, { size: 12, pics: ["🚒", "🏠"], say: "Drive the fire truck to the house." }), A("play", "✨", "Dots by Fives", dotToDot, { by: 5 }),
     A("play", "🃏", "Math Memory", memory, sumPairs(8)), A("play", "🪨", "Load the Truck", loadTruck, { ...loadSumQ(16), n: 5, pile: 18 }),
     A("kitchen", "🍲", "Big Recipe", stove, { n: 3, big: true, stir: true }), A("kitchen", "🧑‍🍳", "My Own Pizza", pizza, { n: 2, free: true }),
-    A("puzzle", "🐸", "Sudoku", sudoku, { lv: [7, 10] }), A("puzzle", "🔺", "Number Pyramid", pyramid, { lv: [3, 5] }), A("puzzle", "🚒", "Truck Jam", truckJam, { lv: [4, 6] })
+    A("puzzle", "🐸", "Sudoku", sudoku, { lv: [7, 10] }), A("puzzle", "🔺", "Number Pyramid", pyramid, { lv: [3, 5] }), A("puzzle", "🚒", "Truck Jam", truckJam, { lv: [4, 6] }), A("puzzle", "🏗️", "Build the Tower", towerMove, { lv: [2, 3] })
   ],
   3: [
     g1Pad("✏️", "Write Sight Words", "g1w3"), g1Pad("📝", "Write a Sentence", "g1s3"), g1Pad("🔢", "Write Numbers to 120", "g1n3"), g1Pad("💌", "Cursive Words", "cwords"),
@@ -166,7 +166,7 @@ const G1_MINE = {
     A("play", "🚀", "Space Maze", maze, { size: 12, pics: ["🚀", "🪐"], say: "Fly the rocket to Saturn." }), A("play", "✨", "Dots by Twos", dotToDot, { by: 2 }),
     A("play", "🚒", "Fire Truck Ladder", rescue, { ...rescueSumQ, floors: 6, n: 5, numbers: true }), A("play", "🪨", "Load the Truck", loadTruck, { ...loadSumQ(20), n: 5, pile: 22 }),
     A("kitchen", "👩‍🍳", "My Big Recipe", stove, { n: 2, free: true, want: 5, stir: true }), A("kitchen", "🍕", "Pizza Shop", pizza, { n: 3, tops: 3, count: [4, 9] }),
-    A("puzzle", "🐸", "Sudoku", sudoku, { lv: [9, 11] }), A("puzzle", "🔺", "Number Pyramid", pyramid, { lv: [4, 6] }), A("puzzle", "🚒", "Truck Jam", truckJam, { lv: [5, 6] })
+    A("puzzle", "🐸", "Sudoku", sudoku, { lv: [9, 11] }), A("puzzle", "🔺", "Number Pyramid", pyramid, { lv: [4, 6] }), A("puzzle", "🚒", "Truck Jam", truckJam, { lv: [5, 6] }), A("puzzle", "🏗️", "Build the Tower", towerMove, { lv: [3, 4] })
   ]
 };
 /* the shelves written in the other g1 files join in when they are present */

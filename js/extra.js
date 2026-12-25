@@ -25,7 +25,7 @@ const OPP_WORD = { "☀️": "day", "🌙": "night", "⬆️": "up", "⬇️": "
 /* never big/little and fast/slow together: both are two animals */
 const oppPairs = n => () => { let p; do p = sample(OPPOSITES, n); while (p.some(x => x[0] === "🐘") && p.some(x => x[0] === "🐇")); return p; };
 const CLAPS = [["🐱", "cat", "cat"], ["🐶", "dog", "dog"], ["☀️", "sun", "sun"], ["🐸", "frog", "frog"], ["🍎", "apple", "ap, ple"], ["🐯", "tiger", "ti, ger"], ["🐰", "rabbit", "rab, bit"], ["🚜", "tractor", "trac, tor"], ["🍌", "banana", "ba, na, na"], ["🐘", "elephant", "el, e, phant"], ["🦋", "butterfly", "but, ter, fly"], ["🍅", "tomato", "to, ma, to"]];
-const clapQ = { make: () => { const [e, w, parts] = pick(CLAPS), n = parts.split(",").length; return { say: `Clap the word ${w}. How many claps?`, show: e, opts: [1, 2, 3].map(k => ({ html: `<span style="font-size:.5em">${many("👏", k)}</span>`, ok: k === n, label: k + " claps" })), yes: `${parts}. ${n} ${n === 1 ? "clap" : "claps"}!` }; } };
+const clapQ = { make: () => { const [e, w, parts] = pick(CLAPS), n = parts.split(",").length; return { say: `Clap the word ${w}. How many claps?`, show: e, opts: [1, 2, 3].map(k => ({ html: `<span style="font-size:.5em">${many("👏", k)}</span>`, ok: k === n, label: k + (k === 1 ? " clap" : " claps") })), yes: `${parts}. ${n} ${n === 1 ? "clap" : "claps"}!` }; } };
 const STORIES3 = [["We plant a seed. What happens first?", ["🌰", "🌱", "🌻"], ["seed", "sprout", "flower"]], ["Rain is coming. What happens first?", ["☁️", "🌧️", "🌈"], ["cloud", "rain", "rainbow"]], ["Let's bake. What happens first?", ["🥚", "🥣", "🎂"], ["eggs", "mix", "cake"]], ["A chick is coming. What happens first?", ["🥚", "🐣", "🐥"], ["egg", "hatching", "chick"]]];
 
 /* ---------- ages 2 to 4: the world around us ---------- */
