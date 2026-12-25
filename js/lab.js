@@ -316,7 +316,8 @@ function meltFreeze(ctx, cfg) {
     const st = WATER_STATE(t), th = Math.max(4, (t + 30) / 160 * 120), hue = 220 - Math.max(0, Math.min(1, (t + 30) / 160)) * 220;
     const inside = st === "ice" ? range(0, 5).map(i => `<rect x="${52 + i % 3 * 26}" y="${112 + (i / 3 | 0) * 26}" width="22" height="22" rx="4" fill="#d6f1ff" stroke="#7cc4ea" stroke-width="2.5"/>`).join("")
       : st === "water" ? '<rect x="44" y="96" width="92" height="70" fill="#4aa3ec"/>' : `<rect x="44" y="146" width="92" height="20" fill="#4aa3ec"/>${[58, 82, 106].map(x => `<path class="steamy" d="M${x} 136q-10 -12 0 -24t0 -24t0 -24" fill="none" stroke="#b8c2d6" stroke-width="6" stroke-linecap="round"/>`).join("")}`;
-    box.innerHTML = `<svg viewBox="0 0 220 190">${inside}<path d="M40 50V160Q40 170 50 170H130Q140 170 140 160V50" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/>
+    const deg = Math.round(t * 9 / 5 + 32), mark = (y, lab) => `<path d="M196 ${y}h9" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/><text x="209" y="${y + 5}" font-size="14" font-weight="800" fill="#2b2350">${lab}</text>`;
+    box.innerHTML = `<svg viewBox="0 0 252 190">${inside}<text x="90" y="34" text-anchor="middle" font-size="28" font-weight="800" fill="hsl(${hue} 75% 40%)">${deg}°F</text>${mark(129.5, "32°")}${mark(54.5, "212°")}<path d="M40 50V160Q40 170 50 170H130Q140 170 140 160V50" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/>
       <rect x="176" y="30" width="18" height="128" rx="9" fill="#fff" stroke="#2b2350" stroke-width="4"/><rect x="181" y="${152 - th}" width="8" height="${th}" rx="4" fill="hsl(${hue} 80% 52%)"/><circle cx="185" cy="164" r="13" fill="hsl(${hue} 80% 52%)" stroke="#2b2350" stroke-width="4"/></svg>`;
   }
   const s = slide(-30, 130, t, v => { if (busy) return; t = v; draw(); }, "Heat");
