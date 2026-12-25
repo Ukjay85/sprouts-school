@@ -2653,3 +2653,10 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
 .cpan.tap.stir { animation: cstir .6s; }
 @keyframes cpulse { 0%, 100% { scale: 1; filter: drop-shadow(0 0 0 rgba(255, 210, 31, 0)); } 50% { scale: 1.08; filter: drop-shadow(0 0 12px #ffd21f) drop-shadow(0 0 4px #ffd21f); } }
 @media (prefers-reduced-motion: reduce) { .cpan.tap { animation: none; filter: drop-shadow(0 0 10px #ffd21f); } }
+
+/* cooking: the plate and the finished food grow when the food is served */
+.cplate { transform-origin: 100% 50%; }
+.cplate.show:has(svg.mix) { transform: translateY(-50%) scale(1.36); }
+.cplate svg.mix { width: 96%; height: 96%; transform: scale(1.6); }
+.cplate { overflow: hidden; }
+@media (max-width: 640px) { .cplate.show:has(svg.mix) { transform: translateY(-50%) scale(1.14); } }
