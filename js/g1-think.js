@@ -812,7 +812,15 @@ function g1Yard(Y) {
   const g = el("div", "grid g1yard"), trk = el("span", "g1trk", rig("dump"));
   g.style.gridTemplateColumns = `repeat(${Y.S},auto)`; g.style.setProperty("--n", Y.S);
   const cells = range(0, Y.S * Y.S - 1).map(k => { const c = el("div", "cell g1ta-d" + (Math.imul(k + 11, 2654435761) >>> 9) % 5 + (k === Y.start ? " g1ta-road" : k === Y.goal ? " g1ta-site" : ""), Y.rocks.has(k) ? g1RockIcon : k === Y.goal ? `<span class="g1goal">${G1TA_SITE}</span>` : ""); g.append(c); return c; });
-  const put = (pos, dir) => { cells[pos].append(trk); trk.style.transform = dir === 3 ? "scaleX(-1)" : `rotate(${(dir - 1) * 90}deg)`; };
+  /* the truck stays on its wheels: it faces left or right, and tips its nose up or down when it heads up or down the yard */
+  const head = el("span", "g1face"); let flip = 1;
+  const put = (pos, dir) => {
+    if (dir === 1) flip = 1; else if (dir === 3) flip = -1;
+    cells[pos].append(trk, head);
+    trk.style.transform = `scaleX(${flip})` + (dir === 0 ? " rotate(-24deg)" : dir === 2 ? " rotate(24deg)" : "");
+    head.className = "g1face d" + dir;
+    head.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.500L17.500 14.500H2.500Z" fill="#ffd21f" stroke="#2b2350" stroke-width="2.4" stroke-linejoin="round" transform="rotate(${dir * 90} 10 10)"/></svg>`;
+  };
   put(Y.start, 1);
   /* plays what g1Drive worked out, one step at a time */
   const play = (ctx, res, mark, then) => {
