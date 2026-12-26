@@ -44,16 +44,16 @@ const svgPath = d => { const p = document.createElementNS("http://www.w3.org/200
 const pagesDB = {
   open() {
     return this.p || (this.p = new Promise((res, rej) => {
-      const r = indexedDB.open("sprout-school", 1);
-      r.onupgradeneeded = () => r.result.createObjectStore("pages", { keyPath: "id", autoIncrement: true });
-      r.onsuccess = () => res(r.result);
+      const r = indexedDB.open("sprout-school", 2);
+      r.onupgradeneeded = () => ["pages", "art"].forEach(n => { if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: "id", autoIncrement: true }); });
+      r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); this.p = null; }; res(r.result); };
       r.onerror = () => rej(r.error);
     }));
   },
-  async run(mode, fn) {
+  async run(mode, fn, box = "pages") {
     const db = await this.open();
     return new Promise((res, rej) => {
-      const tx = db.transaction("pages", mode), rq = fn(tx.objectStore("pages"));
+      const tx = db.transaction(box, mode), rq = fn(tx.objectStore(box));
       tx.oncomplete = () => res(rq && rq.result);
       tx.onerror = tx.onabort = () => rej(tx.error);
     });
@@ -62,6 +62,13 @@ const pagesDB = {
   all: () => pagesDB.run("readonly", s => s.getAll()),
   keys: () => pagesDB.run("readonly", s => s.getAllKeys()),
   del: id => pagesDB.run("readwrite", s => s.delete(id))
+};
+/* the children's pictures (js/art.js) sit in their own box */
+const artDB = {
+  put: rec => pagesDB.run("readwrite", s => s.put(rec), "art"),
+  all: () => pagesDB.run("readonly", s => s.getAll(), "art"),
+  keys: () => pagesDB.run("readonly", s => s.getAllKeys(), "art"),
+  del: id => pagesDB.run("readwrite", s => s.delete(id), "art")
 };
 const MAX_PAGES = 300;
 

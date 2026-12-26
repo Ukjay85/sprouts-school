@@ -133,6 +133,17 @@ function coloring(ctx, cfg) {
     : BOOKS[cfg.book].filter(pg => young ? levelOf(pg) <= 2 : levelOf(pg) >= 2).sort((a, b) => levelOf(a) - levelOf(b));
   const wrap = el("div", "colwrap"), box = el("div", "colbox"), side = el("div", "colside"), thumbs = el("div", "thumbs"), tray = el("div", "crayons"), tools = el("div", "tools");
   let p = 0, palette = CRAYONS, cray = CRAYONS[0], crays = [], mode = nums || young ? "fill" : "draw", cv, g, last = null, pats = {}, left = 0, total = 0, tip = 7;
+  /* every picture saves itself for the art wall */
+  const keeper = artKeeper(ctx, cfg.resume, () => {
+    const [base, top] = box.querySelectorAll("svg");
+    if (!base || !top || !base.isConnected) return null;
+    const a = svgCopy(base), b = svgCopy(top), ink = copyCanvas(cv, 800), name = pages[shown][0];
+    return { title: name[0].toUpperCase() + name.slice(1),
+      state: { cfg: { book: cfg.book, numbers: cfg.numbers, pages: cfg.pages }, page: name, mode, used, ink: used ? ink.toDataURL("image/png") : "",
+        fills: [...base.querySelectorAll("*")].map((e, i) => e.dataset.c ? [i, e.dataset.c] : 0).filter(Boolean) },
+      img: async () => artFlat([await artImage(a), ink, await artImage(b)], 800, 800) };
+  });
+  let used = false, shown = 0;
   const art = (i, extra = "") => `<svg ${extra} viewBox="0 0 200 200"><rect class="bg" x="-2" y="-2" width="204" height="204"/>${pages[i][1]}</svg>`;
 
   /* crayon strokes are drawn with a speckled pattern so they look like wax */
@@ -184,14 +195,15 @@ function coloring(ctx, cfg) {
   }
 
   function show() {
+    keeper.fresh(); used = false; shown = p;
     /* three layers: filled parts, hand coloring, then the outlines on top */
     box.innerHTML = art(p, `role="img" aria-label="${pages[p][0]} coloring page"`) + "<canvas></canvas>" + art(p, 'class="outline" aria-hidden="true"');
     cv = box.querySelector("canvas");
     const px = Math.round(box.clientWidth * (devicePixelRatio || 1)) || 600;
     cv.width = cv.height = px; g = cv.getContext("2d"); g.scale(px / 200, px / 200); pats = {};
-    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); last = at(e); rub(last, last); });
+    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); last = at(e); rub(last, last); used = true; keeper.touch(); });
     cv.addEventListener("pointermove", e => { if (!last) return; const q = at(e); rub(last, q); last = q; });
-    ["pointerup", "pointercancel"].forEach(t => cv.addEventListener(t, () => { last = null; }));
+    ["pointerup", "pointercancel"].forEach(t => cv.addEventListener(t, () => { if (last) keeper.touch(); last = null; }));
     [...thumbs.children].forEach((b, i) => b.classList.toggle("on", i === p));
     if (nums) { numberParts(); fillTray(); }
     setMode(mode, false);
@@ -205,6 +217,17 @@ function coloring(ctx, cfg) {
     fillBtn.classList.toggle("on", m === "fill"); drawBtn.classList.toggle("on", m === "draw");
     if (talk) ctx.prompt(m === "fill" ? "Tap a part to fill it with your crayon." : "Color it in with your crayon.");
   }
+  const WHITE = CRAYONS.find(c => c[0] === "white")[1];
+  const paintPart = (t, c) => { t.style.fill = c; t.style.filter = c === WHITE ? "" : "url(#wax)"; t.dataset.c = c; };
+  /* put a saved picture back the way it was left */
+  function putBack(s) {
+    const parts = box.querySelector("svg").querySelectorAll("*");
+    s.fills.forEach(([i, c]) => { const t = parts[i]; if (!t) return; paintPart(t, c); if (nums && t.numLabel) { t.dataset.ok = 1; t.numLabel.remove(); left--; } });
+    if (nums) ctx.pips(total - left, total);
+    used = s.used;
+    if (s.ink) { const c = cv, k = g; artImage(s.ink).then(i => { if (c !== cv) return; k.save(); k.setTransform(1, 0, 0, 1, 0, 0); k.globalCompositeOperation = "destination-over"; k.drawImage(i, 0, 0, c.width, c.height); k.restore(); }); }
+    if (!nums) setMode(s.mode, false);
+  }
   box.addEventListener("pointerdown", e => {
     const t = e.target;
     if (mode !== "fill" || !(t instanceof SVGGeometryElement)) return;
@@ -215,7 +238,8 @@ function coloring(ctx, cfg) {
       ctx.pips(total - left, total);
       if (!left) ctx.later(ctx.done, 1000);
     }
-    t.style.fill = cray[1]; t.style.filter = cray[0] === "white" ? "" : "url(#wax)";
+    paintPart(t, cray[1]);
+    keeper.touch();
     sfx.pop();
   });
 
@@ -232,5 +256,8 @@ function coloring(ctx, cfg) {
   side.append(thumbs, tray, tools);
   wrap.append(box, side);
   ctx.stage.append(el("div", "", WAX), wrap);
+  const old = cfg.resume && pages.findIndex(pg => pg[0] === cfg.resume.state.page);
+  if (old >= 0) p = old;
   show();
+  if (old >= 0) { keeper.reopen(); putBack(cfg.resume.state); }
 }

@@ -847,20 +847,22 @@ function dotToDot(ctx, cfg) {
 }
 
 /* ---- painting ---- */
-function painting(ctx) {
+function painting(ctx, cfg = {}) {
   const W = Math.min(900, innerWidth - 36), H = Math.max(300, Math.min(480, innerHeight - (ctx.age <= 4 ? 372 : 330))), cv = el("canvas", "board"), g = cv.getContext("2d"), dpr = devicePixelRatio || 1;
   cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; g.scale(dpr, dpr);
   let col = COLORS.red, stamp = null, last = null;
+  const keeper = artKeeper(ctx, cfg.resume, () => { const c = copyCanvas(cv); return { title: "Painting", state: { ink: c.toDataURL("image/png") }, img: async () => artFlat([c], c.width, c.height) }; });
+  if (cfg.resume) artImage(cfg.resume.state.ink).then(i => { const k = Math.min(W / i.width, H / i.height); g.save(); g.globalCompositeOperation = "destination-over"; g.drawImage(i, (W - i.width * k) / 2, (H - i.height * k) / 2, i.width * k, i.height * k); g.restore(); });
   const at = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * W / b.width, (e.clientY - b.top) * H / b.height]; };
   const dab = (a, b) => { g.strokeStyle = col; g.lineWidth = 16; g.lineCap = "round"; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); };
-  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); const p = at(e); if (stamp) { g.font = '64px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(stamp, ...p); sfx.pop(); } else { last = p; dab(p, p); } });
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); keeper.touch(); const p = at(e); if (stamp) { g.font = '64px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(stamp, ...p); sfx.pop(); } else { last = p; dab(p, p); } });
   cv.addEventListener("pointermove", e => { if (last) { const p = at(e); dab(last, p); last = p; } });
-  ["pointerup", "pointercancel"].forEach(t => cv.addEventListener(t, () => { last = null; }));
+  ["pointerup", "pointercancel"].forEach(t => cv.addEventListener(t, () => { if (last) keeper.touch(); last = null; }));
   const row = el("div", "tools"), all = [];
   const add = (b, f) => { b.addEventListener("click", () => { f(); all.forEach(x => x.classList.toggle("on", x === b)); }); all.push(b); row.append(b); };
   Object.entries(COLORS).forEach(([n, c]) => { const b = btn("ink", "", null, n); b.style.setProperty("--b", c); add(b, () => { col = c; stamp = null; }); });
   ["🌸", "🐟", "⭐", "🦋"].forEach(s => add(btn("pill", s, null, "Stamp " + s), () => { stamp = s; }));
-  row.append(ib("🧽", "Clear", () => g.clearRect(0, 0, W, H)));
+  row.append(ib("🧽", "Clear", () => { keeper.fresh(); g.clearRect(0, 0, W, H); }));
   all[0].classList.add("on");
   ctx.stage.append(cv, row); ctx.prompt("Paint anything you like!"); ctx.freeplay();
 }

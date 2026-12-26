@@ -68,11 +68,26 @@ function voxSentences(text) {
   if (cur.length) out.push(cur.join(" "));
   return out;
 }
+/* A sentence built from random numbers is joined from recorded pieces, each starting at a number:
+   "37 is less than 58." is "37 is less than" + "58.", and 247 is "200" + "47". */
+function voxChunks(s) {
+  const out = []; let cur = [];
+  const cut = () => { if (cur.length) out.push(cur.join(" ")); cur = []; };
+  s.split(" ").forEach(w => {
+    const m = /^(\d+)([.,!?]*)$/.exec(w);
+    if (!m) return cur.push(w);
+    cut();
+    const n = +m[1], r = n % 100;
+    if (n > 100 && n < 1000 && r) { out.push(String(n - r)); cur.push(r + m[2]); } else cur.push(w);
+  });
+  cut();
+  return out;
+}
 function voxParts(text) {
   if (!VOX) return null;
   text = text.trim().split(/\s+/).join(" ");
   if (VOX[text]) return [VOX[text]];
-  const p = voxSentences(text).map(s => VOX[s]);
+  const p = voxSentences(text).flatMap(s => VOX[s] ? [VOX[s]] : voxChunks(s).map(c => VOX[c]));
   if (p.length && p.every(Boolean)) return p;
   if (voxMissed.size < 400 && !voxMissed.has(text)) { voxMissed.add(text); try { localStorage.setItem("sprout-missed", JSON.stringify([...voxMissed])); } catch (e) {} }
   return null;
@@ -251,7 +266,7 @@ function playActivity(act, ageInfo, back) {
   const timers = new Set();
   leaving.push(() => { alive = false; timers.forEach(clearTimeout); });
   const ctx = {
-    age: ageInfo.age, stage,
+    age: ageInfo.age, stage, act, info: ageInfo,
     alive: () => alive,
     onExit: f => leaving.push(f),
     prompt(text, spoken) { prompt.textContent = text; lastSaid = spoken || text; if (quiet) hush(); else say(lastSaid); },

@@ -43,6 +43,8 @@ const tzTuft = (c = "#3f9440") => `<path d="M-10 0Q-12 -12 -18 -16M0 0Q0 -14 -3 
 const tzPebble = `<ellipse cx="0" cy="0" rx="16" ry="9" fill="#b9bfca"/><ellipse cx="-4" cy="-3" rx="9" ry="4" fill="#dde1e8"/>`;
 const tzStar = tzLine(`<path d="M0 -26L7 -9L26 -8L11 4L17 22L0 12L-17 22L-11 4L-26 -8L-7 -9Z" fill="#f7a24a"/>`, 3);
 
+const tzSchool = tzShade(112, 11) + tzLine(`<path d="M-20 -122V-164H20V-122Z" fill="#fff3da"/><path d="M-30 -160L0 -190L30 -160Z" fill="#3f7fe0"/><path d="M0 -190V-222" fill="none"/><path d="M0 -222L30 -212L0 -202Z" fill="#ffd21f"/><path d="M-11 -134Q-10 -152 0 -152Q10 -152 11 -134Z" fill="#f2b705"/><circle cx="0" cy="-131" r="3.500" fill="#8a5a2b"/><rect x="-96" y="-82" width="192" height="82" fill="#e2574c"/><path d="M-110 -78L0 -132L110 -78Z" fill="#3f7fe0"/><circle cx="0" cy="-98" r="14" fill="#fff"/><path d="M0 -98V-107M0 -98L6 -95" fill="none" stroke-width="3"/><path d="M-20 0V-46Q-20 -60 0 -60Q20 -60 20 -46V0Z" fill="#7a4a2b"/><path d="M0 -58V0" fill="none" stroke-width="2.500"/><rect x="-82" y="-60" width="42" height="34" rx="3" fill="#bfe6fb"/><rect x="40" y="-60" width="42" height="34" rx="3" fill="#bfe6fb"/><path d="M-61 -60V-26M-82 -43H-40M61 -60V-26M40 -43H82" fill="none" stroke-width="2.500"/><path d="M-28 0V-7H28V0Z" fill="#cfd4dc"/>`);
+const tzBus = tzShade(98, 9) + tzLine(`<path d="M-90 -14V-82Q-90 -92 -80 -92H56Q66 -92 68 -82L72 -56L90 -48Q94 -46 94 -40V-14Z" fill="#ffc72e"/><path d="M-90 -44H72" stroke-width="4"/><path d="M-90 -30H94" stroke-width="3"/>${[-80, -50, -20].map(x => `<rect x="${x}" y="-80" width="24" height="24" rx="3" fill="#bfe6fb"/>`).join("")}<path d="M42 -80H58L62 -54H42Z" fill="#bfe6fb"/><rect x="12" y="-80" width="22" height="64" rx="3" fill="#ffe08a"/><rect x="82" y="-34" width="12" height="10" rx="3" fill="#fff"/><circle cx="-54" cy="-12" r="16" fill="#3a3d46"/><circle cx="-54" cy="-12" r="6" fill="#cfd4dc"/><circle cx="60" cy="-12" r="16" fill="#3a3d46"/><circle cx="60" cy="-12" r="6" fill="#cfd4dc"/>`);
 /* ---- the places ----
    far(w, y): what stands along the skyline. near: little things for the ground,
    dropped into the gaps the path leaves free. pic: the button picture. */
@@ -185,3 +187,6 @@ function trail(gr, k, part) {
   draw();
   addEventListener("resize", onSize);
 }
+
+/* everything is loaded: open the front door */
+home();

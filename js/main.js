@@ -1,25 +1,37 @@
 "use strict";
 /* Home, classrooms, sticker book and the grown-ups page. */
 
+/* Sprout's schoolhouse and garden, behind the home screen */
+const HOME_PLACE = { ground: ["#8fd36b", "#56ad4c"], far: (w, y) => hills(w, y, "#b5e08f", "#9fd67a")
+  + (w > 640 ? g1Tree(w * .05, y + 16, 1.05, "apple") + g1Tree(w * .95, y + 18, 1.1, "b") + tzAt(w * .2, y + 14, 1.12, tzSchool) + tzAt(w * .79, y + 18, 1, tzBus) + tzAt(w * .335, y + 20, .9, tzSunflower) + tzAt(w * .67, y + 20, .9, tzSunflower)
+    : tzAt(w * .15, y + 12, .8, tzSchool) + tzAt(w * .86, y + 14, .72, tzBus) + g1Tree(w * .99, y + 6, .7, "apple")) };
+function homeScene(h) {
+  const box = h.querySelector(".hmscene"), row = h.querySelector(".hmrow"), W0 = h.clientWidth, H0 = h.clientHeight;
+  if (!W0) return;
+  const s = Math.max(.6, Math.min(1.7, W0 / 980)), W = W0 / s, H = H0 / s, y = (row.offsetTop - Math.min(70, H0 * .07)) / s;
+  const bits = range(0, 21).map(i => { const x = (i * 197 + 40) % W, yy = y + 46 + (i * 71) % Math.max(50, H - y - 50); return i % 3 ? tzAt(x, yy, 1, tzTuft()) : tzAt(x, yy, .72, [tzFlower("#f77fb0"), tzTulip("#ffd21f"), tzFlower("#fff"), tzTulip("#f2685f")][(i / 3) % 4]); }).join("");
+  box.innerHTML = placeBack(HOME_PLACE, W, H, y) + bits + "</svg>";
+  box.firstChild.style.zoom = s;
+}
 function home() {
-  const h = el("div", "home");
-  h.innerHTML = '<span class="cloud" style="top:4%;left:4%">☁️</span><span class="cloud" style="top:11%;right:9%;animation-delay:-8s">☁️</span><header><h1>Sprout&#39;s School</h1><p>How old are you?</p></header>';
-  const g = el("div", "garden " + (GROUPS.length > 2 ? "three" : "two"));
-  GROUPS.forEach(gr => {
-    const b = btn("plant", `<span class="art">${gr.plant}</span><span class="age wide">${gr.label}</span>`, () => { sfx.pop(); room(gr); }, `Ages ${gr.say}`);
-    b.style.cssText = `--c:${gr.color};--g:${gr.g}`;
-    g.append(b);
-  });
+  const h = el("div", "hm");
+  h.innerHTML = '<div class="hmscene"></div><header><h1>Sprout&#39;s School</h1><p>How old are you?</p></header>';
   /* Sprout the puppy says hello. Tap her and she talks. */
-  const pup = btn("pup", pupImg("", "wave"), () => { sfx.pop(); pupPlay("wave"); pup.classList.remove("hop"); void pup.offsetWidth; pup.classList.add("hop"); say(pick(["Hi! I am Sprout. Pick your room!", "Woof! Let's learn together.", "Hello, friend! What shall we do today?"])); }, "Sprout the puppy");
-  g.append(pup);
+  const pup = btn("hmpup", pupImg("", "wave"), () => { sfx.pop(); pupPlay("wave"); pup.classList.remove("hop"); void pup.offsetWidth; pup.classList.add("hop"); say(pick(["Hi! I am Sprout. Pick your room!", "Woof! Let's learn together.", "Hello, friend! What shall we do today?"])); }, "Sprout the puppy");
   setTimeout(() => { const i = pup.querySelector("img"); if (i && i.dataset.clip === "wave" && !PUP_STILL) { i.dataset.clip = "idle"; i.src = pupSrc("idle"); } }, PUP_CLIPS.wave[1]);
-  const bar = el("div", "homebar");
-  bar.append(btn("pill", "✏️ Writing Pad", () => { const a = { age: 5, color: "#1f86cc" }; playActivity({ name: "Writing Pad", run: c => writingPad(c, { set: "upper" }) }, a, home); }),
-    btn("pill", "👋 Grown-ups", gate));
-  if (store.stickersOn) bar.lastChild.before(btn("pill", "📒 Sticker Book", stickers));
-  h.append(g, bar);
+  const row = el("div", "hmrow"), bar = el("div", "homebar");
+  GROUPS.forEach(gr => {
+    const b = btn("hmroom", `<span class="art">${gr.plant}</span><span class="age">${gr.label}</span>`, () => { sfx.pop(); room(gr); }, `Ages ${gr.say}`);
+    b.style.setProperty("--c", gr.color);
+    row.append(b);
+  });
+  bar.append(btn("pill", "✏️ Writing Pad", () => { const a = { age: 5, color: "#1f86cc" }; playActivity({ name: "Writing Pad", run: c => writingPad(c, { set: "upper" }) }, a, home); }), btn("pill", "🎨 My Art", () => { sfx.pop(); artWall(); }));
+  if (store.stickersOn) bar.append(btn("pill", "📒 Sticker Book", stickers));
+  bar.append(btn("pill", "👋 Grown-ups", gate));
+  h.append(pup, row, bar);
   screen(h);
+  const paint = () => h.isConnected ? homeScene(h) : removeEventListener("resize", paint);
+  paint(); addEventListener("resize", paint);
 }
 
 /* Young children do best with short sessions, so we suggest a break. */
@@ -348,8 +360,9 @@ function parents() {
   s4.append(x);
   const s0 = el("div", "", "<h2>Saved writing</h2><p>Pages saved from the writing pad are kept here with their dates, so you can see progress from week to week. They are stored on this device only.</p>");
   s0.append(btn("pill", "📒 Open My Writing", album));
-  b.append(s0, s1, s2, sPin, s3, s5, s6, s4);
+  const sArt = el("div", "", "<h2>Saved art</h2><p>Coloring pages, paintings and drawings save themselves and hang in My Art. Here you can save or share a picture, or delete it. They are stored on this device only, and clearing the browser's data erases them.</p>");
+  sArt.append(btn("pill", "🎨 Open Saved Art", artAlbum));
+  b.append(s0, sArt, s1, s2, sPin, s3, s5, s6, s4);
   screen(r, "#3a9f4c");
 }
 
-home();

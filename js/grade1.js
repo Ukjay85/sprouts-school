@@ -20,11 +20,12 @@ Object.assign(PADS, {
 
 /* ---------- Free Drawing Pad: crayons, three tips, an eraser and undo ---------- */
 const G1_INKS = { black: "#2b2350", brown: "#91613c", red: "#e8433f", orange: "#ff8c32", yellow: "#ffcb2b", green: "#43b05c", blue: "#2f7fe0", purple: "#8d5bd0", pink: "#f77fb0" };
-function g1Draw(ctx) {
+function g1Draw(ctx, cfg = {}) {
   const wrap = el("div", "g1draw"), cv = el("canvas", "board g1paper"), g = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
   const inks = el("div", "tools g1inks"), tools = el("div", "tools");
   wrap.append(cv, inks, tools); ctx.stage.append(wrap);
-  let W = 0, H = 0, col = G1_INKS.black, tip = 7, rub = false, strokes = [], cur = null;
+  let W = 0, H = 0, col = G1_INKS.black, tip = 7, rub = false, strokes = cfg.resume ? cfg.resume.state.strokes.map(s => ({ ...s })) : [], cur = null;
+  const keeper = artKeeper(ctx, cfg.resume, () => { if (!strokes.length || !cv.isConnected) return null; const c = copyCanvas(cv); return { title: "Drawing", state: { strokes: strokes.map(s => ({ ...s, pts: s.pts.map(q => q.map(v => Math.round(v * 1e4) / 1e4)) })) }, img: async () => artFlat([c], c.width, c.height, "#fffdf6") }; });
   function size() {
     const box = ctx.stage.getBoundingClientRect();
     W = Math.max(220, Math.min(920, box.width - 16)); H = Math.max(170, Math.min(560, box.height - inks.offsetHeight - tools.offsetHeight - 110));
@@ -40,15 +41,15 @@ function g1Draw(ctx) {
   }
   function paint() { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); strokes.forEach(line); g.globalCompositeOperation = "source-over"; }
   const at = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]; };
-  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); cur = { col, tip: rub ? tip * 3 : tip, rub, pts: [at(e)] }; strokes.push(cur); line(cur); });
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); cur = { col, tip: rub ? tip * 3 : tip, rub, pts: [at(e)] }; strokes.push(cur); line(cur); keeper.touch(); });
   cv.addEventListener("pointermove", e => { if (!cur) return; cur.pts.push(at(e)); line({ ...cur, pts: cur.pts.slice(-2) }); });
-  ["pointerup", "pointercancel"].forEach(t => cv.addEventListener(t, () => { cur = null; g.globalCompositeOperation = "source-over"; }));
+  ["pointerup", "pointercancel"].forEach(t => cv.addEventListener(t, () => { if (cur) keeper.touch(); cur = null; g.globalCompositeOperation = "source-over"; }));
   const inkBtns = [], tipBtns = [];
   const rubBtn = ib("🧽", "Eraser", () => { rub = true; mark(); });
   function mark() { inkBtns.forEach(b => b.classList.toggle("on", !rub && b.dataset.c === col)); tipBtns.forEach(b => b.classList.toggle("on", +b.dataset.t === tip)); rubBtn.classList.toggle("on", rub); }
   Object.entries(G1_INKS).forEach(([n, c]) => { const b = btn("ink", "", () => { col = c; rub = false; mark(); }, n + " crayon"); b.style.setProperty("--b", c); b.dataset.c = c; inkBtns.push(b); inks.append(b); });
   [[3, "Thin tip"], [7, "Medium tip"], [15, "Thick tip"]].forEach(([t, name]) => { const b = btn("pill tipb", `<i style="--t:${Math.max(3, t)}px"></i>`, () => { tip = t; mark(); }, name); b.dataset.t = t; tipBtns.push(b); tools.append(b); });
-  tools.append(rubBtn, ib("↩️", "Undo", () => { strokes.pop(); paint(); sfx.soft(); }), ib("🗑️", "New page", () => { strokes = []; paint(); sfx.soft(); }));
+  tools.append(rubBtn, ib("↩️", "Undo", () => { strokes.pop(); paint(); keeper.touch(); sfx.soft(); }), ib("🗑️", "New page", () => { keeper.fresh(); strokes = []; paint(); sfx.soft(); }));
   mark();
   ctx.later(size, 0);
   const onSize = () => { if (cv.isConnected) size(); };
