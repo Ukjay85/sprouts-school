@@ -61,7 +61,7 @@ if ("speechSynthesis" in window) { chooseVoice(); speechSynthesis.addEventListen
 let VOX = null, voxAudio = null, voxRun = 0;
 const voxPacks = {}, voxMissed = new Set();
 fetch("assets/voice/index.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { VOX = j; }).catch(() => {});
-const voxPack = n => voxPacks[n] || (voxPacks[n] = fetch(`assets/voice/p${n}.bin`, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("no pack"); return r.arrayBuffer(); }));
+const voxPack = n => voxPacks[n] || (voxPacks[n] = fetch(`assets/voice/p${n}.bin`, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("no pack"); return r.arrayBuffer(); }).catch(e => { delete voxPacks[n]; throw e; }));
 function voxSentences(text) {
   const out = []; let cur = [];
   text.split(/\s+/).forEach(w => { if (!w) return; cur.push(w); if (/[.!?]$/.test(w)) { out.push(cur.join(" ")); cur = []; } });

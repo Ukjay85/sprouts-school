@@ -119,9 +119,19 @@ def todo():
     return lines, out
 
 def pack(lines):
-    """Bundles the clips into a few big files the app can fetch, with an index of where each one is."""
-    for old in APP.glob("p*.bin"): old.unlink()
-    index, n, buf, size = {}, 0, [], 0
+    """Bundles the clips into a few big files the app can fetch, with an index of where each one is.
+    A clip that is already in a file never moves, and a finished file never changes: new or re-read
+    clips go into new files. So an app left open during an update still finds every line it knows."""
+    at = APP / "index.json"
+    old = json.loads(at.read_text(encoding="utf-8")) if at.exists() else {}
+    have = {}
+    def there(where, b):
+        p, off, size = where
+        if p not in have:
+            f = APP / ("p%d.bin" % p); have[p] = f.read_bytes() if f.exists() else b""
+        return size == len(b) and have[p][off:off + size] == b
+    n = max([int(f.stem[1:]) for f in APP.glob("p*.bin")], default=-1) + 1
+    index, buf, size = {}, [], 0
     def flush():
         nonlocal n, buf, size
         if buf: (APP / ("p%d.bin" % n)).write_bytes(b"".join(buf)); n += 1; buf = []; size = 0
@@ -129,10 +139,11 @@ def pack(lines):
         f = CLIPS / (key(s) + ".mp3")
         if not f.exists(): continue
         b = f.read_bytes()
+        if s in old and there(old[s], b): index[s] = old[s]; continue
         index[s] = [n, size, len(b)]; buf.append(b); size += len(b)
         if size > 1_500_000: flush()
     flush()
-    (APP / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    at.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return len(index), n
 
 flags = WORK / "check-these.txt"

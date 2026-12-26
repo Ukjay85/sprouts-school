@@ -795,6 +795,33 @@ const DOTS = [
   ["a sock", "🧦", "#f77fb0", [[34, 8], [62, 8], [62, 50], [88, 68], [90, 84], [74, 92], [52, 86], [34, 70]], "thing"],
   ["a chair", "🪑", "#c9853f", [[22, 8], [34, 8], [34, 46], [76, 46], [76, 92], [64, 92], [64, 60], [34, 60], [34, 92], [22, 92]], "thing"]
 ];
+/* Which dots are sharp corners. Between the other dots the line curves, so round things come out round.
+   A picture that is not listed here has only straight lines. "puff" makes cloud bumps. */
+const DOT_CORNERS = {
+  "a fish": [3, 4, 6, 7], "a heart": [0, 6], "a rocket": [0, 2, 3, 4, 5, 6, 7, 8, 9], "a tulip": [0, 1, 3, 4, 5, 6, 7, 9, 10], "an apple": [0], "a mushroom": [0, 6, 7, 8, 9, 10],
+  "a butterfly": [0, 4, 8, 12], "a duck": [0, 6], "a whale": [6, 7], "a cat": [0, 1, 2, 3], "a rabbit": [2, 3, 6, 13], "a dog": [4, 9], "a bear": [0, 4, 5, 9],
+  "an umbrella": [2, 4, 7, 8, 9, 11], "a leaf": [0, 4, 5, 6, 7], "an ice cream": [0, 1, 9], "a pear": [], "a carrot": [0, 3, 4, 5, 6, 7], "a moon": [0, 6],
+  "a bone": [2, 3, 6, 9, 10, 13], "a shirt": [0, 2, 3, 4, 5, 6, 7, 8, 9, 10], "a hot air balloon": [5, 6, 7, 8], "a mug": [0, 1, 2, 5, 6, 7],
+  "a turtle": [2, 6, 8, 9, 10, 11, 12, 13, 14, 15], "a bird": [0, 6, 9, 10, 11, 12], "a cloud": "puff", "a sock": [0, 1]
+};
+/* the path pieces from each dot to the next, and the wheels (three dots: right, bottom, left) */
+function dotShape([name, , , P, kind]) {
+  const n = P.length, at = i => P[(i + n) % n], C = DOT_CORNERS[name], wheels = [], arc = {};
+  if (kind === "ride") P.forEach(([ax, ay], i) => {
+    const [bx, by] = at(i + 1), [cx, cy] = at(i + 2), w = (ax - cx) / 2, d = by - ay;
+    if (ay !== cy || bx * 2 !== ax + cx || w < 5 || w > 14 || d < 8) return;
+    const R = (w * w + d * d) / (2 * d); wheels.push([bx, by - R, R]); arc[i] = arc[i + 1] = R;
+  });
+  const lean = i => { if (!Array.isArray(C) || C.includes((i + n) % n)) return [0, 0]; const a = at(i - 1), b = at(i + 1); return [(b[0] - a[0]) / 6, (b[1] - a[1]) / 6]; };
+  const seg = P.map((p, i) => {
+    const q = at(i + 1), end = q.join(" ");
+    if (arc[i]) return `A${arc[i]} ${arc[i]} 0 0 1 ${end}`;
+    if (C === "puff" && i < n - 1) { const k = Math.hypot(q[0] - p[0], q[1] - p[1]) * .56; return `A${k} ${k} 0 0 1 ${end}`; }
+    const a = lean(i), b = lean(i + 1);
+    return `C${p[0] + a[0]} ${p[1] + a[1]} ${q[0] - b[0]} ${q[1] - b[1]} ${end}`;
+  });
+  return { wheels, line: k => k ? "M" + P[0].join(" ") + seg.slice(0, k - 1).join("") : "", whole: "M" + P[0].join(" ") + seg.join("") + "Z" };
+}
 const dotSeen = [];
 function dotToDot(ctx, cfg) {
   cfg = cfg || {};
@@ -807,21 +834,22 @@ function dotToDot(ctx, cfg) {
   (function round() {
     ctx.pips(r, n);
     if (r >= n) return ctx.done();
-    const [name, pic, col, pts] = pics[r], by = cfg.by || 1;
-    const box = el("div", "dots", '<svg viewBox="0 0 100 100"><polyline class="dguide" fill="none"/><polyline class="dline" fill="none" stroke-linejoin="round" stroke-linecap="round"/><line class="drub" stroke-linecap="round"/></svg>');
+    const [name, pic, col, pts] = pics[r], shape = dotShape(pics[r]), by = cfg.by || 1;
+    const box = el("div", "dots", '<svg viewBox="0 0 100 100"><path class="dguide" fill="none"/><path class="dline" fill="none" stroke-linejoin="round" stroke-linecap="round"/><line class="drub" stroke-linecap="round"/></svg>');
     const ln = box.querySelector(".dline"), rub = box.querySelector(".drub"), btns = [];
     let at = 0, down = false;
     box.style.setProperty("--k", col);
     /* a faint path shows the way for the youngest; older children follow the numbers */
-    if (ctx.age <= 4) box.querySelector(".dguide").setAttribute("points", pts.concat([pts[0]]).map(p => p.join()).join(" "));
-    const upd = () => { ln.setAttribute("points", pts.slice(0, at).map(p => p.join()).join(" ")); btns.forEach((b, k) => b.classList.toggle("next", k === at)); };
+    if (ctx.age <= 4) box.querySelector(".dguide").setAttribute("d", shape.whole);
+    const upd = () => { ln.setAttribute("d", shape.line(at)); btns.forEach((b, k) => b.classList.toggle("next", k === at)); };
     const hide = () => rub.setAttribute("opacity", 0);
     function reach(k) {
       at++; btns[k].classList.add("on"); say(String((k + 1) * by)); tone(NOTES[k % 8], 0, .25, "triangle"); upd(); burst(btns[k]);
       if (at === pts.length) {
         down = false; hide();
         btns.forEach(d => d.remove());
-        ln.setAttribute("points", ln.getAttribute("points") + " " + pts[0].join()); ln.setAttribute("fill", col); box.classList.add("done");
+        ln.setAttribute("d", shape.whole); ln.setAttribute("fill", col);
+        rub.insertAdjacentHTML("beforebegin", shape.wheels.map(([x, y, R]) => `<g class="dwheel"><circle cx="${x}" cy="${y}" r="${R}" fill="#4a4468" stroke="#2b2350" stroke-width="2.400"/><circle cx="${x}" cy="${y}" r="${R * .46}" fill="#e6eaf3" stroke="#2b2350" stroke-width="1.600"/><circle cx="${x}" cy="${y}" r="${R * .13}" fill="#2b2350"/></g>`).join("")); box.classList.add("done");
         sfx.good(); r++; ctx.later(() => say(`It's ${name}!`), 500); ctx.later(round, 2800);
       }
     }
