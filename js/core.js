@@ -60,7 +60,11 @@ if ("speechSynthesis" in window) { chooseVoice(); speechSynthesis.addEventListen
    device's own voice instead, and noted so it can be recorded next time. */
 let VOX = null, voxAudio = null, voxRun = 0;
 const voxPacks = {}, voxMissed = new Set();
-fetch("assets/voice/index.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { VOX = j; }).catch(() => {});
+/* The list of recordings. Its address carries the app's version, so a new game never meets an old list. */
+const VOX_V = (/[?&]v=(\w+)/.exec((document.currentScript || {}).src || "") || [])[1] || "";
+let voxTried = 0;
+const voxLoad = fresh => { voxTried = Date.now(); return fetch("assets/voice/index.json" + (fresh ? "?t=" + voxTried : VOX_V ? "?v=" + VOX_V : ""), { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (j) VOX = j; }).catch(() => {}); };
+let voxReady = voxLoad();
 const voxPack = n => voxPacks[n] || (voxPacks[n] = fetch(`assets/voice/p${n}.bin`, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("no pack"); return r.arrayBuffer(); }).catch(e => { delete voxPacks[n]; throw e; }));
 function voxSentences(text) {
   const out = []; let cur = [];
@@ -92,8 +96,11 @@ function voxParts(text) {
   if (voxMissed.size < 400 && !voxMissed.has(text)) { voxMissed.add(text); try { localStorage.setItem("sprout-missed", JSON.stringify([...voxMissed])); } catch (e) {} }
   return null;
 }
+/* is Sprout in the middle of a line? (never trust it for longer than a long line lasts) */
+let talkFrom = 0;
+const talking = () => talkFrom > 0 && Date.now() - talkFrom < 20000;
 function hush() {
-  voxRun++;
+  voxRun++; talkFrom = 0;
   if (voxAudio) { voxAudio.pause(); voxAudio = null; }
   if ("speechSynthesis" in window) speechSynthesis.cancel();
 }
@@ -102,14 +109,21 @@ function deviceSay(text) {
   const u = new SpeechSynthesisUtterance(text);
   if (voice) u.voice = voice;
   u.rate = .85; u.pitch = 1.12;
+  const run = voxRun; u.onend = u.onerror = () => { if (run === voxRun) talkFrom = 0; };
   speechSynthesis.speak(u);
 }
 function say(text) {
   if (!store.voice || !text) return;
   hush();
-  text = String(text);
+  text = String(text); talkFrom = Date.now();
   const run = voxRun, parts = voxParts(text);
-  if (!parts) return deviceSay(text);
+  if (!parts) {
+    /* a line this list does not know: get the newest list once before the tablet's own voice steps in */
+    const wait = !VOX ? voxReady : Date.now() - voxTried > 20000 ? (voxReady = voxLoad(true)) : null;
+    if (!wait) return deviceSay(text);
+    wait.then(() => { if (run !== voxRun) return; if (voxParts(text)) say(text); else deviceSay(text); });
+    return;
+  }
   (async () => {
     try {
       for (const [n, off, len] of parts) {
@@ -120,6 +134,7 @@ function say(text) {
         URL.revokeObjectURL(url);
         if (run !== voxRun) return;
       }
+      talkFrom = 0;
     } catch (e) { if (run === voxRun) deviceSay(text); }
   })();
 }
@@ -248,10 +263,18 @@ function playActivity(act, ageInfo, back) {
   /* The little ones get a picture-book screen: the game on top, Sprout and what
      to do in a strip along the bottom. The big ones get Sprout in a side panel. */
   root.classList.add(ageInfo.age <= 4 ? "dock" : "side");
-  /* In the 7–8 room the child reads the question. Sprout reads it aloud only when she is tapped. */
-  const quiet = ageInfo.age >= 8;
+  /* In the 7–8 room Sprout asks each new question once, after she finishes what she was saying.
+     The same instruction is not read again every round; a tap on Sprout repeats it. */
+  const big = ageInfo.age >= 8;
+  let asked = "", line = [], pumping = false;
+  const pump = () => {
+    pumping = false; if (!line.length) return;
+    if (!talking()) say(line.shift());
+    if (line.length) { pumping = true; ctx.later(pump, 140); }
+  };
+  const queue = () => { if (!pumping) { pumping = true; ctx.later(pump, 30); } };
   let earned = 0;
-  if (quiet) root.classList.add("g1");
+  if (big) root.classList.add("g1");
   root.classList.add("g-" + (act.eng || "x"), "a-" + act.area);
   if (!["coloring", "painting", "writingPad"].includes(act.eng)) root.classList.add("sc");
   const prompt = el("p", "prompt"), pips = el("div", "pips"), stage = el("div", "stage"), head = el("div", "phead"), foot = el("div", "pfoot"), ttl = el("h1");
@@ -269,7 +292,16 @@ function playActivity(act, ageInfo, back) {
     age: ageInfo.age, stage, act, info: ageInfo,
     alive: () => alive,
     onExit: f => leaving.push(f),
-    prompt(text, spoken) { prompt.textContent = text; lastSaid = spoken || text; if (quiet) hush(); else say(lastSaid); },
+    prompt(text, spoken) {
+      if (text !== prompt.textContent) { prompt.classList.remove("ask"); void prompt.offsetWidth; prompt.classList.add("ask"); }
+      prompt.textContent = text; prompt.classList.toggle("long", text.length > 85); lastSaid = spoken || text;
+      if (!big) return say(lastSaid);
+      line = []; ctx.fresh = lastSaid !== asked;
+      if (ctx.fresh) { asked = lastSaid; line.push(lastSaid); queue(); }
+    },
+    fresh: true,
+    /* a word to listen to: it comes after the question */
+    hear(word) { line.push(word); queue(); },
     /* thinking games: a working answer earns one star, a smarter one up to three */
     stars(n) { earned = Math.max(1, Math.min(3, Math.round(n) || 1)); },
     later(f, ms) { const t = setTimeout(() => { timers.delete(t); if (alive) f(); }, ms); timers.add(t); return t; },

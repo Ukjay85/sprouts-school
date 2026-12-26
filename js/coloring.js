@@ -213,7 +213,7 @@ function coloring(ctx, cfg) {
     [...thumbs.children].forEach((b, i) => b.classList.toggle("on", i === p));
     if (nums) { numberParts(); fillTray(); }
     setMode(mode, false);
-    ctx.prompt(nums !== "plain" ? "Work out the sum on each part. Then use the crayon with that number."
+    ctx.prompt(nums && nums !== "plain" ? "Work out the sum on each part. Then use the crayon with that number."
       : nums ? "Color by number! Pick a crayon, then tap the parts with its number."
       : `Color the ${pages[p][0]}! Pull out a crayon, then ${mode === "fill" ? "tap a part" : "color it in"}.`);
   }

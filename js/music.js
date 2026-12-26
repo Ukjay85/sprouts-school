@@ -111,7 +111,7 @@ const muCap = s => s[0].toUpperCase() + s.slice(1);
 const muNo = () => store.sound ? [] : [el("p", "hint", "🔇 Sound is off. Turn it on in Grown-ups to hear the music.")];
 const muBump = e => { if (!e) return; e.classList.remove("mugo"); void e.getBoundingClientRect(); e.classList.add("mugo"); };
 /* about how long Sprout talks, so music does not play over her */
-const muTalk = (ctx, t) => ctx.age >= 8 || !store.voice ? 500 : 700 + t.length * 66;
+const muTalk = (ctx, t) => !store.voice || !ctx.fresh ? 500 : 700 + t.length * 66;
 /* a short run of notes that suits the instrument */
 function muLick(k, v = 1, gap = .24) { (MU_TUNED.includes(k) ? [0, 2, 4, 7] : k === "drum" ? [0, 0, 0, 0] : [0, 0, 0]).forEach((n, i) => muPlay(k, muNote(n), i * gap * (k === "bell" ? 1.4 : 1), v, gap * 1.05)); }
 

@@ -461,7 +461,7 @@ function g1PickRound(ctx, q, cfg, done) {
   }));
   g1Put(ctx, book);
   ctx.prompt(q.say || cfg.say);
-  if (q.hear) say(q.hear);
+  if (q.hear) ctx.hear(q.hear);
 }
 function g1Pick(ctx, cfg) {
   const items = cfg.make ? range(1, cfg.n).map(() => null) : sample(cfg.items, Math.min(cfg.n || 6, cfg.items.length)), seen = [];
@@ -593,7 +593,7 @@ function g1TilesRound(ctx, q, done) {
   right.append(bank);
   g1Put(ctx, book);
   ctx.prompt(q.say);
-  if (q.hear) say(q.hear);
+  if (q.hear) ctx.hear(q.hear);
 }
 
 /* Sentence Builder: items are [picture, sentence, ...other right orders] */
@@ -707,7 +707,7 @@ function g1SilentE(ctx, cfg) {
     right.firstChild.append(e);
     g1Put(ctx, book);
     ctx.prompt(cfg.say);
-    say(w1);
+    ctx.hear(w1);
   });
 }
 
@@ -738,7 +738,7 @@ function g1TapRound(ctx, q, cfg, done) {
   right.append(drum, ok);
   g1Put(ctx, book);
   ctx.prompt(q.say || cfg.say);
-  say(q.w);
+  ctx.hear(q.w);
 }
 function g1Tap(ctx, cfg) {
   g1Rounds(ctx, sample(cfg.items, Math.min(cfg.n || 6, cfg.items.length)).map(([pic, w, parts]) => ({ pic, w, parts })), (q, i, next) => g1TapRound(ctx, q, cfg, next));
