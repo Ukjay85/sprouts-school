@@ -65,7 +65,7 @@ const GROUPS = [
   { label: "5–6", say: "5 to 6", plant: "🌻", color: "#7a52c7", ages: [5, 6, 7], g: 5 },
   /* first grade: three levels (blossom, green apple, red apple), kept as "ages" 8, 9 and 10 inside the app */
   { label: "7–8", say: "7 to 8", plant: "🍎", color: "#12908a", ages: [8, 9, 10], g: 6, g1: true, title: "Sprout's Orchard",
-    order: ["read", "write", "math1", "sci", "think", "art", "play", "kitchen", "puzzle"] }
+    order: ["read", "write", "math1", "sci", "think", "art", "music", "play", "kitchen", "puzzle"] }
 ].filter(gr => gr.ages.every(age => AGES.some(x => x.age === age))).map(gr => {
   const seen = new Set(), names = new Set();
   gr.acts = [];

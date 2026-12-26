@@ -1,5 +1,5 @@
 "use strict";
-/*g1-wrapped*/ const [G1_SCI] = (() => {
+/*g1-wrapped*/ const [G1_SCI, g1SciPic] = (() => {
 
 /* The 7–8 room (first grade): the Science shelf.
    Every activity is a short run of rounds. In a round the child changes something and
@@ -1252,5 +1252,5 @@ const G1_SCI = { 1: G1_SCI_LIST.map(f => f(1)), 2: G1_SCI_LIST.map(f => f(2)), 3
 /* test hook: lets a test page play the current round by real clicks */
 window.g1SciTestAuto = () => g1SciAuto;
 
-return [G1_SCI];
+return [G1_SCI, g1Pic];
 })();

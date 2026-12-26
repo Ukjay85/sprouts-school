@@ -3,7 +3,7 @@
 
 const AREAS = {
   life: ["🧺 Everyday Skills", "#f0a030"], kitchen: ["🍳 Kitchen", "#e2603a"], puzzle: ["🧩 Puzzles", "#4f67d8"], sense: ["🌈 Senses", "#f06a9b"], lang: ["🔤 Letters & Words", "#3f86e0"],
-  math: ["🔢 Numbers", "#e8574a"], stem: ["🔬 Science & Building", "#35a564"], art: ["🎨 Coloring & Art", "#1fa6a0"], play: ["🎈 Games", "#8d5bd0"],
+  math: ["🔢 Numbers", "#e8574a"], stem: ["🔬 Science & Building", "#35a564"], art: ["🎨 Coloring & Art", "#1fa6a0"], music: ["🎵 Music", "#b8439c"], play: ["🎈 Games", "#8d5bd0"],
   /* shelves of the 7–8 room (first grade) */
   read: ["📖 Reading", "#2f6fd6"], write: ["✏️ Writing", "#b96a24"], math1: ["🔢 Math", "#d3453a"], sci: ["🔬 Science", "#2c9957"], think: ["🧠 Thinking", "#7449c2"]
 };
@@ -16,6 +16,7 @@ const HOME_IDEAS = {
   lang: "Draw letters with one finger in a tray of salt or flour.",
   math: "Count real things together: stairs, apple slices, spoons at the table.",
   stem: "Fill a bowl with water and test what sinks and what floats.",
+  music: "Tap a beat on a pot with a wooden spoon and take turns copying each other.",
   art: "Color on paper with chunky crayons and name the colors together.",
   play: "Play a memory game with pairs of socks or playing cards.",
   read: "Read a page of a picture book together, taking turns with each sentence.",
@@ -126,7 +127,7 @@ const AGES = [
   { age: 2, plant: "🌰", color: "#ef6a4c", acts: [
     A("life", "🫗", "Pouring", pouring, { near: 16, speed: .7 }), A("life", "🧼", "Wash Hands", ordering, steps([["Let's wash our hands! What comes first?", ["🚰", "🧼", "👐"], ["water on", "soap", "all clean"]]])),
     A("sense", "🎨", "Colors", lesson, { items: colorCards.slice(0, 4), n: 3 }),
-    A("sense", "🧺", "Color Baskets", sorting, colorSort(["red", "blue"], 6)), A("sense", "🎵", "Xylophone", xylophone), A("sense", "🧱", "Block Tower", towerGame, { n: 3 }),
+    A("sense", "🧺", "Color Baskets", sorting, colorSort(["red", "blue"], 6)), A("music", "🎵", "Xylophone", xylophone), A("sense", "🧱", "Block Tower", towerGame, { n: 3 }),
     A("lang", "🐮", "Who Says Moo?", quiz, { ...animalQ, n: 5 }), A("lang", "👃", "My Body", lesson, { art: true, items: BODY, n: 3 }), A("lang", "〰️", "First Lines", writingPad, { set: "lines" }),
     A("math", "🍓", "One, Two, Three", quiz, { ...dotQ(3), n: 5 }), A("stem", "🔎", "Shadow Match", quiz, { ...shadowQ(2), n: 5 }),
     A("lang", "🚗", "Things That Go", lesson, { art: true, items: GO, n: 3 }),
@@ -134,7 +135,7 @@ const AGES = [
     A("play", "🫧", "Bubble Pop", bubbles, { pics: CRITTERS, secs: 9 }), A("play", "🐰", "Peekaboo", peek, { say: "Tap the animals when they peek out!", pop: () => pick(CRITTERS), ms: 2600, n: 8 }), ...ART ] },
   { age: 3, plant: "🌱", color: "#dd8f00", acts: [
     A("life", "🫗", "Pouring", pouring, { near: 12, speed: .8 }), A("life", "☂️", "What Do I Need?", quiz, needWrap),
-    A("sense", "🧱", "Pink Tower", towerGame, { n: 5 }), A("sense", "🧺", "Color Baskets", sorting, colorSort(["red", "blue", "yellow"], 8)), A("sense", "🔺", "Shapes", lesson, { art: true, items: shapeCards(["circle", "square", "triangle", "star", "heart"]), n: 4 }), A("sense", "🟦", "Shape Baskets", sorting, shapeSort), A("sense", "🎵", "Xylophone", xylophone),
+    A("sense", "🧱", "Pink Tower", towerGame, { n: 5 }), A("sense", "🧺", "Color Baskets", sorting, colorSort(["red", "blue", "yellow"], 8)), A("sense", "🔺", "Shapes", lesson, { art: true, items: shapeCards(["circle", "square", "triangle", "star", "heart"]), n: 4 }), A("sense", "🟦", "Shape Baskets", sorting, shapeSort), A("music", "🎵", "Xylophone", xylophone),
     A("lang", "🔤", "Meet the Letters", lesson, { items: letterCards(l => l), n: 3 }), A("lang", "🐮", "Animal Sounds", quiz, animalQ), A("lang", "✏️", "Trace Lines", writingPad, { set: "lines" }),
     A("math", "🍎", "Count to 5", quiz, countQ(5)), A("math", "🍇", "Which Has More?", quiz, moreQ(5)), A("math", "👀", "Quick Look", quiz, { ...snapQ(4, 2500), n: 5 }),
     A("stem", "🧪", "Color Lab", colorLab), A("stem", "🐳", "Animal Homes", sorting, HOMES), A("stem", "🌻", "In the Garden", lesson, { art: true, items: GARDEN, n: 3 }), A("stem", "🚜", "Things That Go", lesson, { art: true, items: GO, n: 4 }),
@@ -142,7 +143,7 @@ const AGES = [
     A("play", "🃏", "Memory", memory, same(CRITTERS, 3)), A("play", "🔎", "Shadow Match", quiz, shadowQ(3)), A("play", "🫧", "Bubble Pop", bubbles, { pics: CRITTERS, n: 12 }), A("play", "🐹", "Peekaboo", peek, { say: "Tap the animals when they peek out!", pop: () => pick(CRITTERS), ms: 2000 }), ...ART ] },
   { age: 4, plant: "🌿", color: "#3a9f4c", acts: [
     A("life", "🫗", "Careful Pouring", pouring, { near: 8, speed: .9 }), A("life", "🥪", "Get It in Order", ordering, steps([["Wash your hands. What comes first?", ["🚰", "🧼", "🫧", "🧻"], ["water", "soap", "scrub", "dry"]], ["Get ready for bed!", ["🛁", "🪥", "📖", "😴"], ["bath", "brush teeth", "story", "sleep"]]])),
-    A("sense", "🧱", "Pink Tower", towerGame, { n: 7 }), A("sense", "🧊", "Solid Shapes", lesson, { art: true, items: SOLIDS }), A("sense", "🎵", "Copy the Tune", xylophone, { copy: 3 }),
+    A("sense", "🧱", "Pink Tower", towerGame, { n: 7 }), A("sense", "🧊", "Solid Shapes", lesson, { art: true, items: SOLIDS }), A("music", "🎵", "Copy the Tune", xylophone, { copy: 3 }),
     A("lang", "🔤", "Letter Sounds", lesson, { items: letterCards(l => l + l.toLowerCase()), n: 4 }), A("lang", "🍎", "First Sounds", quiz, soundQ), A("lang", "✏️", "Write ABC", writingPad, { set: "upper" }), A("math", "🔢", "Write Numbers", writingPad, { set: "num" }),
     A("math", "🍓", "Count to 10", quiz, countQ(10)), A("math", "🔢", "Number Line-Up", ordering, orderNums(() => { const a = rnd(1, 5); return range(a, a + 4); }, "Put the numbers in order. Smallest first!")), A("math", "🔴", "Patterns", quiz, patternQ(["AB", "AAB"])), A("math", "👀", "Quick Look", quiz, snapQ(5, 2000)), A("math", "🧩", "Count Match", matching, countMatch(6, 4)),
     A("stem", "🌊", "Sink or Float?", sinkFloat), A("stem", "🧪", "Color Lab", colorLab), A("stem", "🌱", "Living or Not?", sorting, LIVING), A("stem", "🍂", "Seasons", lesson, { items: SEASONS }), A("stem", "🚁", "Land, Water or Air?", sorting, TRAVEL), A("stem", "🌻", "In the Garden", lesson, { art: true, items: GARDEN, n: 5 }),
@@ -150,19 +151,19 @@ const AGES = [
     A("play", "🃏", "Memory", memory, same(CRITTERS.concat(FOOD), 6)), A("play", "🫧", "Letter Pop", bubbles, { goal: letterBubble(l => l), n: 6 }), A("play", "✨", "Dot to Dot", dotToDot), A("play", "🐭", "Maze", maze, { size: 5, pics: ["🐭", "🧀"], say: "Help the mouse find the cheese!" }), A("play", "🤔", "Odd One Out", quiz, oddQ(ODD_EASY)), ...ART ] },
   { age: 5, plant: "🌷", color: "#1f86cc", acts: [
     A("life", "♻️", "Recycling Helper", sorting, RECYCLE), A("life", "🕐", "O'Clock", quiz, clockQ([0])),
-    A("sense", "🧱", "Tall Pink Tower", towerGame, { n: 10 }), A("sense", "🎵", "Copy the Tune", xylophone, { copy: 4 }), A("sense", "🛑", "More Shapes", lesson, { art: true, items: shapeCards(["rectangle", "oval", "diamond", "pentagon", "hexagon"]), n: 5 }),
+    A("sense", "🧱", "Tall Pink Tower", towerGame, { n: 10 }), A("music", "🎵", "Copy the Tune", xylophone, { copy: 4 }), A("sense", "🛑", "More Shapes", lesson, { art: true, items: shapeCards(["rectangle", "oval", "diamond", "pentagon", "hexagon"]), n: 5 }),
     A("lang", "🅰️", "Build a Word", buildWord, { words: CVC, extra: 2 }), A("lang", "🎤", "Rhyme Time", quiz, rhymeQ), A("lang", "🍎", "First Sounds", quiz, soundQ), A("lang", "✏️", "Write abc", writingPad, { set: "lower" }), A("math", "🔢", "Write Numbers", writingPad, { set: "num" }),
     A("math", "➕", "Adding", quiz, addQ(8, true)), A("math", "➖", "Taking Away", quiz, subQ(8, true)), A("math", "📿", "Golden Beads", goldenBeads, { min: 11, max: 29 }), A("math", "👀", "Quick Look", quiz, snapQ(8, 1800)), A("math", "🔢", "Number Line-Up", ordering, orderNums(() => sample(range(1, 20), 5).sort((a, b) => a - b), "Put the numbers in order. Smallest first!")),
     A("stem", "🚚", "Code the Truck", robot, { size: 4, rocks: 2 }), A("stem", "🦋", "Life Cycles", ordering, steps(LIFE)), A("stem", "🌻", "Parts of a Plant", lesson, { art: true, items: PLANT, n: 5 }), A("stem", "🌉", "Bridge Builder", bridge, { len: 8, extra: 1 }), A("stem", "🌊", "Sink or Float?", sinkFloat), A("stem", "🔴", "Patterns", quiz, patternQ(["ABC", "AAB", "ABB"])),
     A("art", "🔢", "Color by Number", coloring, { numbers: "plain" }), A("play", "🃏", "Big and Little Letters", memory, mumBaby(6)), A("play", "🫧", "Number Pop", bubbles, { goal: numBubble(20), n: 7, secs: 7 }), A("play", "✨", "Dot to Dot", dotToDot), A("play", "🐰", "Maze", maze, { size: 7, pics: ["🐰", "🥕"], say: "Help the rabbit find the carrot!" }), ...ART ] },
   { age: 6, plant: "🌻", color: "#7a52c7", acts: [
-    A("life", "🕜", "Tell the Time", quiz, clockQ([0, 30])), A("life", "♻️", "Recycling Helper", sorting, RECYCLE), A("sense", "🎵", "Copy the Tune", xylophone, { copy: 5 }),
+    A("life", "🕜", "Tell the Time", quiz, clockQ([0, 30])), A("life", "♻️", "Recycling Helper", sorting, RECYCLE), A("music", "🎵", "Copy the Tune", xylophone, { copy: 5 }),
     A("lang", "🅱️", "Build a Word", buildWord, { words: WORDS6, extra: 3 }), A("lang", "📖", "Read and Find", quiz, readQ(READ6)), A("lang", "🎤", "Rhyme Time", quiz, rhymeQ), A("lang", "✏️", "Write Words", writingPad, { set: "words" }), A("lang", "🖋️", "First Cursive", writingPad, { set: "clower" }),
     A("math", "➕", "Adding to 20", quiz, addQ(20)), A("math", "➖", "Take Away", quiz, subQ(15)), A("math", "📿", "Golden Beads", goldenBeads, { min: 30, max: 99 }), A("math", "👯", "Even or Odd?", sorting, EVENODD), A("math", "👀", "Quick Look", quiz, snapQ(10, 1500)), A("math", "🐾", "Number Patterns", quiz, numPatternQ([1, 2, 5, 10])),
     A("stem", "🚚", "Code the Truck", robot, { size: 5, rocks: 5 }), A("stem", "🧲", "Magnet Test", sorting, MAGNET), A("stem", "🛞", "Simple Machines", lesson, { art: true, items: MACHINES, n: 5 }), A("stem", "⚖️", "Balance It", balance, { parts: 2, max: 8 }), A("stem", "🌉", "Bridge Builder", bridge, { len: 10, extra: 2 }), A("stem", "🦋", "Life Cycles", ordering, steps(LIFE)),
     A("art", "➕", "Color by Sums", coloring, { numbers: "sums" }), A("play", "🃏", "Word Memory", memory, wordPairs(WORDS6, 6)), A("play", "✨", "Skip-Count Dots", dotToDot, { by: 2 }), A("play", "🫧", "Math Bubbles", bubbles, { goal: mathBubble, n: 6 }), A("play", "🐝", "Maze", maze, { size: 9, pics: ["🐝", "🌻"], say: "Help the bee find the flower!" }), A("play", "🤔", "Odd One Out", quiz, oddQ(ODD_HARD)), ...ART ] },
   { age: 7, plant: "🌳", color: "#cf4387", acts: [
-    A("life", "🕒", "Tell the Time", quiz, clockQ([0, 15, 30, 45])), A("life", "🥧", "Fractions", quiz, fracQ), A("sense", "🎵", "Copy the Tune", xylophone, { copy: 6 }),
+    A("life", "🕒", "Tell the Time", quiz, clockQ([0, 15, 30, 45])), A("life", "🥧", "Fractions", quiz, fracQ), A("music", "🎵", "Copy the Tune", xylophone, { copy: 6 }),
     A("lang", "🔠", "Spell It", buildWord, { words: WORDS7, extra: 4 }), A("lang", "📖", "Riddle Reading", quiz, readQ(READ7)), A("lang", "🖋️", "Cursive Capitals", writingPad, { set: "cupper" }), A("lang", "💌", "Cursive Words", writingPad, { set: "cwords" }),
     A("math", "➕", "Bigger Sums", quiz, addEasyQ), A("math", "➖", "Bigger Take Away", quiz, subQ(20)), A("math", "✖️", "Rows and Groups", quiz, timesQ), A("math", "📿", "Golden Beads to 999", goldenBeads, { min: 101, max: 499 }), A("math", "🐾", "Number Patterns", quiz, numPatternQ([2, 3, 4, 5, 10])),
     A("stem", "🚚", "Truck Turns", robot, { size: 5, rocks: 5, turns: true }), A("stem", "💡", "Light the Bulb", sorting, CIRCUIT), A("stem", "💧", "Solid, Liquid, Gas", sorting, MATTER), A("stem", "🪐", "Space", lesson, { items: SPACE, n: 5 }), A("stem", "🌍", "Our Earth", lesson, { art: true, items: MONEY, n: 5 }), A("stem", "⚖️", "Balance It", balance, { parts: 3, max: 6 }),
