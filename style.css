@@ -2690,3 +2690,9 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
 
 /* a small tag under a repeated name: the same game, harder */
 .lvtag { display: block; font-size: .74em; font-weight: 600; opacity: .72; line-height: 1.15; white-space: nowrap; }
+
+/* How a Digger Works: painted lab room and dig site (cut from one Kling picture) */
+.play.sc.a-lab.g-digger .stage { background: url("assets/room-lab-top.webp") center top / 100% auto no-repeat, url("assets/room-lab-floor.webp") center bottom / 100% auto no-repeat, url("assets/room-wall.png") 0 0 / 3.0147% auto, #cddff4; }
+.digbox { background: #cfeefc url("assets/dig-site.webp") center / 100% 100% no-repeat; border-radius: 20px; box-shadow: 0 0 0 7px #b4b5be, 0 0 0 9px #85879a, 0 12px 16px rgba(43, 35, 80, .28); }
+.digbox svg { box-shadow: none; }
+.digctl .lslide { background: #fff; box-shadow: 0 0 0 2px rgba(43, 35, 80, .28); }

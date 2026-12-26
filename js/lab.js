@@ -207,14 +207,13 @@ function digger(ctx, cfg) {
     const [p0, p1, p2, p3] = diggerTip(a), f = n => n.toFixed(1), pile = 1 - loads / (need + 1), bedFill = loads * 9;
     const ang = Math.atan2(p3[1] - p2[1], p3[0] - p2[0]) * 180 / Math.PI;
     const mid = (p, q, t, o = 0) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [p[0] + (q[0] - p[0]) * t + (q[1] - p[1]) / d * o, p[1] + (q[1] - p[1]) * t - (q[0] - p[0]) / d * o]; };
-    box.innerHTML = `<svg viewBox="0 0 330 180"><rect width="330" height="160" fill="#cfeefc"/><rect y="160" width="330" height="20" fill="#b98a4e"/><path d="M0 160H330" stroke="#8f6a38" stroke-width="2"/>
-      <ellipse cx="${dx()}" cy="160" rx="${30 * pile + 6}" ry="${24 * pile + 3}" fill="#7a4a21"/><ellipse cx="${dx() - 6}" cy="${160 - 10 * pile}" rx="${12 * pile + 2}" ry="${6 * pile + 1}" fill="#8f5a2b"/>
+    box.innerHTML = `<svg viewBox="0 0 330 180">${rigDirt(dx(), 163, 30 * pile + 6, 27 * pile + 3)}
       ${rigDumpSmall(230, 122, loads * 4)}${rigDiggerBase(112, 106)}
       ${rigPiston([120, 130], mid(p0, p1, .5))}${rigLimb(p0, p1, 15, 10, "#f2b705")}${rigPiston(mid(p0, p1, .42, 8), mid(p1, p2, -.14, 3))}${rigLimb(mid(p1, p2, -.16), p2, 11, 7, "#ee8420")}
       ${rigBucket(p2, ang, "#d42a2a", full)}${rigPin(p0)}${rigPin(p1)}${rigPin(p2, 2.8)}</svg>`;
     if (over) return;
     const [x, y] = p3;
-    if (!full && Math.hypot(x - dx(), y - DIG.dirt[1]) < DIG.dirt[2]) { full = true; sfx.pop(); ctx.prompt("Scooped! Now lift it up and carry it over the blue truck."); draw(); }
+    if (!full && Math.hypot(x - dx(), y - DIG.dirt[1]) < DIG.dirt[2]) { full = true; sfx.pop(); ctx.prompt("Scooped! Now lift it up and carry it over the truck."); draw(); }
     else if (full && x > DIG.bed[0] && x < DIG.bed[1] && y > DIG.bed[2] && y < DIG.bed[3]) {
       full = false; loads++; sfx.good(); ctx.pips(loads, need);
       if (loads >= need) { over = true; ctx.prompt("The truck is full. Great digging!"); draw(); return ctx.later(() => homeCard(ctx, "A digger has three moving parts: the boom, the arm and the bucket. Each one is pushed by a piston full of oil. That pushing power is called hydraulics.", "Your arm works like a digger: shoulder, elbow and wrist. Scoop dry rice or sand with a big spoon and feel each joint move."), 2600); }

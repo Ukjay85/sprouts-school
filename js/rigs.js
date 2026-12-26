@@ -22,8 +22,12 @@ const rigPiston = (a, b) => {
 };
 const rigPin = (p, r = 3.4) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="#d5d9e0" stroke="#26262b" stroke-width="1.6"/>`;
 /* a digging bucket with teeth, drawn pointing along +x from its pin */
-const RIG_TEETH = [.18, .5, .82].map(t => { const cx = 24 - 6 * t, cy = -4 + 15 * t; return `M${(cx + .8).toFixed(1)} ${(cy - 2).toFixed(1)}L${(cx + 5.4).toFixed(1)} ${(cy + 2).toFixed(1)}L${(cx - .8).toFixed(1)} ${(cy + 2).toFixed(1)}Z`; }).join("");
-const rigBucket = (p, ang, fill, load) => `<g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${ang.toFixed(1)})">${load ? '<path d="M-2 -8Q8 -19 20 -7Z" fill="#7a4a21" stroke="#26262b" stroke-width="1.6"/>' : ""}<path d="M-4 -8H18L24 -4L18 11H-1Q-6 2 -4 -8Z" fill="${fill}" ${RS}/><path d="M-1 -5H16" stroke="#fff" stroke-opacity=".4" stroke-width="1.6" stroke-linecap="round"/><path d="${RIG_TEETH}" fill="#d5d9e0" stroke="#26262b" stroke-width="1.2" stroke-linejoin="round"/></g>`;
+/* the bucket hangs from its pin (0,0): a rounded back, an open mouth on the cab side, a dark wear strip and chunky teeth on the lip */
+const rigBucket = (p, ang, fill, load) => `<g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${ang.toFixed(1)})">
+  ${load ? '<path d="M4 6Q4 17 11 18Q17 23 21 18L20 2Z" fill="#7a4a21" stroke="#26262b" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 13Q11 15 14 16" stroke="#9a6536" stroke-width="1.6" stroke-linecap="round" fill="none"/>' : ""}
+  <path d="M20.5 15L22 26H25.5L28 15Z" fill="#d5d9e0" stroke="#26262b" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M-6 0Q-6 -7 1 -7L13 -11Q22 -13 26 -5Q30 4 29 17L19 18Q18 10 12 7Q7 5 2 7Q-6 7 -6 0Z" fill="${fill}" ${RS}/>
+  <path d="M23 -5Q27 4 26 14.5" stroke="#26262b" stroke-opacity=".34" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M3 -4L13 -7.5Q17 -8.5 19 -6" stroke="#fff" stroke-opacity=".5" stroke-width="1.8" stroke-linecap="round" fill="none"/></g>`;
 const rigGlass = d => `<path d="${d}" fill="${RC.gl}" ${RS}/>`;
 const rigShine = d => `<path d="${d}" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round" fill="none"/>`;
 
@@ -33,6 +37,9 @@ const rigDiggerBase = (px, py) => `<g transform="translate(${px - 112} ${py - 10
   <rect x="60" y="86" width="4" height="13" fill="#3a3d46" stroke="#26262b" stroke-width="1.2"/>
   <path d="M80 132V84Q80 78 86 78H104L110 92V132Z" fill="${RC.y}" ${RS}/>${rigGlass("M85 84H102L106 94V110H85Z")}${rigShine("M89 88L96 104")}<path d="M85 116H106" stroke="${RC.yd}" stroke-width="2"/>
   <path d="M104 132V112H124V132Z" fill="${RC.yd}" ${RS}/></g>`;
+/* a mound of dirt sitting on the ground line: rx, ry are its half width and height */
+const rigDirt = (x, y, rx, ry) => { const P = [[-1, 0], [-.86, .2], [-.66, .42], [-.5, .68], [-.26, .86], [-.04, 1], [.2, .9], [.42, .72], [.58, .46], [.82, .24], [1, 0]].map(([a, b]) => `${(x + a * rx).toFixed(1)} ${(y - b * ry).toFixed(1)}`);
+  return `<path d="M${P.join("L")}Z" fill="#7a4a21" stroke="#4d2d13" stroke-width="2" stroke-linejoin="round"/>` + [[-.45, .4, .13, "#935f33"], [-.12, .72, .12, "#935f33"], [.26, .55, .15, "#935f33"], [-.1, .28, .14, "#5f3817"], [.5, .2, .11, "#5f3817"], [-.7, .12, .09, "#5f3817"], [.12, .12, .08, "#a8764a"]].map(([a, b, r, c]) => `<ellipse cx="${(x + a * rx).toFixed(1)}" cy="${(y - b * ry).toFixed(1)}" rx="${(r * rx).toFixed(1)}" ry="${(r * rx * .62).toFixed(1)}" fill="${c}"/>`).join(""); };
 /* a dump truck facing right, its bed spanning x..x+60 at height y (bed top) */
 const rigDumpSmall = (x, y, fill) => `<g transform="translate(${x - 230} ${y - 122})"><rect x="228" y="146" width="92" height="5" fill="#3a3d46" stroke="#26262b" stroke-width="1.4"/>
   <path d="M228 120H292L300 112H306V117H298L288 148H232Z" fill="${RC.y}" ${RS}/><path d="M244 124V144M258 124V144M272 124V144" stroke="${RC.yd}" stroke-width="2.4" stroke-linecap="round"/><path d="M231 123H290" stroke="${RC.yl}" stroke-width="2.4" stroke-linecap="round"/>
