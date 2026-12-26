@@ -2751,7 +2751,7 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
 .tz .bkhead { flex-wrap: wrap; row-gap: 8px; }
 .tz .bkhead h1 { min-width: 0; }
 .tz .trstone { width: 142px; height: 142px; margin: -71px 0 0 -71px; }
-.tz .trstone .nm { margin-top: 15px; }
+.tz .trstone .nm { margin-top: 12px; line-height: 1.08; }
 .tz .trpup { width: 86px; }
 .tzbar { display: flex; gap: 8px; order: 1; }
 .bkhead .starcount { order: 2; }

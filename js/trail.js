@@ -94,7 +94,7 @@ function trailSpots(n, W, H, top, tall, arrows) {
     const rows = Math.ceil(n / 2), y0 = top + 88, y1 = H - (arrows ? 288 : 175), gap = rows > 1 ? Math.min(250, (y1 - y0) / (rows - 1)) : 0;
     range(0, n - 1).forEach(i => { const r = i >> 1, left = (i % 2 === 0) === (r % 2 === 0), alone = i === n - 1 && n % 2; pts.push([alone ? W * .5 : W * (left ? .27 : .73), y0 + r * gap + (left ? 0 : 14)]); });
   } else {
-    const cols = Math.ceil(n / 2), x0 = arrows ? 206 : 150, gap = cols > 1 ? Math.min(270, (W - x0 * 2) / (cols - 1)) : 0, xs = (W - gap * (cols - 1)) / 2, y0 = top + 82, y1 = H - 162;
+    const cols = Math.ceil(n / 2), x0 = arrows ? 206 : 150, gap = cols > 1 ? Math.min(270, (W - x0 * 2) / (cols - 1)) : 0, xs = (W - gap * (cols - 1)) / 2, y0 = top + 82, y1 = H - 158;
     range(0, n - 1).forEach(i => { const c = i >> 1, up = (i % 2 === 0) === (c % 2 === 0), alone = i === n - 1 && n % 2; pts.push([xs + c * gap, alone ? (y0 + y1) / 2 : (up ? y0 : y1) + (c % 2 ? 10 : -6)]); });
   }
   return pts;
@@ -122,7 +122,7 @@ function trail(gr, k, part) {
     }) : []));
     const headH = head.offsetHeight, rows = Math.ceil(n / 2);
     const s = tall ? Math.min(W0 / 600, (H0 - headH) / (rows * 232 + (many ? 262 : 155))) : Math.min(1.6, W0 / 980, (H0 - headH) / 590);
-    const W = W0 / s, H = H0 / s, sky = headH / s + (tall ? 84 : 104), top = sky + (tall ? 36 : 40), pts = trailSpots(n, W, H, top, tall, many);
+    const W = W0 / s, H = H0 / s, sky = headH / s + (tall ? 84 : 104), top = sky + (tall ? 36 : 32), pts = trailSpots(n, W, H, top, tall, many);
     /* the path runs in from the last place and out to the next one */
     const way = [...(z > 0 ? [tall ? [-60, pts[0][1] - 10] : [-60, pts[0][1] + 60]] : []), ...pts, ...(z < parts.length - 1 ? [tall ? [W * .84, H + 60] : [W + 60, H * .62]] : [])];
     let d = "";
