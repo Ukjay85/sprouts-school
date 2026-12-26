@@ -86,10 +86,39 @@ function room(gr) {
   if (!maybeBreak() && !gr.g1) say("What would you like to do?");
 }
 
+/* The Games shelf of the 2–4 room was eighteen pages long, so it is sorted into small
+   shelves by kind; jigsaws and shape puzzles sit with the other puzzles. */
+const MAZE_PIC = `<svg class="mazepic" viewBox="0 0 100 100" aria-hidden="true"><rect x="5" y="5" width="90" height="90" rx="14" fill="#fff6d8" stroke="#2b2350" stroke-width="6"/><path d="M12 34H34V62M34 78V88M56 12V34H74M56 56H88M56 56V74" fill="none" stroke="#5fb04a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 18H44V48H20V80M44 48V86H64" fill="none" stroke="#f2685f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray=".5 10"/><path d="M84 66l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z" fill="#ffd21f" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/></svg>`;
+const MATCH_PIC = `<svg class="mazepic" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#2b2350" stroke-width="5" stroke-linejoin="round"><g transform="rotate(-9 30 50)"><rect x="7" y="20" width="43" height="60" rx="9" fill="#fff"/><path d="M28.500 33l5 10 11 1.500-8 8 2 11-10-5-10 5 2-11-8-8 11-1.500z" fill="#ffd21f" stroke-width="4"/></g><g transform="rotate(9 70 50)"><rect x="50" y="20" width="43" height="60" rx="9" fill="#fff"/><path d="M71.500 33l5 10 11 1.500-8 8 2 11-10-5-10 5 2-11-8-8 11-1.500z" fill="#ffd21f" stroke-width="4"/></g></g></svg>`;
+const GAME_SHELVES = [
+  { k: "play-match", icon: MATCH_PIC, title: "Matching Games", color: "#8d5bd0", has: /match|memory|difference|odd one/i },
+  { k: "play-truck", icon: "🚒", title: "Trucks", color: "#d8433b", has: /truck|road/i },
+  { k: "play-maze", icon: MAZE_PIC, title: "Mazes and Dots", color: "#3f9a4a", has: /maze|dot to dot/i },
+  { k: "play-pop", icon: "🫧", title: "Catch and Pop", color: "#1f8fc9", has: /pop|catch|peekaboo/i },
+  { k: "play-pup", icon: "🐶", title: "Sprout and Animals", color: "#dd7a1c", has: /./ }
+];
+const gameShelf = n => /jigsaw|shape puzzle/i.test(n) ? "puzzle" : /^truck match|^truck memory/i.test(n) ? "play-truck" : /^dot to dot/i.test(n) ? "play-maze" : GAME_SHELVES.find(s => s.has.test(n)).k;
+function shelvesOf(gr) {
+  if (gr.shelves) return gr.shelves;
+  const key = x => x.act.area === "play" ? gameShelf(x.act.name) : x.act.area;
+  const all = [...areasIn(gr).filter(A => A.k !== "play"), ...GAME_SHELVES];
+  return gr.shelves = all.map((A, i) => ({ ...A, i, acts: gr.acts.filter(x => key(x) === A.k).sort((a, b) => a.lv - b.lv) })).filter(A => A.acts.length);
+}
+const bookPlace = n => TRAIL_PLACES[n % TRAIL_PLACES.length];
+/* keeps the painted place the right size when the tablet is turned */
+function bookPaint(r, place) {
+  const paint = () => r.isConnected ? paintBook(r, place()) : removeEventListener("resize", paint);
+  addEventListener("resize", paint);
+  return paint;
+}
+
+/* the names of the new shelves stay silent until they are in Sprout's recorded voice */
+const sayShelf = A => { if (!A.k.startsWith("play-") || voxParts(A.title)) say(A.title); };
 function bookHome(gr) {
-  const areas = areasIn(gr), r = el("div", "bk"), head = el("div", "bkhead"), main = el("div", "bkmain"), dots = el("div", "bkdots");
+  const areas = shelvesOf(gr), r = el("div", "bk"), head = el("div", "bkhead"), main = el("div", "bkmain"), pics = el("div", "bkpics");
   let i = Math.min(gr.page || 0, areas.length - 1);
   head.append(btn("round", "🏠", home, "Home"), el("span", "grow"), ...starChip());
+  const paint = bookPaint(r, () => bookPlace(i));
   function show(spoken) {
     gr.page = i;
     const A = areas[i], L = areas[(i + areas.length - 1) % areas.length], R = areas[(i + 1) % areas.length];
@@ -97,23 +126,30 @@ function bookHome(gr) {
     page.style.setProperty("--c", A.color);
     const peek = (X, side) => { const p = el("span", "bkpeek " + side, X.icon); p.style.setProperty("--c", X.color); return p; };
     main.replaceChildren(peek(L, "l"), peek(R, "r"), btn("bkarrow", "◀", () => turn(-1), "Page before"), page, btn("bkarrow", "▶", () => turn(1), "Next page"));
-    dots.replaceChildren(...areas.map((_, k) => el("i", k === i ? "on" : "")));
-    if (spoken) say(A.title);
+    pics.replaceChildren(...areas.map((X, n) => {
+      const b = btn("bkpic" + (n === i ? " on" : ""), X.icon, () => { if (n !== i) { sfx.soft(); i = n; show(true); } }, X.title);
+      b.style.setProperty("--c", X.color);
+      return b;
+    }));
+    paint();
+    if (spoken) sayShelf(A);
   }
   function turn(d) { sfx.soft(); i = (i + d + areas.length) % areas.length; show(true); }
-  const pup = btn("bkpup", pupImg(), () => say(areas[i].title), "Sprout the puppy");
-  r.append(head, main, dots, pup);
+  const pup = btn("bkpup", pupImg(), () => sayShelf(areas[i]), "Sprout the puppy");
+  r.append(el("div", "bkscene"), head, main, pics, pup);
   screen(r, gr.color, true);
   show();
 }
 
 function bookTiles(gr, k) {
-  const A = areaOf(k), acts = gr.acts.filter(x => x.act.area === k), pages = Math.ceil(acts.length / 3);
-  const r = el("div", "bk"), head = el("div", "bkhead"), main = el("div", "bkmain"), dots = el("div", "bkdots");
+  const A = shelvesOf(gr).find(x => x.k === k), acts = A.acts, pages = Math.ceil(acts.length / 3);
+  const r = el("div", "bk"), head = el("div", "bkhead"), main = el("div", "bkmain"), pics = el("div", "bkpics");
   gr.tpage = gr.tpage || {};
   const next = acts.findIndex(x => !isDone(x));
   let p = gr.tpage[k] !== undefined ? gr.tpage[k] : Math.floor(Math.max(0, next) / 3);
   head.append(btn("round", "⬅️", () => bookHome(gr), "Go back"), el("h1", "", `<span class="ic">${A.icon}</span><span class="tx">${A.title}</span>`), ...starChip());
+  const paint = bookPaint(r, () => bookPlace(A.i + p));
+  const turn = to => { sfx.soft(); p = to; show(); };
   function show() {
     gr.tpage[k] = p;
     const grid = el("div", "bktiles");
@@ -122,14 +158,18 @@ function bookTiles(gr, k) {
         () => playActivity(x.act, { ...x.a, color: gr.color }, () => bookTiles(gr, k)), x.act.name + (x.tag ? ", " + x.tag : ""));
       grid.append(t);
     });
-    const L = btn("bkarrow", "◀", () => { sfx.soft(); p--; show(); }, "Page before"), R = btn("bkarrow", "▶", () => { sfx.soft(); p++; show(); }, "Next page");
+    const L = btn("bkarrow", "◀", () => turn(p - 1), "Page before"), R = btn("bkarrow", "▶", () => turn(p + 1), "Next page");
     if (p === 0) L.classList.add("off");
     if (p >= pages - 1) R.classList.add("off");
     main.replaceChildren(L, grid, R);
-    dots.replaceChildren(...(pages > 1 ? range(0, pages - 1).map(n => el("i", n === p ? "on" : "")) : []));
+    pics.replaceChildren(...(pages > 1 ? range(0, pages - 1).map(n => {
+      const P = bookPlace(A.i + n), all = acts.slice(n * 3, n * 3 + 3).every(isDone);
+      return btn("tzpic" + (n === p ? " on" : "") + (all ? " done" : ""), placePic(P), () => { if (n !== p) turn(n); }, `Page ${n + 1}: ${P.id}${all ? ", finished" : ""}`);
+    }) : []));
+    paint();
   }
   r.style.setProperty("--c", A.color);
-  r.append(head, main, dots);
+  r.append(el("div", "bkscene"), head, main, pics);
   screen(r, gr.color, true);
   show();
 }

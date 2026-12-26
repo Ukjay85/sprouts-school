@@ -2770,3 +2770,22 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
 @media (max-width: 960px) { .tzbar { order: 3; width: 100%; justify-content: center; gap: 10px; } }
 @media (max-width: 560px) { .tzbar { gap: 6px; } .tzpic { width: 46px; height: 46px; border-width: 3px; } }
 @media (prefers-reduced-motion: reduce) { .tzgo.ready { animation: none; } }
+
+/* ---- the 2-4 picture book in front of the painted places ---- */
+.bk { height: 100vh; height: 100dvh; min-height: 0; background: #7cc55c; }
+.bkscene { position: absolute; inset: 0; overflow: hidden; }
+.bk .bkhead h1 { text-shadow: 0 2px 0 #fff, 0 -1px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff; }
+.bk .bkmain { padding-top: clamp(84px, 19vh, 170px); align-items: stretch; }
+.bk .bkarrow { background: #ffd21f; align-self: center; }
+.bk .bkpage, .bk .bktiles { height: 100%; min-height: 0; max-height: 470px; align-self: center; }
+.bk .bkpeek { top: clamp(100px, 24vh, 210px); bottom: 5%; opacity: 1; filter: saturate(.75) brightness(1.08); }
+.bkpics { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 18px 12px 20px; min-height: 100px; }
+.bkpics .tzpic { width: 66px; height: 66px; }
+.bkpic { width: 56px; height: 56px; padding: 0; border-radius: 16px; border: 4px solid var(--c); background: #fff; font-size: 31px; line-height: 1; display: grid; place-items: center; transition: transform .15s; }
+.bkpic.on { transform: scale(1.18); border-color: var(--ink); box-shadow: 0 0 0 5px #ffd21f; z-index: 1; }
+.mazepic { width: 1em; height: 1em; display: inline-block; vertical-align: -.12em; }
+.bk .bkpup { bottom: 96px; right: clamp(8px, 5.6vw, 76px); width: clamp(84px, 12.500vw, 136px); }
+@media (max-width: 1000px) { .bkpics { gap: 9px; } .bkpic { width: 48px; height: 48px; font-size: 26px; } }
+@media (max-width: 640px) { .bk .bkpup { bottom: 118px; } .bkpics { padding: 12px 6px 14px; gap: 8px; } .bkpic { width: 44px; height: 44px; font-size: 24px; border-width: 3px; } .bkpics .tzpic { width: 52px; height: 52px; } .bk .bktile { min-height: 0; padding: 8px 10px; gap: 10px; } .bk .bktile .big { font-size: 56px; } .bk .bktile .lbl { font-size: 19px; } .bk .lvtag { font-size: 13px; } }
+@media (min-width: 641px) and (max-width: 830px) { .bk .bkpup { bottom: 148px; } }
+@media (max-height: 640px) and (min-width: 641px) { .bk .bkpup { width: 84px; } }

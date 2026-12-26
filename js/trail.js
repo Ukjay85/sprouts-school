@@ -79,6 +79,20 @@ const TRAIL_PLACES = [
 /* Neighbouring shelves start in different places, and the first-grade shelves in the orchard. */
 const placeFor = (gr, k, z) => TRAIL_PLACES[((gr.g1 ? 3 : 0) + Math.max(0, areasIn(gr).findIndex(a => a.k === k)) * 4 + z) % TRAIL_PLACES.length];
 
+/* the sky, skyline and ground of a place; whoever calls it adds the rest and closes the svg */
+const placeBack = (place, W, H, sky) => `<svg class="tzscene" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="tzs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fc6f2"/><stop offset="1" stop-color="#e3f5ff"/></linearGradient><linearGradient id="tzg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${place.ground[0]}"/><stop offset="1" stop-color="${place.ground[1]}"/></linearGradient></defs>
+  <rect width="${W}" height="${sky + 20}" fill="url(#tzs)"/>${g1Cloud(W * .24, sky - 84, .8)}${g1Cloud(W * .58, sky - 100, .7)}${g1Cloud(W * .9, sky - 78, .8)}<rect y="${sky}" width="${W}" height="${H - sky}" fill="url(#tzg)"/>${place.far(W, sky)}`;
+const placePic = P => `<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="50" fill="${P.picBg}"/><path d="M-50 26Q0 14 50 26V50H-50Z" fill="${P.ground[0]}"/>${P.pic}</svg>`;
+/* The picture-book pages of the 2–4 room stand in front of the same places. */
+function paintBook(r, place) {
+  const box = r.querySelector(".bkscene"), main = r.querySelector(".bkmain"), W0 = r.clientWidth, H0 = r.clientHeight;
+  if (!box || !W0) return;
+  const s = Math.max(.62, Math.min(1.7, W0 / 980)), W = W0 / s, H = H0 / s, sky = (main.offsetTop + parseFloat(getComputedStyle(main).paddingTop)) / s - 14, n = place.near;
+  const bits = [[46, sky + 104], [W - 46, sky + 112], [40, H - 26], [W - 44, H - 22]].map(([x, y], i) => tzAt(x, y, .8, n[i % n.length])).join("") + range(0, 13).map(i => tzAt((i * 137 + 60) % W, sky + 50 + (i * 83) % Math.max(60, H - sky - 60), 1, tzTuft(place.tuft))).join("");
+  box.innerHTML = placeBack(place, W, H, sky) + bits + "</svg>";
+  box.firstChild.style.zoom = s;
+}
+
 /* Cut a shelf into stretches of nearly equal length, never more than eight. */
 function trailParts(acts) {
   const n = Math.ceil(acts.length / 8), out = [];
@@ -116,7 +130,7 @@ function trail(gr, k, part) {
     const W0 = r.clientWidth, H0 = r.clientHeight, tall = W0 < H0 * .86, list = parts[z], n = list.length, place = placeFor(gr, k, z);
     bar.replaceChildren(...(many ? parts.map((p, i) => {
       const P = placeFor(gr, k, i), all = p.every(isDone);
-      const b = btn("tzpic" + (i === z ? " on" : "") + (all ? " done" : ""), `<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="50" fill="${P.picBg}"/><path d="M-50 26Q0 14 50 26V50H-50Z" fill="${P.ground[0]}"/>${P.pic}</svg>`, () => go(i), `Part ${i + 1}: ${P.id}${all ? ", finished" : ""}`);
+      const b = btn("tzpic" + (i === z ? " on" : "") + (all ? " done" : ""), placePic(P), () => go(i), `Part ${i + 1}: ${P.id}${all ? ", finished" : ""}`);
       if (i === z) b.setAttribute("aria-current", "true");
       return b;
     }) : []));
@@ -141,8 +155,7 @@ function trail(gr, k, part) {
     if (many) busy.push(...(tall ? [[70, H - 70, 100], [W - 70, H - 70, 100]] : [[60, H * .6, 110], [W - 60, H * .6, 110]]));
     for (let y = top + 60, j = 0; y < H + 10; y += 74, j++) for (let x = 24 + (j % 2) * 44; x < W; x += 88) if (busy.every(([a, b, q]) => Math.hypot(a - x, b - y) > q) && pts.every(([a, b]) => Math.abs(a - x) > (tall ? 160 : 118) || y < b || y > b + 215) && offPath(x, y - 14)) free.push([x, y]);
     const stuff = free.map(([x, y], i) => i % 3 === 0 ? tzAt(x, y, .78, place.near[(i / 3) % place.near.length]) : i % 3 === 1 ? tzAt(x, y, 1, tzTuft(place.tuft)) : "").join("");
-    const scene = `<svg class="tzscene" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="tzs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fc6f2"/><stop offset="1" stop-color="#e3f5ff"/></linearGradient><linearGradient id="tzg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${place.ground[0]}"/><stop offset="1" stop-color="${place.ground[1]}"/></linearGradient></defs>
-      <rect width="${W}" height="${sky + 20}" fill="url(#tzs)"/>${g1Cloud(W * .24, sky - 84, .8)}${g1Cloud(W * .58, sky - 100, .7)}${g1Cloud(W * .9, sky - 78, .8)}<rect y="${sky}" width="${W}" height="${H - sky}" fill="url(#tzg)"/>${place.far(W, sky)}
+    const scene = placeBack(place, W, H, sky) + `
       <path d="${d}" fill="none" stroke="${TZ_INK}" stroke-opacity=".28" stroke-width="66" stroke-linecap="round" transform="translate(0 6)"/><path d="${d}" fill="none" stroke="#c9a465" stroke-width="60" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#f8e7bd" stroke-width="48" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="1 32"/>${stuff}</svg>`;
     const inner = el("div", "trin" + (tall ? " tall" : ""), scene);
     inner.style.cssText = `width:${W}px;height:${H}px;zoom:${s}`;
