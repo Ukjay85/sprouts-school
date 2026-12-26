@@ -2953,3 +2953,29 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
 @media (orientation: landscape) and (max-height: 520px) { .play.g-makeSong .stage { padding-top: 6px; } .mugrid { --c: min((100vw - 410px) / var(--s) - 3px, 46px); } .mucell { height: calc((100vh - 205px) / var(--r) - 3px); } .mutabs { grid-template-columns: repeat(3, auto); gap: 4px; } .mutab { padding: 3px 7px; font-size: 14px; } .mumeas .mublk { grid-template-rows: 100%; } .mumeas .munote { height: 74px; width: 92px; } }
 @media (max-width: 600px) { .play.sc .mubar .pill { padding: 5px 9px; } .play.sc .mubar { gap: 5px; } }
 @media (max-width: 600px) { .musong:has(.s16) .go .tx { display: none; } }
+
+/* ---------- Fire Truck Math ---------- */
+.play.g-fireMath .stage { padding: 10px; }
+.ftwrap { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+.ftscene { width: 100%; height: clamp(300px, 100vh - 400px, 900px); border: 5px solid var(--ink); border-radius: 26px; overflow: hidden; background: #8ed0fb; box-shadow: 0 8px 0 rgba(43, 35, 80, .22); }
+.ftscene > svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.ftworld { transition: transform 2.5s cubic-bezier(.45, .05, .3, 1); }
+.fttruck.go, .ftbasket.go { animation: ftbob .26s ease-in-out infinite alternate; } @keyframes ftbob { to { transform: translateY(-4px); } }
+.ftlight { opacity: 0; } .fttruck.go .ftlight { animation: ftlight .5s steps(1) infinite; } @keyframes ftlight { 50% { opacity: .55; } }
+.ftnum rect { fill: transparent; } .ftnum text, .ftsign { font: 800 21px Grandstander, sans-serif; text-anchor: middle; fill: var(--ink); } .ftsign { font-size: 18px; fill: #fff; }
+.ftnum.here rect { fill: #ffd34d; stroke: var(--ink); stroke-width: 3; } .ftnum.hot rect { fill: #ff8d5c; stroke: var(--ink); stroke-width: 3; } .ftnum.here.hot rect { fill: #8fe07a; }
+.ftflame { animation: ftflick .42s ease-in-out infinite alternate; transform-origin: 0 18px; } @keyframes ftflick { from { transform: scale(1, .92) skewX(-3deg); } to { transform: scale(.95, 1.07) skewX(4deg); } }
+.ftsize { transition: transform .4s; transform-origin: 0 18px; }
+.ftjet { stroke-dasharray: 14 9; animation: ftjet .25s linear infinite; } @keyframes ftjet { to { stroke-dashoffset: -23; } }
+.ftdrop { fill: #9fdcff; stroke: #2f7fe0; stroke-width: 1.5; animation: ftdrop .4s ease-out infinite; } @keyframes ftdrop { to { transform: translate(var(--x), var(--y)); opacity: 0; } }
+.ftsteam { fill: #fff; opacity: 0; animation: ftsteam 1.3s ease-out var(--d); } @keyframes ftsteam { 0% { opacity: .9; } 100% { opacity: 0; transform: translateY(-46px); } }
+.ftctl { display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 160px; justify-content: center; }
+.ftinfo { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; min-height: 48px; }
+.ftchip, .fteq { background: #fff; border: 4px solid var(--ink); border-radius: 16px; padding: 4px 14px; font-weight: 800; font-size: clamp(20px, 3.4vmin, 28px); white-space: nowrap; } .ftchip { background: #ffe9a3; } .ftchip.hot { background: #ffc2a3; } .fteq b { color: #2f8a3e; }
+.ftcards { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.ftcard { min-width: clamp(74px, 14vmin, 118px); height: clamp(70px, 13vmin, 104px); padding: 0 12px; border: 5px solid var(--ink); border-radius: 24px; font-weight: 800; font-size: clamp(28px, 5.4vmin, 44px); color: var(--ink); background: linear-gradient(#b5ee9f, #6cc75d); box-shadow: 0 7px 0 rgba(43, 35, 80, .3); touch-action: manipulation; } .ftcard.dn { background: linear-gradient(#ffc9b5, #f98b6c); } .ftcard.sel, .ftcard:active { transform: translateY(5px); box-shadow: 0 2px 0 rgba(43, 35, 80, .3); }
+.ftback { width: 58px; height: 58px; border-radius: 50%; background: #fff; border: 4px solid var(--ink); font-size: 24px; padding: 0; }
+.ftspray { width: clamp(104px, 19vmin, 150px); height: clamp(104px, 19vmin, 150px); border-radius: 50%; border: 6px solid var(--ink); background: radial-gradient(circle at 35% 30%, #d9f2ff, #58b4f5); font-size: clamp(48px, 9vmin, 72px); padding: 0; box-shadow: 0 8px 0 rgba(43, 35, 80, .3); animation: ftpulse 1s ease-in-out infinite; } .ftspray.horn { background: radial-gradient(circle at 35% 30%, #fff, #ffc9c4); animation: none; } @keyframes ftpulse { 50% { transform: scale(1.07); } }
+@media (orientation: landscape) { .ftwrap { flex-direction: row; } .ftscene { flex: 1; min-width: 0; height: calc(100vh - 175px); } .play.side.g-fireMath .ftscene { height: calc(100vh - 40px); } .ftctl { width: clamp(180px, 25vw, 270px); } .ftcards { max-width: 270px; } }
+@media (orientation: landscape) and (max-height: 520px) { .ftscene, .play.side.g-fireMath .ftscene { height: calc(100vh - 205px); } .play.g-fireMath .stage { padding: 6px; } .ftctl { width: 34vw; gap: 6px; min-height: 0; } .ftcards { max-width: none; gap: 8px; } .ftinfo { gap: 6px; min-height: 38px; } .ftchip, .fteq { font-size: 17px; padding: 2px 9px; border-width: 3px; } .ftcard { height: 54px; min-width: 66px; font-size: 25px; } }
+@media (orientation: landscape) and (max-height: 520px) { .play.g-fireMath .stage { min-height: 0; } .ftscene, .play.side.g-fireMath .ftscene { height: calc(100vh - 160px); } }
