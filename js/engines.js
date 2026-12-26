@@ -491,6 +491,21 @@ function goldenBeads(ctx, cfg) {
 }
 
 /* ---- balance scale ---- */
+/* a painted iron weight standing on (x, y): the heavier it is, the bigger it is drawn */
+const BAL_COL = ["#e8433f", "#ff8c32", "#f5b800", "#43b05c", "#22b0a8", "#2f7fe0", "#8f6fe0", "#e0559b"];
+const balSize = v => [36 + v * 3.2, 36 + v * 3.6];
+const balWeight = (v, x, y) => {
+  const [w, h] = balSize(v), c = BAL_COL[(v - 1) % 8], l = x - w / 2, t = y - h, b = t + 13;
+  return `<g stroke="#2b2350" stroke-width="2.6" stroke-linejoin="round"><circle cx="${x}" cy="${t + 6}" r="6.5" fill="${c}"/><path d="M${x - 5} ${t + 10}H${x + 5}V${b + 2}H${x - 5}Z" fill="${c}"/><path d="M${l + 7} ${b}H${l + w - 7}Q${l + w - 2} ${b} ${l + w - 1.5} ${b + 6}L${l + w} ${y - 5}Q${l + w} ${y} ${l + w - 5} ${y}H${l + 5}Q${l} ${y} ${l} ${y - 5}L${l + 1.5} ${b + 6}Q${l + 2} ${b} ${l + 7} ${b}Z" fill="${c}"/></g>
+    <path d="M${l + w - 9} ${b + 3}L${l + w - 8} ${y - 3}H${l + w - 4}L${l + w - 5} ${b + 4}Z" fill="#2b2350" opacity=".22"/><path d="M${l + 6.5} ${b + 7}L${l + 6} ${y - 9}" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/><circle cx="${x - 2}" cy="${t + 4}" r="1.7" fill="#fff" opacity=".8"/>
+    <text x="${x}" y="${(b + y) / 2 + 8.5}" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" stroke="#2b2350" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">${v}</text>`;
+};
+const BAL_CRATE = v => `<g stroke="#2b2350" stroke-width="2.6" stroke-linejoin="round"><rect x="-46" y="-78" width="92" height="78" rx="4" fill="#d9a05b"/><path d="M-46 -58H46M-46 -20H46" stroke="#9a6536" stroke-width="2"/><rect x="-46" y="-78" width="13" height="78" rx="3" fill="#c58c48"/><rect x="33" y="-78" width="13" height="78" rx="3" fill="#c58c48"/></g>
+  <path d="M-28 -68q12 -4 26 0M2 -10q12 3 24 0M-26 -9q8 2 16 0" stroke="#b27a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/><g fill="#6d4a22"><circle cx="-39.5" cy="-70" r="1.8"/><circle cx="-39.5" cy="-8" r="1.8"/><circle cx="39.5" cy="-70" r="1.8"/><circle cx="39.5" cy="-8" r="1.8"/></g>
+  <circle cy="-39" r="22" fill="#fffdf6" stroke="#2b2350" stroke-width="2.6"/><text y="-29.5" text-anchor="middle" font-size="27" font-weight="800" fill="#2b2350">${v}</text>`;
+/* one hanging pan, drawn round the hook it hangs from (0, 0); the plate is 138 below it */
+const BAL_PAN = `<path d="M0 0L-88 136M0 0L88 136" stroke="#2b2350" stroke-width="4.6" stroke-linecap="round"/><path d="M0 0L-88 136M0 0L88 136" stroke="#e9d3a4" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 2.5"/>`;
+const BAL_DISH = `<path d="M-98 137H98Q90 164 40 168H-40Q-90 164 -98 137Z" fill="#f2c14e" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/><path d="M40 168Q90 164 98 137H78Q66 158 14 168Z" fill="#c9952a" opacity=".55"/><path d="M-84 144Q-76 156 -48 160" stroke="#fff" stroke-opacity=".75" stroke-width="3.4" stroke-linecap="round" fill="none"/><rect x="-102" y="132" width="204" height="8" rx="4" fill="#ffdc7a" stroke="#2b2350" stroke-width="2.6"/><circle r="7" fill="#d5d9e0" stroke="#2b2350" stroke-width="2.6"/>`;
 function balance(ctx, cfg) {
   const n = 4; let r = 0;
   (function round() {
@@ -498,17 +513,37 @@ function balance(ctx, cfg) {
     if (r >= n) return ctx.done();
     const sol = range(1, cfg.parts).map(() => rnd(1, cfg.max)), goal = sol.reduce((a, b) => a + b);
     const ws = shuffle([...sol, rnd(1, cfg.max), rnd(1, cfg.max)]);
-    const sc = el("div", "scale"), beam = el("div", "beam"), L = el("div", "pan", `📦 ${goal}`), R = el("div", "pan"), row = el("div", "row");
-    beam.append(L, R); sc.append(beam, el("div", "post"));
+    const sc = el("div", "shbox balbox"), row = el("div", "row balrow");
+    sc.innerHTML = `<svg viewBox="0 0 640 346" role="img" aria-label="Balance scale">
+      <ellipse cx="320" cy="302" rx="150" ry="9" fill="#2b2350" opacity=".18"/><g stroke="#2b2350" stroke-width="3" stroke-linejoin="round"><rect x="6" y="300" width="628" height="26" rx="8" fill="#d9a05b"/><path d="M26 326H70L64 344H32ZM570 326H614L608 344H576Z" fill="#b57a3c"/></g><path d="M14 306H626" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/><path d="M60 316q60 -4 130 0M260 318q70 4 150 0M470 315q50 -3 110 0" stroke="#b27a3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <g stroke="#2b2350" stroke-width="3" stroke-linejoin="round"><path d="M236 300Q240 278 290 274H350Q400 278 404 300Z" fill="#8f5a2b"/><path d="M306 276L311 84H329L334 276Z" fill="#a86a34"/><rect x="298" y="262" width="44" height="13" rx="5" fill="#f2c14e"/><rect x="303" y="104" width="34" height="10" rx="4" fill="#f2c14e"/></g><path d="M315 122L312 256" stroke="#fff" stroke-opacity=".35" stroke-width="3.4" stroke-linecap="round"/><path d="M262 284Q280 280 300 280" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M292 104A46 46 0 0 0 348 104" fill="none" stroke="#2b2350" stroke-width="2.6"/><path d="M320 108V120" stroke="#2b2350" stroke-width="2.6"/>
+      <g class="balbeam"><path d="M320 74V113" stroke="#e8433f" stroke-width="4.6" stroke-linecap="round"/><path d="M118 66Q220 50 320 50Q420 50 522 66Q528 74 522 80Q420 86 320 90Q220 86 118 80Q112 74 118 66Z" fill="#c98f52" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/><path d="M136 68Q230 56 320 56Q410 56 500 68" stroke="#fff" stroke-opacity=".5" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M180 77Q250 80 300 80M350 79Q420 79 466 75" stroke="#9a6536" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="320" cy="71" r="13" fill="#f2c14e" stroke="#2b2350" stroke-width="3"/><circle cx="316" cy="67" r="3.4" fill="#fff" opacity=".8"/></g>
+      <g transform="translate(120 74)"><g class="balpan">${BAL_PAN}<g transform="translate(0 132)">${BAL_CRATE(goal)}</g>${BAL_DISH}</g></g>
+      <g transform="translate(520 74)"><g class="balpan">${BAL_PAN}<g class="balon"></g>${BAL_DISH}</g></g></svg>`;
+    const beam = sc.querySelector(".balbeam"), [pl, pr] = sc.querySelectorAll(".balpan"), onPan = sc.querySelector(".balon");
     let on = new Set(), locked = false;
     const draw = () => {
-      const v = [...on].map(k => ws[k]), s = v.reduce((a, b) => a + b, 0);
-      /* the weights you picked sit on the pan; tap one there to take it off again */
-      R.replaceChildren(...[...on].map(k => btn("weight onpan popin", ws[k], () => { if (locked) return; on.delete(k); tray[k].classList.remove("used"); sfx.soft(); draw(); }, "Take off " + ws[k])));
-      beam.style.transform = `rotate(${Math.max(-9, Math.min(9, (s - goal) * 1.5))}deg)`;
+      const ks = [...on], v = ks.map(k => ws[k]), s = v.reduce((a, b) => a + b, 0);
+      /* the weights you picked stand on the pan, three to a row; tap one there to take it off again */
+      onPan.innerHTML = ""; let foot = 132;
+      for (let i = 0; i < ks.length; i += 3) {
+        const line = ks.slice(i, i + 3), wide = line.reduce((a, k) => a + balSize(ws[k])[0] + 3, -3); let x = -wide / 2;
+        line.forEach(k => {
+          const [w, h] = balSize(ws[k]), g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          g.setAttribute("class", "baltap"); g.setAttribute("role", "button"); g.setAttribute("tabindex", "0"); g.setAttribute("aria-label", "Take off " + ws[k]);
+          g.innerHTML = balWeight(ws[k], x + w / 2, foot) + `<rect x="${x}" y="${foot - h}" width="${w}" height="${h}" fill="transparent"/>`;
+          const off = () => { if (locked) return; on.delete(k); tray[k].classList.remove("used"); sfx.soft(); draw(); };
+          g.addEventListener("click", off); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); off(); } });
+          onPan.append(g); x += w + 3;
+        });
+        foot -= Math.max(...line.map(k => balSize(ws[k])[1])) + 1;
+      }
+      const tilt = Math.max(-9, Math.min(9, (s - goal) * 1.5)), dy = 200 * Math.sin(tilt * Math.PI / 180);
+      beam.style.transform = `rotate(${tilt}deg)`; pl.style.transform = `translateY(${-dy}px)`; pr.style.transform = `translateY(${dy}px)`;
       if (s === goal) { locked = true; r++; sfx.good(); say(`Balanced! ${v.join(" plus ")} equals ${goal}.`); ctx.later(round, 2700); }
     };
-    const tray = ws.map((w, k) => { const b = btn("weight", w, () => { if (locked || on.has(k)) return; on.add(k); b.classList.add("used"); sfx.pop(); draw(); }, "Weight " + w); row.append(b); return b; });
+    const tray = ws.map((w, k) => { const b = btn("balw", `<svg viewBox="-34 -68 68 70">${balWeight(w, 0, 0)}</svg>`, () => { if (locked || on.has(k)) return; on.add(k); b.classList.add("used"); sfx.pop(); draw(); }, "Weight " + w); row.append(b); return b; });
     ctx.stage.replaceChildren(sc, row);
     draw();
     ctx.prompt(`Put weights on the pan to balance ${goal}. Tap a weight on the pan to take it off.`);
@@ -517,6 +552,7 @@ function balance(ctx, cfg) {
 
 /* ---- bridge of number rods ---- */
 function bridge(ctx, cfg) {
+  if (!ctx.skin) return g1Bridge(ctx, cfg); /* the river valley drawn in g1-think.js; it calls back here with its skin */
   /* a different bridge length every round, so the answer is not always the same number */
   const n = 4, lens = shuffle(range(cfg.len - 3, cfg.len)); let r = 0;
   (function round() {

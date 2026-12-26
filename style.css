@@ -541,7 +541,7 @@ svg.sun7 { width: 1.05em; height: 1.05em; vertical-align: -.16em; display: inlin
 .wriver { position: absolute; right: 30%; bottom: 19%; width: 28%; height: 9%; background: #6cc4f5; border-radius: 30px; transform: rotate(-10deg); box-shadow: none; padding: 0; min-height: 0; opacity: .4; }
 .wc.s4 .wriver { opacity: 1; background: #2f7fe0; }
 
-.show .gearsvg { width: min(90vw, calc(var(--n) * 112px)); height: auto; }
+.show .gearsvg { width: min(88vw, calc(var(--w) * 2.3px), calc(max(130px, 100vh - 420px) * var(--w) / 132)); max-width: 100%; height: auto; }
 .gear { transform-box: fill-box; transform-origin: center; }
 .stage:has(.opt.right) .gear.cw { animation: spin 2.4s linear infinite; }
 .stage:has(.opt.right) .gear.ccw { animation: spin 2.4s linear infinite reverse; }
@@ -2710,4 +2710,35 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
   .play .stage:has(> :is(.shbox, .pulbox, .digbox)) > :not(.shbox, .pulbox, .digbox) { grid-column: 2; max-width: 100%; }
   .play .stage:has(> .shbox:only-child) { grid-template-columns: 1fr; }
   .play .stage:has(> :is(.shbox, .pulbox, .digbox)) > .show { padding: 4px 14px; min-height: 0; font-size: 24px; }
+}
+
+/* ---- the five redrawn games: Gears, Bridge Builder, Balance It, Sound Strings, Thirsty Flower ---- */
+.balbox svg, .harpbox svg { overflow: visible; border-radius: 0; box-shadow: none; }
+.balbeam { transform-origin: 320px 74px; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+.balpan { transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+.baltap, .hstr { cursor: pointer; outline: none; }
+.baltap:focus-visible, .hstr:focus-visible { outline: 4px solid var(--ink); border-radius: 8px; }
+.balrow { gap: clamp(6px, 1.6vw, 18px); align-items: flex-end; }
+.balw { width: clamp(72px, 12vmin, 104px); min-height: 0; padding: 0; background: none; box-shadow: none; }
+.balw svg { width: 100%; display: block; overflow: visible; filter: drop-shadow(0 4px 0 rgba(43, 35, 80, .22)); }
+.balw.used { opacity: .25; }
+.hpick { width: 62%; height: 62%; }
+.hstr.twang .hs { animation: hbuzz var(--sp) linear 9 alternate; }
+@keyframes hbuzz { from { transform: translateX(-7px); } to { transform: translateX(7px); } }
+.pulbox.flowerbox { width: min(90vw, 540px, calc((100vh - 400px) * 1.39)); }
+.play.g-bridge .g1x-bridge .rod { text-shadow: 0 2px 0 rgba(43, 35, 80, .85), 0 0 3px rgba(43, 35, 80, .9);
+  background: linear-gradient(rgba(255, 255, 255, .42) 0 16%, transparent 16% 74%, rgba(43, 35, 80, .22) 74%), repeating-linear-gradient(90deg, #e0433c 0 var(--gu), #2f74d0 var(--gu) calc(var(--gu) * 2)); background-origin: border-box; }
+@media (prefers-reduced-motion: reduce) { .hstr.twang .hs { animation-iteration-count: 2; } .balbeam, .balpan { transition: none; } }
+@media (min-height: 561px) {
+  .play.g-bridge .g1x-bridge { --gu: min(78px, calc((var(--aw) - var(--bl) - var(--br) - 12px) / var(--len))); --bl: clamp(56px, 13vw, 128px); --br: clamp(48px, 11vw, 108px); --top: clamp(76px, 15vh, 128px); --dk: clamp(44px, 7vh, 60px); --pit: clamp(70px, 14vh, 124px); --rh: clamp(52px, 8.5vh, 68px); }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1000px) {
+  .play:has(.gearsvg) .phead { padding: 6px 12px 4px; }
+  .play:has(.gearsvg) .phead .round { width: 44px; height: 44px; min-width: 0; font-size: 20px; }
+  .play:has(.gearsvg) .pfoot { padding: 0 12px 2px; }
+  .play:has(.gearsvg) .pfoot .prompt { font-size: 16px; min-height: 0; padding: 4px; line-height: 1.2; }
+  .play:has(.gearsvg) .ppup { width: 46px; margin-top: -8px; }
+  .play .stage:has(.gearsvg) { flex-direction: row; flex-wrap: nowrap; justify-content: center; gap: 20px; min-height: 0; padding: 8px 14px; }
+  .show .gearsvg { width: min(56vw, calc(var(--w) * 1.6px)); }
+  .play .stage:has(.gearsvg) > .row { flex-wrap: nowrap; }
 }

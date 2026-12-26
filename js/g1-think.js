@@ -1382,5 +1382,7 @@ const G1_THINK_YOUNG = {
 const g1taMisc = n => n === "rock" ? g1RockIcon : n === "site" ? G1TA_SITE : n.startsWith("ramp") ? g1taRampPic(+n[4]) : n.startsWith("floor") ? g1taFloorPic(+n[5]) : n === "lamp" ? G1_LAMP : n === "drum" ? G1_DRUM : G1_MACHINE;
 const g1taDbg = { keys: k => k === "wall" ? Object.keys(G1TA_WALL) : k === "misc" ? ["rock", "site", "ramp1", "ramp2", "ramp3", "floor0", "floor1", "floor2", "lamp", "drum", "machine"] : Object.keys(G1TA_PIC), svg: (k, n) => k === "wall" ? G1TA_WALL[n] : k === "misc" ? g1taMisc(n) : G1TA_PIC[n] };
 
+/* the 5–7 room's Gears and Bridge Builder use these drawings too */
+Object.assign(window, { g1Bridge, g1GearSvg, g1Turn, G1TA_DEFS });
 return [G1_THINK, G1_THINK_YOUNG];
 })();
