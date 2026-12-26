@@ -1170,7 +1170,12 @@ svg.jig { width: 100%; height: 100%; touch-action: none; user-select: none; }
 
 /* colouring: crayon tip sizes */
 .tools .pill.tipb { min-width: 52px; padding: 6px 10px; display: grid; place-items: center; }
-.tipb i { display: block; width: calc(var(--w) * 2.2px + 3px); aspect-ratio: 1; border-radius: 50%; background: var(--ink); }
+.tipset { display: flex; gap: 8px; }
+/* the crayon box shrinks with its column, so it never slides under the picture */
+.crayons { width: 100%; max-width: 372px; grid-template-columns: repeat(8, minmax(0, 1fr)); justify-items: center; box-sizing: border-box; }
+.cray { width: 100%; max-width: 34px; min-width: 0; }
+.crayons.rest .cray.on { transform: translateY(16px); }
+@media (orientation: portrait) and (min-width: 641px) { .crayons { max-width: none; grid-template-columns: repeat(16, minmax(0, 1fr)); } }
 
 .mem .card.free { pointer-events: none; opacity: .75; }
 
@@ -2979,3 +2984,5 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
 @media (orientation: landscape) { .ftwrap { flex-direction: row; } .ftscene { flex: 1; min-width: 0; height: calc(100vh - 175px); } .play.side.g-fireMath .ftscene { height: calc(100vh - 40px); } .ftctl { width: clamp(180px, 25vw, 270px); } .ftcards { max-width: 270px; } }
 @media (orientation: landscape) and (max-height: 520px) { .ftscene, .play.side.g-fireMath .ftscene { height: calc(100vh - 205px); } .play.g-fireMath .stage { padding: 6px; } .ftctl { width: 34vw; gap: 6px; min-height: 0; } .ftcards { max-width: none; gap: 8px; } .ftinfo { gap: 6px; min-height: 38px; } .ftchip, .fteq { font-size: 17px; padding: 2px 9px; border-width: 3px; } .ftcard { height: 54px; min-width: 66px; font-size: 25px; } }
 @media (orientation: landscape) and (max-height: 520px) { .play.g-fireMath .stage { min-height: 0; } .ftscene, .play.side.g-fireMath .ftscene { height: calc(100vh - 160px); } }
+/* phones held sideways: the picture stays at the top while the tools scroll beside it */
+@media (orientation: landscape) and (max-height: 520px) { .colwrap { align-items: flex-start; } .colbox { position: sticky; top: 8px; width: min(46vw, 100vh - 90px); min-width: 0; } }

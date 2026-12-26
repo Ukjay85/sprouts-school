@@ -132,18 +132,18 @@ function coloring(ctx, cfg) {
   const pages = nums ? (cfg.pages || NUM_FIRST).map(n => Object.values(BOOKS).flat().find(pg => pg[0] === n))
     : BOOKS[cfg.book].filter(pg => young ? levelOf(pg) <= 2 : levelOf(pg) >= 2).sort((a, b) => levelOf(a) - levelOf(b));
   const wrap = el("div", "colwrap"), box = el("div", "colbox"), side = el("div", "colside"), thumbs = el("div", "thumbs"), tray = el("div", "crayons"), tools = el("div", "tools");
-  let p = 0, palette = CRAYONS, cray = CRAYONS[0], crays = [], mode = nums || young ? "fill" : "draw", cv, g, last = null, pats = {}, left = 0, total = 0, tip = 7;
+  let p = 0, palette = CRAYONS, cray = CRAYONS[0], crays = [], mode = nums || young ? "fill" : "draw", cv, g, last = null, pats = {}, left = 0, total = 0, tip = 7, was = mode;
   /* every picture saves itself for the art wall */
   const keeper = artKeeper(ctx, cfg.resume, () => {
     const [base, top] = box.querySelectorAll("svg");
     if (!base || !top || !base.isConnected) return null;
     const a = svgCopy(base), b = svgCopy(top), ink = copyCanvas(cv, 800), name = pages[shown][0];
     return { title: name[0].toUpperCase() + name.slice(1),
-      state: { cfg: { book: cfg.book, numbers: cfg.numbers, pages: cfg.pages }, page: name, mode, used, ink: used ? ink.toDataURL("image/png") : "",
+      state: { cfg: { book: cfg.book, numbers: cfg.numbers, pages: cfg.pages }, page: name, mode: was, used, ink: used ? ink.toDataURL("image/png") : "",
         fills: [...base.querySelectorAll("*")].map((e, i) => e.dataset.c ? [i, e.dataset.c] : 0).filter(Boolean) },
       img: async () => artFlat([await artImage(a), ink, await artImage(b)], 800, 800) };
   });
-  let used = false, shown = 0;
+  let used = false, shown = 0, from = [0, 0], far = false;
   const art = (i, extra = "") => `<svg ${extra} viewBox="0 0 200 200"><rect class="bg" x="-2" y="-2" width="204" height="204"/>${pages[i][1]}</svg>`;
 
   /* crayon strokes are drawn with a speckled pattern so they look like wax */
@@ -157,16 +157,16 @@ function coloring(ctx, cfg) {
   }
   const at = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * 200 / b.width, (e.clientY - b.top) * 200 / b.height]; };
   function rub(a, b) {
-    const white = cray[0] === "white";
+    const out = mode === "rub", white = out || cray[0] === "white";
     g.globalCompositeOperation = white ? "destination-out" : "source-over";
     g.strokeStyle = white ? "#000" : pattern(cray[1]);
-    g.lineWidth = young ? 11 : tip; g.lineCap = g.lineJoin = "round";
+    g.lineWidth = out ? (young ? 20 : tip * 2 + 4) : young ? 11 : tip; g.lineCap = g.lineJoin = "round";
     g.beginPath(); g.moveTo(...a); g.lineTo(b[0] + .01, b[1]); g.stroke();
   }
 
   function fillTray() {
     crays = palette.map((c, i) => {
-      const b = btn("cray", nums ? String(i + 1) : "", () => { cray = c; say(nums ? `${i + 1}. ${c[0]}` : c[0]); sfx.pop(); crays.forEach(x => x.classList.toggle("on", x === b)); }, nums ? `Crayon ${i + 1}, ${c[0]}` : c[0] + " crayon");
+      const b = btn("cray", nums ? String(i + 1) : "", () => { cray = c; if (mode === "rub") setMode(was, false); say(nums ? `${i + 1}. ${c[0]}` : c[0]); sfx.pop(); crays.forEach(x => x.classList.toggle("on", x === b)); }, nums ? `Crayon ${i + 1}, ${c[0]}` : c[0] + " crayon");
       b.style.setProperty("--b", c[1]);
       return b;
     });
@@ -201,8 +201,14 @@ function coloring(ctx, cfg) {
     cv = box.querySelector("canvas");
     const px = Math.round(box.clientWidth * (devicePixelRatio || 1)) || 600;
     cv.width = cv.height = px; g = cv.getContext("2d"); g.scale(px / 200, px / 200); pats = {};
-    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); last = at(e); rub(last, last); used = true; keeper.touch(); });
-    cv.addEventListener("pointermove", e => { if (!last) return; const q = at(e); rub(last, q); last = q; });
+    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); last = from = at(e); far = false; rub(last, last); used = true; keeper.touch(); });
+    cv.addEventListener("pointermove", e => { if (!last) return; const q = at(e); rub(last, q); last = q; if (Math.hypot(q[0] - from[0], q[1] - from[1]) > 5) far = true; });
+    /* a tap with the eraser also clears the color of the part under it */
+    cv.addEventListener("pointerup", e => {
+      if (mode !== "rub" || !last || far) return;
+      const base = box.querySelector("svg"), t = document.elementsFromPoint(e.clientX, e.clientY).find(x => x instanceof SVGGeometryElement && base.contains(x));
+      if (t && t.dataset.c) { t.style.fill = t.style.filter = ""; delete t.dataset.c; sfx.pop(); }
+    });
     ["pointerup", "pointercancel"].forEach(t => cv.addEventListener(t, () => { if (last) keeper.touch(); last = null; }));
     [...thumbs.children].forEach((b, i) => b.classList.toggle("on", i === p));
     if (nums) { numberParts(); fillTray(); }
@@ -212,10 +218,11 @@ function coloring(ctx, cfg) {
       : `Color the ${pages[p][0]}! Pull out a crayon, then ${mode === "fill" ? "tap a part" : "color it in"}.`);
   }
   function setMode(m, talk = true) {
-    mode = m;
-    cv.style.pointerEvents = m === "draw" ? "auto" : "none";
+    mode = m; if (m !== "rub") was = m;
+    cv.style.pointerEvents = m === "fill" ? "none" : "auto";
+    rubBtn.classList.toggle("on", m === "rub"); tray.classList.toggle("rest", m === "rub");
     fillBtn.classList.toggle("on", m === "fill"); drawBtn.classList.toggle("on", m === "draw");
-    if (talk) ctx.prompt(m === "fill" ? "Tap a part to fill it with your crayon." : "Color it in with your crayon.");
+    if (talk) ctx.prompt(m === "rub" ? "Rub or tap to erase." : m === "fill" ? "Tap a part to fill it with your crayon." : "Color it in with your crayon.");
   }
   const WHITE = CRAYONS.find(c => c[0] === "white")[1];
   const paintPart = (t, c) => { t.style.fill = c; t.style.filter = c === WHITE ? "" : "url(#wax)"; t.dataset.c = c; };
@@ -243,15 +250,16 @@ function coloring(ctx, cfg) {
     sfx.pop();
   });
 
-  pages.forEach((pg, i) => thumbs.append(btn("thumb", art(i, 'aria-hidden="true"') + (nums ? "" : `<span class="lv">${"●".repeat(levelOf(pg))}</span>`), () => { p = i; sfx.pop(); show(); }, `${pg[0]}, level ${levelOf(pg)}`)));
-  const fillBtn = ib("🪣", "Fill", () => setMode("fill")), drawBtn = ib("🖍️", "Color by hand", () => setMode("draw"));
+  pages.forEach((pg, i) => thumbs.append(btn("thumb", art(i, 'aria-hidden="true"') + (nums ? "" : `<span class="lv">${"●".repeat(levelOf(pg))}</span>`), () => { p = i; if (mode === "rub") mode = was; sfx.pop(); show(); }, `${pg[0]}, level ${levelOf(pg)}`)));
+  const fillBtn = ib("🪣", "Fill", () => setMode("fill")), drawBtn = ib("🖍️", "Color by hand", () => setMode("draw")), rubBtn = ib("🧽", "Eraser", () => setMode("rub"));
   if (!nums) { fillTray(); tools.append(fillBtn, drawBtn); }
   /* older children can pick a thin, medium or thick crayon tip for finer work */
   if (!nums && !young) {
-    const tips = [[2.5, "Thin tip"], [7, "Medium tip"], [14, "Thick tip"]].map(([w, name]) => { const b = btn("pill tipb" + (w === tip ? " on" : ""), `<i style="--w:${w}"></i>`, () => { tip = w; sfx.pop(); say(name); tips.forEach(x => x.classList.toggle("on", x === b)); if (mode !== "draw") setMode("draw", false); }, name); return b; });
-    tools.append(...tips);
+    const tips = [[2.5, "Thin tip"], [7, "Medium tip"], [14, "Thick tip"]].map(([w, name]) => { const b = btn("pill tipb" + (w === tip ? " on" : ""), `<i style="--t:${Math.round(w * 1.9 + 3)}px"></i>`, () => { tip = w; sfx.pop(); say(name); tips.forEach(x => x.classList.toggle("on", x === b)); if (mode === "fill") setMode("draw", false); }, name); return b; });
+    const set = el("div", "tipset"); set.append(...tips); tools.append(set);
   }
-  tools.append(ib("📄", "Start again", show));
+  if (!nums) tools.append(rubBtn);
+  tools.append(ib("📄", "Start again", () => { if (mode === "rub") mode = was; show(); }));
   if (!nums) tools.append(ib("✅", "All done", () => ctx.done(), "pill go"));
   side.append(thumbs, tray, tools);
   wrap.append(box, side);

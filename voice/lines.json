@@ -10774,5 +10774,14 @@
 "The fire is at 17.",
 "The fire is at 18.",
 "The fire is at 19.",
-"The fire is at 20."
+"The fire is at 20.",
+"This is the pawn. It goes forward one step, or two steps on its first move. Help it cross the board.",
+"The pawn takes a piece by stepping to the corner. Take the dark pieces with your pawn.",
+"Pawns take on the corner. Try again.",
+"That square is not safe for the king. Try again.",
+"Your king is safe!",
+"The dark rook can get your king. That is check! Move your king to a safe square.",
+"The dark bishop can get your king. That is check! Move your king to a safe square.",
+"The dark queen can get your king. That is check! Move your king to a safe square.",
+"Rub or tap to erase."
 ]

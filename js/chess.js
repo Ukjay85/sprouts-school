@@ -220,8 +220,23 @@ const CH_TEACH = {
   q: "This is the queen. She goes straight or corner to corner, as far as she wants. Help her get the stars.",
   k: "This is the king. He goes one step, any way he wants. Help him get the stars.",
   n: "This is the knight. It jumps in the shape of an L, and it can hop over other pieces. Help it get the stars.",
-  p: "This is the pawn. It goes forward one step, or two steps on its first move. It takes a piece by stepping to the corner. Help it cross the board."
+  p: "This is the pawn. It goes forward one step, or two steps on its first move. Help it cross the board.",
+  pt: "The pawn takes a piece by stepping to the corner. Take the dark pieces with your pawn."
 };
+const CH_SAFE = {
+  r: "The dark rook can get your king. That is check! Move your king to a safe square.",
+  b: "The dark bishop can get your king. That is check! Move your king to a safe square.",
+  q: "The dark queen can get your king. That is check! Move your king to a safe square."
+};
+/* a king in check with at least three safe squares to pick from */
+function chSafeJob() {
+  for (;;) {
+    const p = chPos(8, ".".repeat(64)), a = pick(["r", "b", "q"]), k = pick([18, 19, 20, 21, 26, 27, 28, 29, 34, 35, 36, 37, 42, 43, 44, 45]), z = rnd(0, 63), home = (k / 8 | 0) < 4 ? (k % 8 < 4 ? 63 : 56) : (k % 8 < 4 ? 7 : 0);
+    if (z === k || home === z || Math.max(Math.abs(z % 8 - k % 8), Math.abs((z / 8 | 0) - (k / 8 | 0))) < 3) continue;
+    p.b[k] = "K"; p.b[z] = a; p.b[home] = "k";
+    if (chCheck(p) && chMoves(p).length >= 3) return { p, a };
+  }
+}
 /* checkmate in one move, on the full board */
 const CH_MATES = [
   "......k. .....ppp ........ ........ ........ ........ .....PPP R.....K.", ".......k R....... ........ ........ ........ ........ .....PPP .R....K.",
@@ -236,17 +251,22 @@ function chessLesson(ctx, cfg) {
   (function round() {
     ctx.pips(r, jobs.length);
     if (r >= jobs.length) return ctx.done();
-    const J = jobs[r], N = 8; let p, stars = [], sel = -1, busy = false, tries = 0;
+    const J = jobs[r], N = 8, T = J.k === "ks" ? chSafeJob() : null, legal = J.mate || T; let p, stars = [], sel = -1, busy = false, tries = 0;
     if (J.mate) p = chPos(8, J.mate.replace(/ /g, ""));
-    else if (J.k === "p") { const x = rnd(1, 6), d = pick([-1, 1]); p = chPos(N, ".".repeat(64)); p.b[48 + x] = "P"; p.b[24 + x + d] = "p"; }
+    else if (T) p = T.p;
+    else if (J.k === "p") { p = chPos(N, ".".repeat(64)); p.b[48 + rnd(1, 6)] = "P"; }
+    else if (J.k === "pt") {
+      let x = rnd(1, 6); p = chPos(N, ".".repeat(64)); p.b[48 + x] = "P";
+      range(1, cfg.hard ? 4 : 2).forEach(i => { x += x < 1 ? 1 : x > 6 ? -1 : pick([-1, 1]); p.b[48 - i * 8 + x] = pick(["p", "p", "n", "b", "r"]); });
+    }
     else {
       const from = pick(J.k === "k" ? [18, 19, 20, 21, 26, 29, 34, 37, 42, 43, 44, 45] : range(56, 63)), none = Array(64).fill("");
       p = chPos(N, ".".repeat(64)); let s = from; const used = [s];
-      range(1, J.take ? 3 : 4).forEach(() => { const o = reach(N, J.k, s, none).filter(z => !used.includes(z)); if (o.length) { s = pick(o); used.push(s); } });
+      range(1, 3).forEach(() => { const o = reach(N, J.k, s, none).filter(z => !used.includes(z)); if (o.length) { s = pick(o); used.push(s); } });
       p.b[from] = J.k.toUpperCase();
       used.slice(1).forEach(z => { if (J.take) p.b[z] = pick(["p", "p", "n", "b"]); else stars.push(z); });
     }
-    const opts = s => J.mate ? chMoves(p).filter(m => m[0] === s).map(m => m[1]) : chSteps(p).filter(m => m[0] === s).map(m => m[1]);
+    const first = p, opts = s => legal && !(T && cfg.hard) ? chMoves(p).filter(m => m[0] === s).map(m => m[1]) : chSteps(p).filter(m => m[0] === s).map(m => m[1]);
     const mine = s => chSide(p.b[s]) === "w";
     const bd = chBoard(ctx, N, true, tap, s => !busy && mine(s));
     const draw = last => { bd.show(p.b, stars); bd.marks({ sel, dots: sel >= 0 ? opts(sel) : [], b: p.b.map((v, s) => v || (stars.includes(s) ? "*" : "")), last }); };
@@ -255,6 +275,8 @@ function chessLesson(ctx, cfg) {
       if (busy) return;
       if (mine(z)) { sel = z; sfx.pop(); return draw(); }
       if (sel < 0) return;
+      const unsafe = T && chSteps(p).some(m => m[0] === sel && m[1] === z) && !chMoves(p).some(m => m[0] === sel && m[1] === z);
+      if (unsafe) { wrong(bd.box); say("That square is not safe for the king. Try again."); return; }
       if (!opts(sel).includes(z)) { wrong(bd.box); return; }
       const m = [sel, z], n = chGo(p, m); busy = true;
       bd.marks({});
@@ -264,10 +286,12 @@ function chessLesson(ctx, cfg) {
           sfx.soft(); say(chCheck(n) ? "That is check, but the king can get away. Try again." : "The king is still safe there. Try again.");
           busy = false; sel = -1; draw(); if (++tries >= 2) bd.marks({ tip: chMoves(p).find(q => { const w = chGo(p, q); return !chMoves(w).length && chCheck(w); }) }); return;
         }
+        if (T) { p = n; sel = -1; draw(m); return win("Your king is safe!"); }
+        if (J.k === "pt" && !p.b[z]) { p = { ...n, t: "w" }; sel = -1; draw(m); sfx.soft(); say("Pawns take on the corner. Try again."); ctx.later(() => { p = first; sel = p.b.indexOf("P"); busy = false; draw(); }, 1900); return; }
         const got = p.b[z] || stars.includes(z); p = { ...n, t: "w" }; stars = stars.filter(s => s !== z); sel = z; busy = false;
         if (got) sfx.good(); else sfx.pop();
         if (J.k === "p") { if (z < N) { sel = -1; draw(m); return win("Your pawn turned into a queen!"); } return draw(m); }
-        if (J.take ? !p.b.some(v => chSide(v) === "b") : !stars.length) { draw(m); return win(J.take ? "You took all the pieces!" : `You know how the ${CH_NAME[J.k]} moves!`); }
+        if (J.take || J.k === "pt" ? !p.b.some(v => chSide(v) === "b") : !stars.length) { draw(m); return win(J.take || J.k === "pt" ? "You took all the pieces!" : `You know how the ${CH_NAME[J.k]} moves!`); }
         draw(m);
       });
     }
@@ -275,7 +299,7 @@ function chessLesson(ctx, cfg) {
     draw();
     const wrap = el("div", "chess teach"); wrap.append(bd.box);
     ctx.stage.replaceChildren(wrap);
-    ctx.prompt(J.mate ? "Can you win in one move? Find checkmate. The dark king must have no safe square." : J.take ? `Take all the dark pieces with your ${CH_NAME[J.k]}.` : CH_TEACH[J.k]);
+    ctx.prompt(J.mate ? "Can you win in one move? Find checkmate. The dark king must have no safe square." : J.take ? `Take all the dark pieces with your ${CH_NAME[J.k]}.` : T ? CH_SAFE[T.a] : CH_TEACH[J.k]);
   })();
 }
 
@@ -353,8 +377,8 @@ function chessGame(ctx, cfg) {
 }
 
 const CH_KNIGHT = chIcon("N"), CH_PAWN = chIcon("P");
-addTo(5, A("puzzle", CH_PAWN, "Chess Lessons", chessLesson, { set: ["r", "b", "q"] }), A("puzzle", CH_KNIGHT, "Chess Game", chessGame, { bot: 0, max: 40 }));
-addTo(6, A("puzzle", CH_PAWN, "Chess Lessons", chessLesson, { set: ["k", "n", "p"] }), A("puzzle", CH_KNIGHT, "Chess Game", chessGame, { bot: 1, max: 50 }));
+addTo(5, A("puzzle", CH_PAWN, "Chess Lessons", chessLesson, { set: ["p", "pt", "r", "b", "n", "q", "k", "ks"] }), A("puzzle", CH_KNIGHT, "Chess Game", chessGame, { bot: 0, max: 40 }));
+addTo(6, A("puzzle", CH_PAWN, "Chess Lessons", chessLesson, { set: ["pt", "ks", "ks"], hard: true, take: 2, mate: 1 }), A("puzzle", CH_KNIGHT, "Chess Game", chessGame, { bot: 1, max: 50 }));
 addTo(7, A("puzzle", CH_PAWN, "Chess Lessons", chessLesson, { set: [], take: 2, mate: 2 }), A("puzzle", CH_KNIGHT, "Chess Game", chessGame, { bot: 2, max: 60 }));
 addTo(8, A("puzzle", CH_KNIGHT, "Chess Game", chessGame, { bot: 3 }));
 addTo(9, A("puzzle", CH_KNIGHT, "Chess Game", chessGame, { bot: 4 }));
