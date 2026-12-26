@@ -151,6 +151,8 @@ function bookHome(gr) {
   r.append(el("div", "bkscene"), head, main, pics, pup);
   screen(r, gr.color, true);
   show();
+  /* fetch the shelf names now, so a quick page turn never waits for one */
+  voxReady.then(() => areas.forEach(A => (voxParts(A.title) || []).forEach(([n]) => voxPack(n).catch(() => {}))));
 }
 
 function bookTiles(gr, k) {
