@@ -1,7 +1,5 @@
 "use strict";
 /* More colour-by-number pages, in three steps of difficulty.
-   HELD BACK: this file is not listed in index.html yet. To put it in the game, add
-   <script src="js/colornum.js"></script> after grade1.js, once its lines are recorded.
    2–4 room: a few big parts, 2 to 4 crayons.  5–7 room: 7 to 12 parts, 4 to 6 crayons.
    7–8 room: 12 to 18 parts, up to 9 crayons, and a sum to work out on every part. */
 {
