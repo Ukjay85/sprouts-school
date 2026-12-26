@@ -713,7 +713,7 @@ const g1mV = {
     const check = btn("g1m-pill go", "✅ Check", () => {
       if (locked) return;
       const have = tot();
-      if (have !== q.amt) { wrong(box); return say(`You have ${have} cents. ${have < q.amt ? "Add some more." : "That is too much. Take some out."}`); }
+      if (have !== q.amt) { wrong(box); return say(`You have ${have} ${have === 1 ? "cent" : "cents"}. ${have < q.amt ? "Add some more." : "That is too much. Take some out."}`); }
       locked = true; g.win(box, q.yes);
     }, "Check");
     box.append(jar); box.insertAdjacentHTML("beforeend", g1mJar(1)); if (tag) box.append(tag);
