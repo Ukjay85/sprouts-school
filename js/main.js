@@ -365,6 +365,7 @@ function parents() {
   const sArt = el("div", "", "<h2>Saved art</h2><p>Coloring pages, paintings and drawings save themselves and hang in My Art. Here you can save or share a picture, or delete it. They are stored on this device only, and clearing the browser's data erases them.</p>");
   sArt.append(btn("pill", "🎨 Open Saved Art", artAlbum));
   b.append(s0, sArt, s1, s2, sPin, s3, s5, s6, s4);
+  if (/^\d+$/.test(VOX_V)) b.append(el("p", "appver", "This version: " + new Date(VOX_V * 1000).toLocaleString([], { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" })));
   screen(r, "#3a9f4c");
 }
 

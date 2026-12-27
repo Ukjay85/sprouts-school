@@ -190,3 +190,29 @@ function trail(gr, k, part) {
 
 /* everything is loaded: open the front door */
 home();
+
+/* Keep the app up to date by itself. When it opens, or is picked up again, look for a newer
+   version and load it, but only from the home screen, never in the middle of a game. */
+if (VOX_V) {
+  let looked = 0, newer = "";
+  const swap = () => {
+    if (!newer || !document.querySelector("#app .hm") || document.querySelector(".veil")) return;
+    /* once per version, so a slow network can never make it reload over and over */
+    try { if (sessionStorage.getItem("sprout-ver") === newer) return; sessionStorage.setItem("sprout-ver", newer); } catch (e) { return; }
+    location.reload();
+  };
+  const look = () => {
+    if (document.hidden) return;
+    if (Date.now() - looked < 60000) return swap();
+    looked = Date.now();
+    fetch(location.pathname, { cache: "reload" }).then(r => r.ok ? r.text() : "").then(t => {
+      const v = (/core\.js\?v=(\w+)/.exec(t) || [])[1];
+      if (v && +v > +VOX_V) { newer = v; swap(); }
+    }).catch(() => { looked = 0; });
+  };
+  look();
+  document.addEventListener("visibilitychange", look);
+  addEventListener("pageshow", look);
+  setInterval(look, 5 * 60000);
+  new MutationObserver(swap).observe(document.getElementById("app"), { childList: true });
+}
