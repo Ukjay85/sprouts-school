@@ -3004,3 +3004,17 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
 .play.dock > .pfoot { position: sticky; bottom: 0; z-index: 6; }
 @media (orientation: portrait) and (min-width: 641px) { .young .colside { width: min(100%, 680px); } }
 @media (max-height: 520px) { .play > .pfoot, .play.dock > .pfoot { position: relative; } }
+/* 2–4 room shortcuts: big enough for small fingers. One row on wide screens, seven across on upright tablets, five across on phones. */
+.shelfpics { --n: 14; --g: 10px; --m: 76px; gap: var(--g); width: 100%; max-width: calc(var(--n) * var(--m) + (var(--n) - 1) * var(--g) + 24px); margin: 0 auto; padding: 16px 12px 18px; box-sizing: border-box; }
+.shelfpics .bkpic { width: calc((100% - (var(--n) - 1) * var(--g)) / var(--n) - .1px); height: auto; aspect-ratio: 1; font-size: clamp(30px, 3.6vw, 42px); box-sizing: border-box; }
+.shelfpics .bkpic.on { transform: scale(1.05); }
+@media (max-width: 900px) { .shelfpics { --n: 7; } .shelfpics .bkpic { font-size: 40px; } .bk .bkpup { bottom: 200px; } }
+@media (max-width: 640px) { .shelfpics { --n: 5; --m: 70px; } .shelfpics .bkpic { font-size: 36px; } .bk .bkpup { bottom: calc(min(58vw, 216px) + 26px); right: 2px; } .bk .bkmain:has(+ .shelfpics) { padding-top: clamp(84px, 14vh, 120px); } }
+.shelfpics .bkpic { place-content: center; }
+@media (max-width: 640px) { .bk .bkpup { bottom: min(59vw + 10px, 258px); } }
+/* short phones: Sprout sits at the top, clear of the arrows, and the card's picture shrinks to fit */
+@media (max-width: 640px) and (max-height: 640px) {
+  .bk .bkpup { top: 6px; bottom: auto; left: 50%; right: auto; margin-left: -37px; width: 74px; }
+  .bk .bkmain:has(+ .shelfpics) { padding-top: 86px; }
+  .bk .bkpage .big { font-size: 66px; } .bk .bkpage .lbl { font-size: 24px; line-height: 1.05; }
+}

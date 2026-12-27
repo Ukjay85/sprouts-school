@@ -127,7 +127,7 @@ function bookPaint(r, place) {
 /* the names of the new shelves stay silent until they are in Sprout's recorded voice */
 const sayShelf = A => { if (!A.k.startsWith("play-") || voxParts(A.title)) say(A.title); };
 function bookHome(gr) {
-  const areas = shelvesOf(gr), r = el("div", "bk"), head = el("div", "bkhead"), main = el("div", "bkmain"), pics = el("div", "bkpics");
+  const areas = shelvesOf(gr), r = el("div", "bk"), head = el("div", "bkhead"), main = el("div", "bkmain"), pics = el("div", "bkpics shelfpics");
   let i = Math.min(gr.page || 0, areas.length - 1);
   head.append(btn("round", "🏠", home, "Home"), el("span", "grow"), ...starChip());
   const paint = bookPaint(r, () => bookPlace(i));
