@@ -414,20 +414,35 @@ const PN_SOFT = [
   ["E.5 E.5 E.5 F.5 G.5 G.5 G.5 E.5 F E F2 D.5 E.5 F.5 G.5 B.5 A.5 G.5 F.5 E D C2 " + PN_SONGS.count[2], 0, 560],
   ["G.5 A.5 B.5 c.5 A.5 c.5 B1.5 g A.5 G f.5 e d.5 e3 G.5 A.5 B.5 c.5 A.5 c.5 B1.5 g A.5 G f.5 e d.5 c2.5 G.5 c1.5 e g.5 g1.5 B1.5 g.5 f.5 d.5 B.5 d.5 f.5 a1.5 g G.5 c1.5 e g.5 g1.5 B1.5 g.5 B.5 d.5 f.5 e.5 d.5 c3", -7, 540]
 ];
-const softly = { want: false, out: null, n: Math.floor(Math.random() * PN_SOFT.length), next: 0, dip: 0, loud: .3 };
+const softly = { want: false, out: null, n: Math.floor(Math.random() * PN_SOFT.length), next: 0, dip: 0, loud: .2 };
 const softOk = () => softly.want && store.music && store.sound && !document.hidden && document.body.isConnected;
+/* A singing note for the quiet music: the same piano strings with a soft start, held up for the whole beat
+   over a warm hum, and fading underneath the next note so the tune flows. */
+function softNote(C, out, f, t, len) {
+  const room = muRoom(C, out), a = muAnchor(f), s = C.createBufferSource(), w = C.createBiquadFilter(), g = C.createGain(), end = t + len, up = Math.min(len, 1.5);
+  s.buffer = muNoteBuf(C, a); s.playbackRate.value = f / muHz(a); w.type = "lowpass"; w.Q.value = .3; w.frequency.value = 2200;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.13, t + .05); g.gain.linearRampToValueAtTime(.13 + .16 * up, t + up); g.gain.setTargetAtTime(0, end, .3);
+  s.connect(w).connect(g).connect(room); s.start(t); s.stop(end + 2);
+  [[1, .075], [2, .016]].forEach(([k, v]) => {
+    const o = C.createOscillator(), h = C.createGain(); o.frequency.value = f * k;
+    h.gain.setValueAtTime(0, t); h.gain.linearRampToValueAtTime(v, t + .1); h.gain.setValueAtTime(v, Math.max(t + .1, end - .02)); h.gain.setTargetAtTime(0, Math.max(t + .1, end - .02), .13);
+    o.connect(h).connect(room); o.start(t); o.stop(end + 1.2);
+  });
+}
 /* browsers keep quiet until the first touch, so the music begins then */
 function softStart() {
   if (softly.out || !softOk() || !(navigator.userActivation ? navigator.userActivation.hasBeenActive : softly.touched)) return;
   ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
   const g = softly.out = ac.createGain(); g.gain.value = 0; g.connect(ac.destination);
-  const [text, up, beat] = PN_SOFT[softly.n], T = pnTune(text); let i = 0;
+  const [text, up, beat] = PN_SOFT[softly.n], T = pnTune(text); let i = 0, when = 0;
   softly.dip = setInterval(() => { if (!softOk()) return softStop(); g.gain.setTargetAtTime(talking() ? softly.loud * .3 : softly.loud, ac.currentTime, .25); }, 150);
   const step = () => {
     if (softly.out !== g) return;
-    if (i >= T.length) { softly.n = (softly.n + 1) % PN_SOFT.length; softStop(); softly.next = setTimeout(softStart, 1800); return; }
-    const n = T[i++]; if (ac.state === "running") muPiano(ac, g, muHz(n.s + up), ac.currentTime + .03, .55);
-    softly.next = setTimeout(step, n.d * beat);
+    if (i >= T.length) { softly.n = (softly.n + 1) % PN_SOFT.length; softly.next = setTimeout(() => { softStop(); softly.next = setTimeout(softStart, 1500); }, 900); return; }
+    /* timed by the sound clock, a little ahead, so the beat stays even */
+    const n = T[i++], len = n.d * beat / 1000; when = Math.max(when, ac.currentTime + .05);
+    if (ac.state === "running") softNote(ac, g, muHz(n.s + up), when, len);
+    when += len; softly.next = setTimeout(step, Math.max(20, (when - ac.currentTime) * 1000 - 120));
   };
   softly.next = setTimeout(step, 500);
 }
