@@ -224,7 +224,7 @@ function pnHand(W, H, on) {
     <g fill="none" stroke="#a8683a" stroke-width="3" stroke-linecap="round" opacity=".7">${[1, 2, 3, 4].map(i => { const x = cx + (i - 2.5) * f * 1.02; return `<path d="M${F(x - f * .2)} ${F(base + f * .26)}Q${F(x)} ${F(base + f * .12)} ${F(x + f * .2)} ${F(base + f * .26)}"/>`; }).join("")}${[1, 2, 3].map(i => { const x = cx + (i - 2) * f * 1.02; return `<path d="M${F(x)} ${F(base - f * .3)}V${F(base - f * .02)}"/>`; }).join("")}</g></svg>`;
 }
 function pianoLesson(ctx) {
-  const L = PN_LESSON[ctx.age], young = ctx.age < 5, n = L.steps.length; let r = 0, at = 0, got = [], miss = 0, bad = 0, busy = false, idle = 0, step;
+  const L = PN_LESSON[ctx.age], young = ctx.age < 5, n = L.steps.length; let r = 0, at = 0, got = [], miss = 0, bad = 0, busy = false, idle = 0, lit = false, step;
   const P = pnPiano(ctx, { hi: L.hi, cls: "lesson" + (young ? " yng" : "") + (L.hand ? " handy" : ""), press, label: s => pnBlack(s) ? "" : L.hand ? PN_UP.indexOf(s) + 1 : ctx.age === 2 ? " " : L.find ? (ctx.age === 6 ? "" : pnLetter(s)) : pnLetter(s) });
   const how = () => step[2], keys = () => step[1], goal = () => how() === "seq" ? keys().length : how() === "all" ? keys().length : step[3], next = () => how() === "seq" ? [keys()[at]] : how() === "all" ? keys().filter(k => !got.includes(k)) : keys();
   function panel() {
@@ -239,15 +239,16 @@ function pianoLesson(ctx) {
     const secret = L.find && !busy, list = how() === "any" ? (keys().slice(0, 1)) : keys();
     box.innerHTML = `<div class="pnchips">${list.map((s, i) => { const on = how() === "seq" ? i < at : how() === "all" ? got.includes(s) : got.length >= step[3], name = show === "two" ? "G♯ = A♭" : pnLetter(s, flat); return pnChip(s, on, on || !secret || how() !== "any" && ctx.age !== 7 || how() === "any" ? young && pnBlack(s) ? "" : name : i ? "?" : name); }).join(how() === "seq" ? '<i class="pnarrow"></i>' : "")}</div>`;
   }
-  function hint() { clearTimeout(idle); P.glow([]); if (busy) return; if (young || miss) return P.glow(next()); idle = ctx.later(() => P.glow(next()), 9000); }
+  /* little ones and the finger lesson always see the next key lit. In the others a child gets a moment to find it; once the lights come on they stay on to the end of the step */
+  function hint() { clearTimeout(idle); P.glow([]); if (busy) return; if (lit) return P.glow(next()); idle = ctx.later(() => { lit = true; P.glow(next()); }, 4000); }
   function start() {
     ctx.pips(r, n); if (r >= n) { ctx.stars(bad < 3 ? 3 : bad < 8 ? 2 : 1); return ctx.done(); }
-    step = L.steps[r]; at = 0; got = []; miss = 0; busy = false; if (step[4] === undefined) P.panel.innerHTML = ""; panel(); hint(); ctx.prompt(step[0]);
+    step = L.steps[r]; at = 0; got = []; miss = 0; busy = false; lit = young || !!L.hand; if (step[4] === undefined) P.panel.innerHTML = ""; panel(); hint(); ctx.prompt(step[0]);
   }
   function press(s) {
     if (busy) return;
     if (how() === "all" && got.includes(s)) return;
-    if (!next().includes(s)) { P.no(s); if (how() === "seq" && at === 0 && !young && !miss) { miss = 1; bad++; say("Look for the glowing key."); return hint(); } miss++; bad++; if (miss === 1) say("Look for the glowing key."); return hint(); }
+    if (!next().includes(s)) { P.no(s); lit = true; if (how() === "seq" && at === 0 && !young && !miss) { miss = 1; bad++; say("Look for the glowing key."); return hint(); } miss++; bad++; if (miss === 1) say("Look for the glowing key."); return hint(); }
     miss = 0; P.float(s); if (how() === "seq") at++; else got.push(s);
     const done = (how() === "seq" ? at : got.length) >= goal(); if (done) busy = true; panel(); hint(); if (!done) return;
     /* a chord sounds best when its notes ring together */
