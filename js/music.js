@@ -122,11 +122,17 @@ function muSound(C, out, k, f, t, v = 1, len = .6) {
   else if (k === "flute") { const L = Math.max(.28, len); muSing(C, out, f * 2, t, L, .26 * v, { wave: "sine", bright: 6000, rise: .06, wob: .004 }); muRing(C, out, f * 2, t, v, [[2, .05, L], [3, .02, L * .8]], .05); muHiss(C, out, t, L, .035 * v, "bandpass", f * 4, 2, .05); }
   else if (k === "trumpet") { const L = Math.max(.24, len); muSing(C, out, f, t, L, .17 * v, { wave: "sawtooth", bright: 3000, rise: .035, wob: .003, slope: .07 }); muSing(C, out, f, t, L, .06 * v, { wave: "square", bright: 1800, rise: .04, wob: .003, slope: .09 }); }
 }
+/* a soft ceiling: many notes at once get gently rounded instead of crackling */
+function muCeil(C, out) {
+  const down = C.createGain(), w = C.createWaveShaper(), c = new Float32Array(4097);
+  for (let i = 0; i < 4097; i++) { const x = (i / 2048 - 1) * 3, a = Math.abs(x); c[i] = Math.sign(x) * (a < .7 ? a : .7 + .27 * Math.tanh((a - .7) / .27)); }
+  down.gain.value = 1 / 3; w.curve = c; down.connect(w).connect(out); return down;
+}
 let muOutNow = null;
 function muOut() {
   ac = ac || new (window.AudioContext || window.webkitAudioContext)();
   if (ac.state === "suspended") ac.resume();
-  if (!muOutNow) { const g = ac.createGain(), c = ac.createDynamicsCompressor(); g.gain.value = .85; c.threshold.value = -14; c.ratio.value = 5; g.connect(c).connect(ac.destination); muOutNow = g; }
+  if (!muOutNow) { const g = ac.createGain(), c = ac.createDynamicsCompressor(); g.gain.value = .85; c.threshold.value = -14; c.ratio.value = 5; g.connect(c).connect(muCeil(ac, ac.destination)); muOutNow = g; }
   return muOutNow;
 }
 const muPlay = (k, f = 261.63, at = 0, v = 1, len = .6) => { if (!store.sound) return; const o = muOut(); muSound(ac, o, k, f, ac.currentTime + .02 + at, v, len); };
