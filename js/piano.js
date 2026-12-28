@@ -18,6 +18,7 @@ const PN_TICK = `<svg class="pntick" viewBox="0 0 70 100" aria-hidden="true">${M
 /* A whole piano: the lid, a panel for the lesson or the music, and keys that really play.
    opts: hi = last key; label(key) = what is written on it; press(key) = what to do; slide = a finger may slide along. */
 function pnPiano(ctx, { hi = 12, label = () => "", press, slide = false, cls = "", base = 0, mid = 0 }) {
+  muWarm(base, base + hi);
   const box = el("div", "pn " + cls), lid = el("div", "pnlid", PN_POT + PN_TICK), panel = el("div", "pnpanel"), kb = el("div", "pnkeys"), keys = {}, whites = range(0, hi).filter(s => !pnBlack(s)), n = whites.length;
   kb.style.setProperty("--n", n); box.style.setProperty("--n", n);
   range(0, hi).forEach(s => {

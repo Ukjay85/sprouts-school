@@ -38,9 +38,62 @@ function muSing(C, out, f, t, len, vol, { wave, bright, rise, wob, slope = 0 }) 
   g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + rise); g.gain.setValueAtTime(vol, Math.max(t + rise, t + len - .1)); g.gain.linearRampToValueAtTime(.0001, t + len);
   o.connect(w).connect(g).connect(out); o.start(t); l.start(t); o.stop(t + len + .02); l.stop(t + len + .02);
 }
+/* The piano. Each note is worked out like real strings: a felt hammer taps two strings that are a hair apart,
+   the overtones sit slightly sharp, the bright ones die first, and the note fades fast and then slowly.
+   One note is worked out for every three keys; the keys between play it a touch faster or slower. */
+const MU_PR = 32000, muStrings = new Map();
+function muString(f) {
+  const N = Math.round(MU_PR * Math.min(4.2, Math.max(1.8, 3.6 * Math.pow(262 / f, .4)))), d = new Float32Array(N), oct = Math.log2(f / 261.63);
+  const B = .00038 * Math.pow(2, oct * 1.25), felt = 1500 + 620 * Math.pow(2, oct * .55), slow = 1.5 * Math.pow(2, -oct * .62);
+  for (let n = 1; n <= 40; n++) {
+    const fn = n * f * Math.sqrt(1 + B * n * n); if (fn > 11000) break;
+    const amp = Math.abs(Math.sin(n * Math.PI * .122)) / Math.pow(n, .95) * Math.exp(-fn / felt) + .0006, tau = slow / (1 + .16 * n + Math.pow(fn / 3600, 2));
+    /* [how strong, how long, how far out of tune] for the quick part and the long singing part */
+    [[.72, tau * .3, -.00022], [.34, tau * 1.25, .0003]].forEach(([a, T, cents]) => {
+      const w = 2 * Math.PI * fn * (1 + cents) / MU_PR, r = Math.exp(-1 / (T * MU_PR)), c = 2 * r * Math.cos(w), r2 = r * r, end = Math.min(N, Math.ceil(T * MU_PR * 8));
+      let y1 = 0, y2 = -amp * a * Math.sin(w) / r; for (let i = 0; i < end; i++) { d[i] += y1; const y = c * y1 - r2 * y2; y2 = y1; y1 = y; }
+    });
+  }
+  let top = 0; for (let i = 0; i < N; i++) top = Math.max(top, Math.abs(d[i]));
+  let lo = 0, lo2 = 0; const knock = .16 + .05 * Math.max(0, oct), out = N - MU_PR * .3;
+  for (let i = 0; i < N; i++) {
+    const t = i / MU_PR; let x = d[i] / top * Math.min(1, t / .0022);
+    if (t < .12) { lo += (Math.random() * 2 - 1 - lo) * .16; lo2 += (lo - lo2) * .16; x += lo2 * 5 * knock * Math.exp(-t / .016) * Math.min(1, t / .001) + Math.sin(2 * Math.PI * 96 * t) * .09 * Math.exp(-t / .03); }
+    d[i] = x * (i > out ? (N - i) / (N - out) : 1);
+  }
+  return d;
+}
+const muAnchor = f => 3 * Math.round(4 * Math.log2(f / 261.63));
+function muNoteBuf(C, a) { let b = muStrings.get(a); if (!b) { const d = muString(muHz(a)); b = C.createBuffer(1, d.length, MU_PR); b.copyToChannel(d, 0); muStrings.set(a, b); } return b; }
+/* the wooden case and the room around it */
+const muRooms = new WeakMap();
+function muRoom(C, out) {
+  let r = muRooms.get(out);
+  if (!r) {
+    r = C.createGain(); const wood = C.createBiquadFilter(), hall = C.createConvolver(), wet = C.createGain();
+    wood.type = "peaking"; wood.frequency.value = 240; wood.Q.value = .7; wood.gain.value = 2.5; wet.gain.value = .3;
+    const len = Math.round(C.sampleRate * 1.1), key = "room" + C.sampleRate, b = muStore.get(key) || C.createBuffer(2, len, C.sampleRate);
+    if (!muStore.has(key)) for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let s = 0; for (let i = 0; i < len; i++) { const t = i / C.sampleRate; s += (Math.random() * 2 - 1 - s) * (.5 * Math.exp(-t * 3) + .06); d[i] = t < .006 ? 0 : s * Math.exp(-t / .2); } }
+    muStore.set(key, b); hall.buffer = b; r.connect(wood); wood.connect(out); wood.connect(hall).connect(wet).connect(out); muRooms.set(out, r);
+  }
+  return r;
+}
+const muHeld = new Map();
+function muPiano(C, out, f, t, v) {
+  const a = muAnchor(f), s = C.createBufferSource(), w = C.createBiquadFilter(), g = C.createGain(), id = Math.round(f);
+  s.buffer = muNoteBuf(C, a); s.playbackRate.value = f / muHz(a); w.type = "lowpass"; w.Q.value = .3; w.frequency.value = 2600 + 6400 * Math.min(1, v); g.gain.value = .41 * v;
+  /* the same key again: the old sound is damped, as the felt does */
+  const old = muHeld.get(id); if (old && old.C === C && old.t < t) old.g.gain.setTargetAtTime(0, t, .035);
+  muHeld.set(id, { C, g, t }); s.connect(w).connect(g).connect(muRoom(C, out)); s.start(t);
+}
+/* get the notes ready a little at a time, so the first press is never late */
+function muWarm(lo, hi) {
+  const q = []; for (let a = 3 * Math.round(lo / 3); a <= hi + 1; a += 3) if (!muStrings.has(a)) q.push(a);
+  const go = () => { if (!q.length) return; muOut(); muNoteBuf(ac, q.shift()); setTimeout(go, 40); }; if (store.sound) setTimeout(go, 60);
+}
 /* sound(audio, where it goes, instrument, pitch, when, loudness, how long) */
 function muSound(C, out, k, f, t, v = 1, len = .6) {
-  if (k === "piano") { const d = Math.min(2.4, 520 / f + .5); muRing(C, out, f, t, v, [[1, .34, d], [2.001, .16, d * .7], [3.004, .08, d * .5], [4.01, .05, d * .36], [5.02, .025, d * .25], [6.04, .015, d * .2]]); muHiss(C, out, t, .03, .05 * v, "bandpass", 1900); }
+  if (k === "piano") muPiano(C, out, f, t, v);
   else if (k === "xylo") muRing(C, out, f * 2, t, v, [[1, .34, .55], [3.93, .1, .16], [9.2, .035, .06]], .002);
   else if (k === "bell") muRing(C, out, f * 2, t, v, [[.5, .07, 2.4], [1, .22, 2.2], [1.19, .1, 1.5], [1.5, .06, 1.2], [2, .13, 1.3], [2.74, .07, .8], [3.76, .04, .5], [5.2, .02, .3]], .002);
   else if (k === "triangle") muRing(C, out, 1180, t, v, [[1, .1, 1.9], [2.31, .12, 1.7], [3.87, .08, 1.3], [5.43, .05, .9], [7.1, .025, .5]], .002);
@@ -264,6 +317,7 @@ const muY = i => 100 - i * 10;
 /* the head of a note, its stem, and the short line under middle C */
 const muHead = (x, i, col = MU_INK) => `${i === 0 ? `<path d="M${x - 19} 100H${x + 19}" stroke="${MU_INK}" stroke-width="3.500" stroke-linecap="round"/>` : ""}<path d="${i < 6 ? `M${x + 10} ${muY(i) - 2}V${muY(i) - 56}` : `M${x - 10} ${muY(i) + 2}V${muY(i) + 56}`}" stroke="${col}" stroke-width="4" stroke-linecap="round"/><ellipse cx="${x}" cy="${muY(i)}" rx="12.500" ry="9" transform="rotate(-20 ${x} ${muY(i)})" fill="${col}"/>`;
 function readNotes(ctx, cfg) {
+  muWarm(0, 16);
   const lv = cfg.lv, top = lv === 1 ? 4 : lv === 2 ? 7 : 9, tune = lv === 3, n = tune ? 4 : 6; let r = 0, last = -1;
   ctx.onExit(muStop);
   (function round() {
