@@ -3075,3 +3075,11 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
 .pnsun { position: absolute; right: 2.5%; top: 5%; height: 40%; max-height: 92px; aspect-ratio: 1; }
 /* games are for touching and sliding, not for highlighting */
 .play { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .play input, .play textarea { user-select: text; -webkit-user-select: text; } .play img { -webkit-user-drag: none; }
+/* a picture stays inside its song card */
+.pnpic { grid-template-rows: minmax(0, 1fr); } .pnpic svg { min-height: 0; overflow: hidden; }
+/* the little ones' piano stops above Sprout's strip, so low taps reach the keys */
+@media (min-width: 641px) and (min-height: 521px) { .young .v-pic.pn { margin: 58px 0 26px; } .young .v-pic .pnpanel { height: clamp(100px, 20vh, 260px); } .young .v-pic .pnkeys { height: clamp(120px, 24vh, 280px); } }
+/* six songs to pick from */
+.pnsongs.six { grid-template-columns: repeat(3, auto); } .six .pncard { --z: min(18vw, (100vh - 330px) / 2, 250px); }
+@media (max-width: 640px) { .pnsongs.six { grid-template-columns: repeat(2, auto); gap: 10px; } .six .pncard { --z: min(36vw, (100vh - 330px) / 3); padding: 6px; border-width: 4px; border-radius: 20px; } .six .pncard .nm { font-size: 14px; } }
+@media (orientation: landscape) and (max-height: 520px) { .pnsongs.six { grid-template-columns: repeat(3, auto); gap: 8px 12px; } .six .pncard { --z: min(17vw, (100vh - 150px) / 2); padding: 5px; border-width: 4px; border-radius: 18px; } .six .pncard .nm { font-size: 13px; } }

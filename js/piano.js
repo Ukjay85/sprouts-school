@@ -65,6 +65,13 @@ const PN_PIC = {
   bridge: () => `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="66" width="96" height="28" rx="8" fill="#5db9ee"/><g ${muO(3.5)}><path d="M20 90V28L29 16L38 28V90ZM62 90V28L71 16L80 28V90Z" fill="#c9b79a"/><path d="M2 56H98V66H2Z" fill="#8d9bb5"/><path d="M4 56Q14 50 20 34M38 34Q50 62 62 34M80 34Q88 50 96 56" fill="none" stroke="#3f8fe8" stroke-width="5"/><path d="M25 38H33V48H25ZM67 38H75V48H67Z" fill="#bfe6fb"/></g><path d="M8 80H24M44 84H60M76 78H92" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/></svg>`,
   barn: () => `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="90" rx="44" ry="6" fill="${MU_INK}" opacity=".16"/><g ${muO(4)}><path d="M12 90V46L26 22L50 10L74 22L88 46V90Z" fill="#d8433b"/><path d="M8 48L24 20L50 6L76 20L92 48" fill="none" stroke="#fff6e0" stroke-width="7"/><path d="M8 48L24 20L50 6L76 20L92 48" fill="none" stroke-width="2"/><rect x="32" y="54" width="36" height="36" fill="#a82d28"/><path d="M32 54L68 90M68 54L32 90" stroke="#fff6e0" stroke-width="5"/><rect x="40" y="26" width="20" height="17" rx="3" fill="#ffd21f"/></g></svg>`,
   sheet: () => `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="92" rx="34" ry="5" fill="${MU_INK}" opacity=".16"/><g ${muO(4)}><path d="M18 8H70L84 22V90H18Z" fill="#fffdf6"/><path d="M70 8V22H84" fill="#e6dcc4"/></g><path d="${[34, 41, 48, 62, 69, 76].map(y => `M26 ${y}H76`).join("")}" stroke="#b9b2cc" stroke-width="2.500"/><g fill="#8d5bd0" ${muO(2.5)}><ellipse cx="36" cy="48" rx="5.500" ry="4.200"/><ellipse cx="54" cy="42" rx="5.500" ry="4.200"/><ellipse cx="42" cy="75" rx="5.500" ry="4.200"/><ellipse cx="62" cy="68" rx="5.500" ry="4.200"/><path d="M41 47V28L59 23V41M47 74V56M67 67V50" fill="none"/></g></svg>`,
+  ladder: () => `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="3" y="3" width="94" height="94" rx="18" fill="#a5defb"/><path d="M3 78Q30 66 56 76T97 72V80Q97 97 80 97H20Q3 97 3 80Z" fill="#7cc95f"/>${g1Cloud(28, 28, .42)}${g1Cloud(76, 20, .36)}<g ${muO(9)}><path d="M36 92L44 8M66 92L58 8M38 78H64.500M39.500 63H63M41 48H61.500M42.300 34H60M43.500 21H58.800" stroke-linecap="round"/></g><g stroke="#e2a55c" stroke-width="4.500" stroke-linecap="round"><path d="M38 78H64.500M39.500 63H63M41 48H61.500M42.300 34H60M43.500 21H58.800"/><path d="M36 92L44 8M66 92L58 8" stroke="#c98f4e"/></g><g transform="translate(18 88)"><path d="M0 4V-8" stroke="#2f7d3a" stroke-width="3" stroke-linecap="round"/><circle cy="-11" r="5" fill="#f77fb0" ${muO(2.5)}/></g><g transform="translate(83 88)"><path d="M0 4V-8" stroke="#2f7d3a" stroke-width="3" stroke-linecap="round"/><circle cy="-11" r="5" fill="#ffd21f" ${muO(2.5)}/></g></svg>`,
+  heart: () => `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="93" rx="28" ry="5" fill="${MU_INK}" opacity=".16"/><path d="M50 88Q8 58 10 34Q12 12 32 12Q44 12 50 25Q56 12 68 12Q88 12 90 34Q92 58 50 88Z" fill="#e8433f" ${muO(5)}/><path d="M50 83Q86 58 85 34Q84 24 77 20Q82 52 40 75Z" fill="#c42f35" opacity=".6"/>${muShine("M20 38Q20 24 31 21", 7)}</svg>`,
+  train: () => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M2 90H98" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><path d="M10 95V88M26 95V88M42 95V88M58 95V88M74 95V88M90 95V88" stroke="#8a5a2b" stroke-width="5"/><g fill="#fff" ${muO(3)}><circle cx="58" cy="10" r="7"/><circle cx="71" cy="16" r="9"/></g><g ${muO(4)}><path d="M72 46V28H67L65 22H87L85 28H80V46Z" fill="#4a5568"/><rect x="32" y="42" width="56" height="28" rx="10" fill="#2f7fe0"/><path d="M44 42Q44 32 51 32T58 42Z" fill="#ffcb2b"/><path d="M6 22H40V72H6Z" fill="#e8433f"/><path d="M2 14H44V23H2Z" fill="#b92f34"/><rect x="13" y="31" width="19" height="17" rx="3" fill="#bfe6fb"/><path d="M4 68H90V78H4Z" fill="#4a5568"/><path d="M88 70L98 86H84V74Z" fill="#ffcb2b"/><circle cx="88" cy="54" r="5" fill="#fff3b0"/></g><path d="M62 43V69M74 43V69" stroke="#ffcb2b" stroke-width="4"/>${muShine("M44 49H56", 4)}<g ${muO(4)}><circle cx="20" cy="79" r="11" fill="#ffcb2b"/><circle cx="48" cy="81" r="9" fill="#ffcb2b"/><circle cx="71" cy="81" r="9" fill="#ffcb2b"/></g><path d="M20 79L48 81H71" stroke="${MU_INK}" stroke-width="4" stroke-linecap="round"/></svg>`,
+  /* seven beams, like every sun in the app */
+  sun: () => `<svg viewBox="0 0 100 100" aria-hidden="true"><g ${muO(4)}>${range(0, 6).map(i => `<path d="M43 27L50 5L57 27Z" transform="rotate(${(i * 360 / 7).toFixed(1)} 50 50)" fill="#ff9d2e"/>`).join("")}<circle cx="50" cy="50" r="25" fill="#ffd21f"/></g><path d="M69 38A23 23 0 0 1 36 69A25 25 0 0 0 69 38Z" fill="#ffb01f" opacity=".75"/>${muShine("M33 48Q34 36 45 32", 5)}</svg>`,
+  basket: () => `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="92" rx="38" ry="5" fill="${MU_INK}" opacity=".16"/><path d="M18 50Q18 8 50 8T82 50" ${muO(11)}/><path d="M18 50Q18 8 50 8T82 50" fill="none" stroke="#e2a55c" stroke-width="5"/><g ${muO(3.5)}><circle cx="32" cy="44" r="14" fill="#e8433f"/><circle cx="68" cy="44" r="14" fill="#ff9d2e"/><circle cx="50" cy="38" r="14" fill="#b5d84a"/><path d="M50 25Q51 17 59 17Q58 25 50 25Z" fill="#4fae58"/><path d="M8 50H92L82 86Q81 90 76 90H24Q19 90 18 86Z" fill="#d9964a"/><path d="M5 46H95V56H5Z" fill="#e8b06a"/></g><path d="M14 66H86M17 78H83M30 57L34 89M50 57V89M70 57L66 89" stroke="#9c6229" stroke-width="3" fill="none"/>${muShine("M43 35Q44 30 48 29", 4)}</svg>`,
+  window: () => `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="3" y="3" width="94" height="94" rx="16" fill="#f7cfae"/><path d="M3 78H97V81Q97 97 81 97H19Q3 97 3 81Z" fill="#c98f4e"/><path d="M24 58L66 58L92 92H40Z" fill="#ffe98a" opacity=".85"/><g ${muO(4)}><rect x="22" y="12" width="48" height="46" rx="4" fill="#a5defb"/><path d="M24 47Q36 40 47 46T68 43V56H24Z" fill="#7cc95f" stroke="none"/><path d="M46 12V58M22 34H70" stroke="#fffdf6" stroke-width="6"/><rect x="22" y="12" width="48" height="46" rx="4" fill="none"/><path d="M17 58H75V65H17Z" fill="#fffdf6"/><path d="M14 8H33Q34 34 16 48ZM78 8H59Q58 34 76 48Z" fill="#f2685f"/><path d="M10 9H82" stroke-width="6" stroke-linecap="round"/></g><g transform="translate(84 80)"><path d="M0 0V-20M0 -6Q-9 -8 -9 -15M0 -8Q8 -9 8 -16" stroke="#2f7d3a" stroke-width="3.500" fill="none" stroke-linecap="round"/><circle cy="-23" r="6" fill="#ffd21f" ${muO(2.5)}/><path d="M-9 -2H9L7 11H-7Z" fill="#2f7fe0" ${muO(3)}/></g></svg>`,
   parade: () => muArt("drum"), bells: () => muArt("bell")
 };
 const PN_SONGS = {
@@ -80,7 +87,15 @@ const PN_SONGS = {
   odeD: ["Song of Joy", "sunflower", "F# F# G A A G F# E D D E F# F#1.5 E.5 E2 F# F# G A A G F# E D D E F# E1.5 D.5 D2"],
   yankee: ["Yankee Doodle", "parade", "F F G A F A G2 F F G A F2 E2 F F G A B_ A G F E C D E F2 F2"],
   dance: ["Can-Can", "shoes", "C2 D.5 F.5 E.5 D.5 G G G.5 A.5 E.5 F.5 D D D.5 F.5 E.5 D.5 C.5 c.5 B.5 A.5 G.5 F.5 E.5 D.5 C2"],
-  elise: ["For Elise", "sheet", "e.5 d#.5 e.5 d#.5 e.5 B.5 d.5 c.5 A1.5 C.5 E.5 A.5 B1.5 E.5 G#.5 B.5 c1.5 E.5 e.5 d#.5 e.5 d#.5 e.5 B.5 d.5 c.5 A2"]
+  elise: ["For Elise", "sheet", "e.5 d#.5 e.5 d#.5 e.5 B.5 d.5 c.5 A1.5 C.5 E.5 A.5 B1.5 E.5 G#.5 B.5 c1.5 E.5 e.5 d#.5 e.5 d#.5 e.5 B.5 d.5 c.5 A2"],
+  /* old songs whose tunes belong to everyone (first printed between 1855 and 1900, or older) */
+  jacob: ["Jacob's Ladder", "ladder", "E.5 E1.5 E.5 E1.5 G.5 G1.5 G.5 E1.5 D.5 D1.5 D.5 D1.5 F.5 A1.5 A.5 G1.5 c.5 c1.5 c.5 c1.5 c.5 c1.5 A.5 G1.5 G.5 E1.5 F.5 D1.5 C3", 16],
+  love: ["Oh, How I Love Jesus", "heart", "C.5 E E.5 E.5 D.5 E.5 C C.5 C C.5 D D.5 D.5 C.5 D.5 E1.5 G F.5 E E.5 E.5 D.5 E.5 C C.5 C C.5 D.5 E.5 F.5 E D.5 C3", 16],
+  loveG: ["Oh, How I Love Jesus", "heart", "B1.5 B.5 A.5 B.5 G1.5 G D.5 A1.5 A.5 G.5 A.5 B1.5 d c.5 B1.5 B.5 A.5 B.5 G1.5 G G.5 A.5 B.5 c.5 B A.5 G3"],
+  train: ["The Gospel Train", "train", "B.5 G1.5 E3 G G G G.5 G1.5 D3 G G G B.5 G1.5 E3 G G G2 G.5 A.5 B B A.5 A.5 A G2"],
+  count: ["Count Your Blessings", "basket", "G1.5 G.5 c.5 G.5 G.5 E.5 F F F2 F1.5 F.5 B.5 A.5 G.5 F.5 E F G2 c1.5 c.5 B.5 A.5 B.5 B.5 A A G2 c.5 c.5 B.5 c.5 B.5 A.5 G.5 F.5 E D C2"],
+  sunny: ["Sunshine in My Soul", "sun", "F.75 G.25 A C D.75 E.25 F.75 G.25 A3 A.75 B_.25 A G C G F3 c.75 B_.25 A A B_1.5 A.5 A.5 G.5 F.5 D.5 C F.5 G.5 A.5 A1.5 G G F3"],
+  beam: ["Jesus Wants Me for a Sunbeam", "window", "C.5 F1.5 A c.5 c1.5 E1.5 c.5 B_.5 G.5 E.5 G.5 B_.5 d1.5 c C.5 F1.5 A c.5 c1.5 E1.5 c.5 E.5 G.5 B_.5 A.5 G.5 F3"]
 };
 const pnPic = k => PN_PIC[k] ? PN_PIC[k]() : k === "sunflower" ? `<svg viewBox="-55 -132 110 138" aria-hidden="true">${tzSunflowerPic()}</svg>` : g1SciPic(k);
 /* the sunflower is drawn in trail.js, which loads after this file */
@@ -88,21 +103,21 @@ const tzSunflowerPic = () => tzSunflower;
 
 /* which songs each level can pick, how the music is shown, and how much help the keys give */
 const PN_LEVEL = {
-  2: { songs: ["buns", "mary"], view: "pic", hi: 7, short: true }, 3: { songs: ["mary", "buns", "star", "john"], view: "pic", hi: 9, short: true }, 4: { songs: ["star", "bridge", "farm", "man"], view: "pic", hi: 12, short: true },
-  5: { songs: ["buns", "mary", "star", "bridge"], view: "fall", hi: 12, names: "all", help: 0 }, 6: { songs: ["star", "farm", "boat", "man"], view: "fall", hi: 12, names: "all", help: 5000 }, 7: { songs: ["boat", "john", "ode", "bridge"], view: "fall", hi: 12, names: "c", help: 6000 },
-  8: { songs: ["mary", "star", "ode", "john"], view: "staff", hi: 12, names: "all", abc: true, help: 7000 }, 9: { songs: ["odeD", "yankee", "man", "boat"], view: "staff", hi: 12, names: "c", help: 8000 }, 10: { songs: ["yankee", "dance", "elise", "odeD"], view: "staff", names: "c", hi: 16, help: 9000 }
+  2: { songs: ["buns", "mary"], view: "pic", hi: 7, short: true }, 3: { songs: ["mary", "buns", "star", "john"], view: "pic", hi: 9, short: true }, 4: { songs: ["star", "bridge", "farm", "man", "jacob", "love"], view: "pic", hi: 12, short: true },
+  5: { songs: ["buns", "mary", "star", "bridge", "love", "jacob"], view: "fall", hi: 12, names: "all", help: 0 }, 6: { songs: ["star", "farm", "boat", "man", "train", "jacob"], view: "fall", hi: 12, names: "all", help: 5000 }, 7: { songs: ["boat", "john", "ode", "bridge", "count", "sunny"], view: "fall", hi: 12, names: "c", help: 6000 },
+  8: { songs: ["mary", "star", "ode", "john", "jacob", "loveG"], view: "staff", hi: 12, names: "all", abc: true, help: 7000 }, 9: { songs: ["odeD", "yankee", "man", "boat", "train", "count"], view: "staff", hi: 12, names: "c", help: 8000 }, 10: { songs: ["yankee", "dance", "elise", "odeD", "beam", "sunny"], view: "staff", names: "c", hi: 16, help: 9000 }
 };
 /* one note on the five lines, with its stem, flag, dot, and sharp or flat */
 function pnNote(x, { s, d, flat }, col) {
   const i = pnDi(s) + (flat ? 1 : 0), y = muY(i), up = i < 6, sx = up ? x + 10 : x - 10, open = d >= 2, acc = pnBlack(s);
   return `${i === 0 ? `<path d="M${x - 19} 100H${x + 19}" stroke="${MU_INK}" stroke-width="3.500" stroke-linecap="round"/>` : ""}${d < 4 ? `<path d="M${sx} ${up ? y - 2 : y + 2}V${up ? y - 52 : y + 52}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>` : ""}
-    ${d < 1 ? `<path d="M${sx} ${up ? y - 52 : y + 52}q4 ${up ? 14 : -14} 14 ${up ? 20 : -20}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round"/>` : ""}<ellipse cx="${x}" cy="${y}" rx="${open ? 11 : 12.5}" ry="${open ? 7.5 : 9}" transform="rotate(-20 ${x} ${y})" fill="${open ? "#fffdf6" : col}" stroke="${col}" stroke-width="${open ? 4.5 : 0}"/>${[1.5, 3].includes(d) ? `<circle cx="${x + 20}" cy="${y - 5}" r="3.500" fill="${col}"/>` : ""}
+    ${d < 1 ? `<path d="M${sx} ${up ? y - 52 : y + 52}q4 ${up ? 14 : -14} 14 ${up ? 20 : -20}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round"/>` : ""}<ellipse cx="${x}" cy="${y}" rx="${open ? 11 : 12.5}" ry="${open ? 7.5 : 9}" transform="rotate(-20 ${x} ${y})" fill="${open ? "#fffdf6" : col}" stroke="${col}" stroke-width="${open ? 4.5 : 0}"/>${d === .25 ? `<path d="M${sx} ${up ? y - 40 : y + 40}q4 ${up ? 14 : -14} 14 ${up ? 20 : -20}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round"/>` : ""}${[.75, 1.5, 3].includes(d) ? `<circle cx="${x + 20}" cy="${y - 5}" r="3.500" fill="${col}"/>` : ""}
     ${acc ? flat ? `<path d="M${x - 27} ${y - 26}V${y + 7}Q${x - 14} ${y - 2} ${x - 17} ${y - 8}Q${x - 21} ${y - 11} ${x - 27} ${y - 4}" fill="none" stroke="${col}" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"/>` : `<path d="M${x - 27} ${y - 13}V${y + 15}M${x - 20} ${y - 15}V${y + 13}M${x - 32} ${y - 3}L${x - 15} ${y - 8}M${x - 32} ${y + 8}L${x - 15} ${y + 3}" stroke="${col}" stroke-width="3.200" stroke-linecap="round"/>` : ""}`;
 }
 function pianoSong(ctx) {
   const L = PN_LEVEL[ctx.age], young = ctx.age < 5;
   function choose() {
-    ctx.pips(0, 0); const g = el("div", "pnsongs");
+    ctx.pips(0, 0); const g = el("div", "pnsongs" + (L.songs.length > 4 ? " six" : ""));
     L.songs.forEach(k => { const [t, pic] = PN_SONGS[k], b = btn("pncard", `<span class="pnpic">${pnPic(pic)}</span><span class="nm">${t}</span>`, () => { sfx.pop(); play(k); }, t); g.append(b); });
     ctx.stage.replaceChildren(...muNo(), g); ctx.prompt("Pick a song to play on the piano!");
   }
@@ -387,3 +402,40 @@ range(2, 10).forEach(age => addTo(age, A("music", pnIcon(pnHandIcon), "Piano Les
 [5, 6, 7].forEach(age => addTo(age, A("music", pnIcon(pnEarIcon), "Piano Echo", pianoEcho, {})));
 [8, 9, 10].forEach((age, i) => addTo(age, A("music", pnIcon(pnEarIcon), "Play by Ear", pianoEcho, {}), A("music", muArt("piano", "chico"), "Chord Builder", chordBuilder, { lv: i + 1 })));
 addTo(10, A("music", pnIcon(g1SciPic("star")), "Big Piano", bigPiano, {}));
+
+/* ================= soft music on the main page and the room pages =================
+   The old songs, one after another, very quietly. It stops when a game opens, and dips while Sprout talks.
+   [tune, how far to move it (half steps), how long one beat lasts] */
+const PN_SOFT = [
+  [PN_SONGS.jacob[2], 0, 640],
+  ["c.75 d.25 e G A.75 B.25 c.75 d.25 e3 e.75 f.25 e d G d c3 c.75 d.25 e G A.75 B.25 c.75 d.25 e3 e d1.5 d.5 e f# g3 g.75 f.25 e2 c d.75 c.25 A2 G E.75 F.25 G c e.75 g.25 f.75 e.25 d3 g.75 f.25 e e f1.5 e.5 e.5 d.5 c.5 A.5 G c.5 d.5 e.5 e1.5 d d c3", -7, 540],
+  ["B2 D E G G G G2 D E G G G E.5 D2.5 D E G G G G G2 G.5 G.5 B B A A G B " + PN_SONGS.train[2], 0, 440],
+  ["c.5 e e.5 e.5 d.5 e.5 c c.5 c c.5 d d.5 d.5 c.5 d.5 e1.5 g f.5 e e.5 e.5 d.5 e.5 c c.5 c c.5 d.5 e.5 f.5 e d.5 c3 e1.5 e.5 d.5 e.5 c1.5 c G.5 d1.5 d.5 c.5 d.5 e1.5 g f.5 e1.5 e.5 d.5 e.5 c1.5 c c.5 d.5 e.5 f.5 e d.5 c3", -5, 600],
+  ["E.5 E.5 E.5 F.5 G.5 G.5 G.5 E.5 F E F2 D.5 E.5 F.5 G.5 B.5 A.5 G.5 F.5 E D C2 " + PN_SONGS.count[2], 0, 560],
+  ["G.5 A.5 B.5 c.5 A.5 c.5 B1.5 g A.5 G f.5 e d.5 e3 G.5 A.5 B.5 c.5 A.5 c.5 B1.5 g A.5 G f.5 e d.5 c2.5 G.5 c1.5 e g.5 g1.5 B1.5 g.5 f.5 d.5 B.5 d.5 f.5 a1.5 g G.5 c1.5 e g.5 g1.5 B1.5 g.5 B.5 d.5 f.5 e.5 d.5 c3", -7, 540]
+];
+const softly = { want: false, out: null, n: Math.floor(Math.random() * PN_SOFT.length), next: 0, dip: 0, loud: .3 };
+const softOk = () => softly.want && store.music && store.sound && !document.hidden && document.body.isConnected;
+/* browsers keep quiet until the first touch, so the music begins then */
+function softStart() {
+  if (softly.out || !softOk() || !(navigator.userActivation ? navigator.userActivation.hasBeenActive : softly.touched)) return;
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
+  const g = softly.out = ac.createGain(); g.gain.value = 0; g.connect(ac.destination);
+  const [text, up, beat] = PN_SOFT[softly.n], T = pnTune(text); let i = 0;
+  softly.dip = setInterval(() => { if (!softOk()) return softStop(); g.gain.setTargetAtTime(talking() ? softly.loud * .3 : softly.loud, ac.currentTime, .25); }, 150);
+  const step = () => {
+    if (softly.out !== g) return;
+    if (i >= T.length) { softly.n = (softly.n + 1) % PN_SOFT.length; softStop(); softly.next = setTimeout(softStart, 1800); return; }
+    const n = T[i++]; if (ac.state === "running") muPiano(ac, g, muHz(n.s + up), ac.currentTime + .03, .55);
+    softly.next = setTimeout(step, n.d * beat);
+  };
+  softly.next = setTimeout(step, 500);
+}
+function softStop() {
+  const g = softly.out; clearTimeout(softly.next); clearInterval(softly.dip); softly.out = null; if (!g) return;
+  g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .12); setTimeout(() => g.disconnect(), 900);
+}
+/* each new page says whether it is one of the quiet-music pages */
+function softPage(node) { softly.want = node.matches(".hm, .bk, .tw, .tr"); if (softly.want) softStart(); else softStop(); }
+["pointerup", "keyup", "click"].forEach(t => addEventListener(t, () => { softly.touched = true; if (softly.want) softStart(); }));
+document.addEventListener("visibilitychange", () => document.hidden ? softStop() : softStart());

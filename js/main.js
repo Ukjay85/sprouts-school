@@ -327,7 +327,7 @@ function parents() {
   const s1 = el("div", "", "<h2>Child's first name</h2><p>Used on the writing pad. It is saved only on this device.</p>"); s1.append(nm);
   const s2 = el("div", "", "<h2>Sound</h2>"), row = el("div", "row"); row.style.justifyContent = "flex-start";
   s2.firstChild.textContent = "Settings";
-  [["voice", "Talking voice"], ["sound", "Sound effects"], ["stickersOn", "Stickers and stars"]].forEach(([k, t]) => { const x = btn("pill", "", () => { store[k] = !store[k]; save(); show(); }); const show = () => { x.textContent = `${t}: ${store[k] ? "on" : "off"}`; }; show(); row.append(x); });
+  [["voice", "Talking voice"], ["sound", "Sound effects"], ["music", "Main page music"], ["stickersOn", "Stickers and stars"]].forEach(([k, t]) => { const x = btn("pill", "", () => { store[k] = !store[k]; save(); show(); }); const show = () => { x.textContent = `${t}: ${store[k] ? "on" : "off"}`; }; show(); row.append(x); });
   s2.append(row);
   /* how long a child plays before the break reminder: 10, 20 or 30 minutes */
   const brow = el("div", "row breakrow"); brow.style.justifyContent = "flex-start";
