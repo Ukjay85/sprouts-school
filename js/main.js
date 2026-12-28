@@ -246,7 +246,7 @@ function stickers() {
   STICKERS.forEach(s => b.append(el("div", store.stickers.includes(s) ? "" : "miss", s)));
   r.append(topbar("My Sticker Book", home, el("span", "starcount", `⭐ ${store.stars}`)), b);
   screen(r, "#7a52c7");
-  say(store.stickers.length ? `You have ${store.stickers.length} stickers!` : "Finish an activity to get your first sticker!");
+  say(store.stickers.length ? `You have ${store.stickers.length} sticker${store.stickers.length === 1 ? "" : "s"}!` : "Finish an activity to get your first sticker!");
 }
 
 /* A small sum keeps little ones out of the settings. */
