@@ -206,22 +206,39 @@ const PN_LESSON = {
 };
 /* a right hand, the way a child sees their own: thumb on the left, each fingertip in line with its key */
 function pnHand(W, H, on) {
-  const k = W / 5, f = Math.min(k * .6, H * .235), cx = W * .585, F = n => n.toFixed(1);
-  /* a finger: wide at the bottom, a little fuller at the knuckle, round at the tip */
-  const finger = (bx, by, tx, ty, w) => {
-    const L = Math.hypot(tx - bx, ty - by), ux = (tx - bx) / L, uy = (ty - by) / L, at = (d, o) => `${F(bx + ux * d - uy * o)} ${F(by + uy * d + ux * o)}`, h = w / 2, t = h * .82;
-    return { d: `M${at(0, -h * 1.06)}C${at(L * .22, -h)} ${at(L * .34, -h * .94)} ${at(L * .5, -h)}C${at(L * .64, -h * 1.02)} ${at(L * .76, -t)} ${at(L - t, -t)}C${at(L + t * .34, -t)} ${at(L + t * .34, t)} ${at(L - t, t)}C${at(L * .76, t)} ${at(L * .64, h * 1.02)} ${at(L * .5, h)}C${at(L * .34, h * .94)} ${at(L * .22, h)} ${at(0, h * 1.06)}Z`, at, L, h, t, r: Math.atan2(uy, ux) * 180 / Math.PI + 90 };
+  if (H < 270) { W *= 270 / H; H = 270; }                                            /* drawn big and shrunk, so the lines stay fine on a small screen */
+  /* a hand keeps its shape: it only spreads as wide as its height allows */
+  const k = Math.min(W / 5, H * .335), X = i => W / 2 + (i - 2) * k, f = Math.min(k * .56, H * .172), cx = X(2) + k * .22, base = H * .55, F = n => n.toFixed(1);
+  /* a finger or thumb: points down its middle, each with half its width there; the outline is a smooth line around them, round at the tip */
+  const limb = (pts, up = 0) => {
+    const dir = i => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
+    const side = (i, o, on = 0) => { const [ux, uy] = dir(i), [x, y, w] = pts[i]; return [x - uy * o * w + ux * on * w, y + ux * o * w + uy * on * w]; }, z = pts.length - 1;
+    const line = [...pts.map((_, i) => side(i, -1)), side(z, -.72, .7), side(z, 0, 1), side(z, .72, .7), ...pts.map((_, i) => side(z - i, 1))];
+    const curve = q => q.slice(1).reduce((d, p, i) => { const a = q[i - 1] || q[i], b = q[i], c = p, e = q[i + 2] || p; return d + `C${F(b[0] + (c[0] - a[0]) / 6)} ${F(b[1] + (c[1] - a[1]) / 6)} ${F(c[0] - (e[0] - b[0]) / 6)} ${F(c[1] - (e[1] - b[1]) / 6)} ${F(c[0])} ${F(c[1])}`; }, `M${F(q[0][0])} ${F(q[0][1])}`);
+    const [ux, uy] = dir(z); return { d: curve(line) + "Z", side, curve, z, tip: pts[z], w: pts[z][2], r: Math.atan2(uy, ux) * 180 / Math.PI + 90, pts };
   };
-  const top = [0, .15, .055, .13, .33], base = H * .74, fs = [finger(cx - f * 1.35, H * 1.02, k * .5, H * .5, f * 1.12), ...[1, 2, 3, 4].map(i => finger(cx + (i - 2.5) * f * 1.02, base, (i + .5) * k, H * top[i], f * (i === 4 ? .86 : 1)))];
-  const palm = `M${F(cx - f * 2.06)} ${F(base)}Q${F(cx - f)} ${F(base - f * .5)} ${F(cx)} ${F(base - f * .36)}Q${F(cx + f * 1.4)} ${F(base - f * .5)} ${F(cx + f * 1.98)} ${F(base + f * .1)}Q${F(cx + f * 2.25)} ${F(H * .95)} ${F(cx + f * 1.75)} ${H + 40}H${F(cx - f * 1.5)}Q${F(cx - f * 2.2)} ${F(H * .98)} ${F(cx - f * 2.06)} ${F(base)}Z`, all = palm + fs.map(x => x.d).join("");
-  const part = (x, i) => { const a = on === i, [nx, ny] = x.at(x.L - x.t * .42, 0).split(" "), [mx, my] = x.at(x.L * (i ? .56 : .6), 0).split(" "), r = x.h * .74;
-    return `<g class="pnf${a ? " on" : ""}"><path d="${x.d}" fill="${a ? "url(#pnlit)" : "url(#pnskin)"}"/><path d="M${x.at(x.L * .3, x.h * .66)}Q${x.at(x.L * .6, x.h * .84)} ${x.at(x.L - x.t * 1.1, x.t * .62)}" fill="none" stroke="#b9713f" stroke-width="${F(x.h * .2)}" stroke-linecap="round" opacity=".42"/><path d="M${x.at(x.L * .34, -x.h * .56)}Q${x.at(x.L * .6, -x.h * .7)} ${x.at(x.L * .8, -x.t * .52)}" fill="none" stroke="#fff" stroke-width="${F(x.h * .16)}" stroke-linecap="round" opacity=".4"/>
-      <path d="M${x.at(x.L * .8 - x.t * .3, -x.t * .4)}Q${x.at(x.L * .8 - x.t * .16, 0)} ${x.at(x.L * .8 - x.t * .3, x.t * .4)}" fill="none" stroke="#a8683a" stroke-width="2.500" stroke-linecap="round"/>
-      <g transform="translate(${nx} ${ny}) rotate(${F(x.r)})"><rect x="${F(-x.t * .5)}" y="${F(-x.t * .62)}" width="${F(x.t)}" height="${F(x.t * 1.12)}" rx="${F(x.t * .46)}" fill="#ffd9cc" stroke="#a8683a" stroke-width="2.200"/><path d="M${F(-x.t * .24)} ${F(-x.t * .3)}V${F(x.t * .14)}" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
-      <circle cx="${mx}" cy="${my}" r="${F(r)}" fill="${a ? "#ffd21f" : "#fffaf0"}" stroke="${MU_INK}" stroke-width="3.500"/><text x="${mx}" y="${F(+my + r * .42)}" text-anchor="middle" style="font-size:${F(r * 1.25)}px">${i + 1}</text></g>`; };
-  return `<svg class="pnhand" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="pnskin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c08f"/><stop offset="1" stop-color="#d9955f"/></linearGradient><linearGradient id="pnlit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0b0"/><stop offset="1" stop-color="#f3b374"/></linearGradient></defs>
-    <path d="${all}" fill="${MU_INK}" stroke="${MU_INK}" stroke-width="10" stroke-linejoin="round"/>${fs.map(part).join("")}<path d="${palm}" fill="url(#pnskin)"/>
-    <g fill="none" stroke="#a8683a" stroke-width="3" stroke-linecap="round" opacity=".7">${[1, 2, 3, 4].map(i => { const x = cx + (i - 2.5) * f * 1.02; return `<path d="M${F(x - f * .2)} ${F(base + f * .26)}Q${F(x)} ${F(base + f * .12)} ${F(x + f * .2)} ${F(base + f * .26)}"/>`; }).join("")}${[1, 2, 3].map(i => { const x = cx + (i - 2) * f * 1.02; return `<path d="M${F(x)} ${F(base - f * .3)}V${F(base - f * .02)}"/>`; }).join("")}</g></svg>`;
+  const top = [0, .115, .035, .1, .25], finger = i => {
+    const h = f * (i === 4 ? .42 : .49), bx = cx + (i - 2.5) * f * 1.03, by = base + f * .3 + (i === 4 ? f * .22 : 0), tx = bx + (X(i) - bx) * .8, ty = H * top[i] + h, at = (d, w) => [bx + (tx - bx) * d, by + (ty - by) * d, h * w];
+    return limb([at(0, 1.02), at(.25, .97), at(.5, 1.01), at(.76, .92), at(1, .84)]);
+  };
+  /* the thumb leaves the side of the palm low down, goes out, then bends up at its one joint */
+  const e = cx - f * 2.06, tx = Math.max(e - f * 2.5, Math.min(X(0) + k * .1, e - f * 1.55)), gap = e - tx, thumb = limb([[cx - f * .75, H + f * .9, f * 1.25], [e + f * .35, base + f * 2.25, f * .86], [e - gap * .42, base + f * 1.42, f * .6], [e - gap * .74, base + f * .82, f * .63], [tx, base + f * .02, f * .5]]);
+  const fs = [thumb, ...[1, 2, 3, 4].map(finger)];
+  const palm = `M${F(e)} ${F(base + f * .35)}Q${F(cx - f * 1.5)} ${F(base - f * .1)} ${F(cx - f)} ${F(base + f * .12)}Q${F(cx + f * .5)} ${F(base - f * .1)} ${F(cx + f * 1.3)} ${F(base + f * .2)}Q${F(cx + f * 1.95)} ${F(base + f * .3)} ${F(cx + f * 2.02)} ${F(base + f * .75)}Q${F(cx + f * 2.12)} ${F(base + f * 2)} ${F(cx + f * 1.6)} ${F(H + 40)}H${F(cx - f * 1.7)}L${F(e + f * .05)} ${F(base + f * 1.9)}Q${F(e - f * .12)} ${F(base + f * 1.1)} ${F(e)} ${F(base + f * .35)}Z`;
+  /* the soft skin between the thumb and the first finger */
+  const web = `M${F(e + f * .5)} ${F(base + f * .5)}L${F(e + f * .02)} ${F(base + f * .7)}Q${F(e - f * .08)} ${F(base + f * 1.12)} ${F(e - gap * .3)} ${F(base + f * 1.02)}L${F(e - gap * .1)} ${F(base + f * 2.1)}L${F(e + f)} ${F(base + f * 2)}Z`;
+  const all = [palm, web, ...fs.map(x => x.d)];
+  const nail = (x, i) => { const w = x.w; return `<g transform="translate(${F(x.tip[0])} ${F(x.tip[1])}) rotate(${F(x.r)})${i ? "" : ` translate(${F(-w * .2)} 0)`}"><rect x="${F(-w * (i ? .56 : .5))}" y="${F(-w * .74)}" width="${F(w * (i ? 1.12 : .95))}" height="${F(w * 1.3)}" rx="${F(w * .48)}" fill="#ffd9cc" stroke="#a8683a" stroke-width="2.200"/><path d="M${F(-w * .26)} ${F(-w * .36)}V${F(w * .16)}" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`; };
+  const part = (x, i) => { const a = on === i, joint = i ? 3 : 3, p = q => q.map(F).join(" "), m = i ? x.pts[2] : [(x.pts[2][0] * .75 + x.pts[3][0] * .25), (x.pts[2][1] * .75 + x.pts[3][1] * .25)], r = f * (i === 4 ? .34 : .38);
+    const fold = (o, on) => `M${p(x.side(joint, -o, on))}Q${p(x.side(joint, 0, on + .16))} ${p(x.side(joint, o, on))}`;
+    return `<g class="pnf${a ? " on" : ""}"><path d="${x.d}" fill="url(#pnskin)"/>${a ? `<path class="pnlt" d="${x.d}" fill="url(#pnlit${i})"/>` : ""}
+      <path d="${x.curve([1, 2, 3, 4].slice(i ? 0 : 1).map(j => x.side(j, .7)))}" fill="none" stroke="#b9713f" stroke-width="${F(f * .1)}" stroke-linecap="round" opacity=".4"/><path d="${x.curve([1, 2, 3].slice(i ? 0 : 1).map(j => x.side(j, -.64)))}" fill="none" stroke="#fff" stroke-width="${F(f * .08)}" stroke-linecap="round" opacity=".4"/>
+      <path d="${fold(.42, .1)}${fold(.3, -.14)}" fill="none" stroke="#a8683a" stroke-width="2.400" stroke-linecap="round"/>${nail(x, i)}
+      <g class="pnnum"><circle cx="${F(m[0])}" cy="${F(m[1])}" r="${F(r)}" fill="${a ? "#ffd21f" : "#fffaf0"}" stroke="${MU_INK}" stroke-width="3.200"/><text x="${F(m[0])}" y="${F(m[1] + r * .42)}" text-anchor="middle" style="font-size:${F(r * 1.25)}px">${i + 1}</text></g></g>`; };
+  const lit = on >= 0 ? (x => `<linearGradient id="pnlit${on}" gradientUnits="userSpaceOnUse" x1="${F(x.tip[0])}" y1="${F(x.tip[1])}" x2="${F(x.pts[on ? 0 : 1][0])}" y2="${F(x.pts[on ? 0 : 1][1])}"><stop offset="0" stop-color="#ffe9b8"/><stop offset=".55" stop-color="#ffdca0" stop-opacity=".85"/><stop offset="1" stop-color="#ffdca0" stop-opacity="0"/></linearGradient>`)(fs[on]) : "";
+  return `<svg class="pnhand" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="pnskin" gradientUnits="userSpaceOnUse" x1="${F(cx - f * 3)}" y1="0" x2="${F(cx + f * 2)}" y2="${H}"><stop offset="0" stop-color="#f5c596"/><stop offset="1" stop-color="#dc9a64"/></linearGradient>${lit}</defs>
+    <g fill="${MU_INK}" stroke="${MU_INK}" stroke-width="9" stroke-linejoin="round">${all.map(d => `<path d="${d}"/>`).join("")}</g>${fs.slice(1).map((x, i) => part(x, i + 1)).join("")}<path d="${palm}" fill="url(#pnskin)"/><path d="${web}" fill="url(#pnskin)"/>${part(thumb, 0)}
+    <g fill="none" stroke="#a8683a" stroke-width="2.800" stroke-linecap="round" opacity=".65">${[1, 2, 3, 4].map(i => { const x = cx + (i - 2.5) * f * 1.02, y = base + f * (i === 4 ? .72 : i === 2 ? .46 : .54); return `<path d="M${F(x - f * .2)} ${F(y)}Q${F(x)} ${F(y - f * .15)} ${F(x + f * .2)} ${F(y)}"/>`; }).join("")}<path d="M${F(e + f * .3)} ${F(base + f * 1.5)}Q${F(e + f * .75)} ${F(base + f * 2)} ${F(e + f * .8)} ${F(base + f * 2.7)}" opacity=".7"/></g></svg>`;
 }
 function pianoLesson(ctx) {
   const L = PN_LESSON[ctx.age], young = ctx.age < 5, n = L.steps.length; let r = 0, at = 0, got = [], miss = 0, bad = 0, busy = false, idle = 0, lit = false, step;
@@ -256,6 +273,8 @@ function pianoLesson(ctx) {
     ctx.later(() => { sfx.good(); burst(P.panel); r++; ctx.later(start, 1300); }, chord ? 2000 : 750);
   }
   ctx.stage.replaceChildren(...muNo(), P.box); start();
+  /* the hand is drawn to fit its panel, also when the screen is turned */
+  if (L.hand && window.ResizeObserver) { const ro = new ResizeObserver(() => { if (step && r < n) panel(); }); ro.observe(P.panel); ctx.onExit(() => ro.disconnect()); }
 }
 
 /* ================= Piano Echo (5–6), Play by Ear (7–8) ================= */
