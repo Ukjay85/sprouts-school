@@ -42,17 +42,17 @@ function muSing(C, out, f, t, len, vol, { wave, bright, rise, wob, slope = 0 }) 
    the overtones sit slightly sharp, the bright ones die first, and the note fades fast and then slowly.
    One note is worked out for every three keys; the keys between play it a touch faster or slower. */
 const MU_PR = 32000, muStrings = new Map();
-function muString(f) {
+function* muStringBits(f) {
   const N = Math.round(MU_PR * Math.min(4.2, Math.max(1.8, 3.6 * Math.pow(262 / f, .4)))), d = new Float32Array(N), oct = Math.log2(f / 261.63);
   const B = .00038 * Math.pow(2, oct * 1.25), felt = 1500 + 620 * Math.pow(2, oct * .55), slow = 1.5 * Math.pow(2, -oct * .62);
   for (let n = 1; n <= 40; n++) {
     const fn = n * f * Math.sqrt(1 + B * n * n); if (fn > 11000) break;
     const amp = Math.abs(Math.sin(n * Math.PI * .122)) / Math.pow(n, .95) * Math.exp(-fn / felt) + .0006, tau = slow / (1 + .16 * n + Math.pow(fn / 3600, 2));
     /* [how strong, how long, how far out of tune] for the quick part and the long singing part */
-    [[.72, tau * .3, -.00022], [.34, tau * 1.25, .0003]].forEach(([a, T, cents]) => {
+    for (const [a, T, cents] of [[.72, tau * .3, -.00022], [.34, tau * 1.25, .0003]]) {
       const w = 2 * Math.PI * fn * (1 + cents) / MU_PR, r = Math.exp(-1 / (T * MU_PR)), c = 2 * r * Math.cos(w), r2 = r * r, end = Math.min(N, Math.ceil(T * MU_PR * 8));
-      let y1 = 0, y2 = -amp * a * Math.sin(w) / r; for (let i = 0; i < end; i++) { d[i] += y1; const y = c * y1 - r2 * y2; y2 = y1; y1 = y; }
-    });
+      yield; let y1 = 0, y2 = -amp * a * Math.sin(w) / r; for (let i = 0; i < end; i++) { d[i] += y1; const y = c * y1 - r2 * y2; y2 = y1; y1 = y; }
+    }
   }
   let top = 0; for (let i = 0; i < N; i++) top = Math.max(top, Math.abs(d[i]));
   let lo = 0, lo2 = 0; const knock = .16 + .05 * Math.max(0, oct), out = N - MU_PR * .3;
@@ -63,8 +63,19 @@ function muString(f) {
   }
   return d;
 }
+const muString = f => { const g = muStringBits(f); let x; do x = g.next(); while (!x.done); return x.value; };
 const muAnchor = f => 3 * Math.round(4 * Math.log2(f / 261.63));
 function muNoteBuf(C, a) { let b = muStrings.get(a); if (!b) { const d = muString(muHz(a)); b = C.createBuffer(1, d.length, MU_PR); b.copyToChannel(d, 0); muStrings.set(a, b); } return b; }
+/* the same, a few thousandths of a second at a time, so a slow tablet never stops to think */
+function muReady(list, then, live = () => true) {
+  const q = [...new Set(list)].filter(a => !muStrings.has(a)); let g = null;
+  (function go() {
+    if (!live()) return; if (!q.length) return then && then();
+    const t0 = performance.now(); g = g || muStringBits(muHz(q[0]));
+    do { const x = g.next(); if (x.done) { const a = q.shift(), b = ac.createBuffer(1, x.value.length, MU_PR); b.copyToChannel(x.value, 0); if (!muStrings.has(a)) muStrings.set(a, b); g = null; break; } } while (performance.now() - t0 < 6);
+    setTimeout(go, 12);
+  })();
+}
 /* the wooden case and the room around it */
 const muRooms = new WeakMap();
 function muRoom(C, out) {
@@ -89,7 +100,7 @@ function muPiano(C, out, f, t, v) {
 /* get the notes ready a little at a time, so the first press is never late */
 function muWarm(lo, hi) {
   const q = []; for (let a = 3 * Math.round(lo / 3); a <= hi + 1; a += 3) if (!muStrings.has(a)) q.push(a);
-  const go = () => { if (!q.length) return; muOut(); muNoteBuf(ac, q.shift()); setTimeout(go, 40); }; if (store.sound) setTimeout(go, 60);
+  if (store.sound) setTimeout(() => { muOut(); muReady(q); }, 60);
 }
 /* sound(audio, where it goes, instrument, pitch, when, loudness, how long) */
 function muSound(C, out, k, f, t, v = 1, len = .6) {

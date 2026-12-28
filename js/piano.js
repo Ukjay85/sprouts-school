@@ -444,7 +444,8 @@ function softStart() {
     if (ac.state === "running") softNote(ac, g, muHz(n.s + up), when, len);
     when += len; softly.next = setTimeout(step, Math.max(20, (when - ac.currentTime) * 1000 - 120));
   };
-  softly.next = setTimeout(step, 500);
+  /* get this song's notes ready first, without holding up the page */
+  muReady(T.map(n => muAnchor(muHz(n.s + up))), () => { softly.next = setTimeout(step, 400); }, () => softly.out === g);
 }
 function softStop() {
   const g = softly.out; clearTimeout(softly.next); clearInterval(softly.dip); softly.out = null; if (!g) return;

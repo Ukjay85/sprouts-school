@@ -58,7 +58,7 @@ if ("speechSynthesis" in window) { chooseVoice(); speechSynthesis.addEventListen
 /* The recorded voice. Lines are recorded ahead of time (voice/record.py) and bundled
    into a few files under assets/voice. A line with no recording is read by the
    device's own voice instead, and noted so it can be recorded next time. */
-let VOX = null, voxAudio = null, voxRun = 0;
+let VOX = null, voxAudio = null, voxStop = null, voxRun = 0;
 const voxPacks = {}, voxMissed = new Set();
 /* The list of recordings. Its address carries the app's version, so a new game never meets an old list. */
 const VOX_V = (/[?&]v=(\w+)/.exec((document.currentScript || {}).src || "") || [])[1] || "";
@@ -97,12 +97,13 @@ function voxParts(text) {
   return null;
 }
 /* is Sprout in the middle of a line? (never trust it for longer than a long line lasts) */
-let talkFrom = 0;
+let talkFrom = 0, devTalk = false;
 const talking = () => talkFrom > 0 && Date.now() - talkFrom < 20000;
 function hush() {
   voxRun++; talkFrom = 0;
-  if (voxAudio) { voxAudio.pause(); voxAudio = null; }
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  if (voxStop) voxStop();
+  /* only bother the tablet's own voice if it was the one talking */
+  if (devTalk) { devTalk = false; speechSynthesis.cancel(); }
 }
 function deviceSay(text) {
   if (!("speechSynthesis" in window)) return;
@@ -110,7 +111,7 @@ function deviceSay(text) {
   if (voice) u.voice = voice;
   u.rate = .85; u.pitch = 1.12;
   const run = voxRun; u.onend = u.onerror = () => { if (run === voxRun) talkFrom = 0; };
-  speechSynthesis.speak(u);
+  devTalk = true; speechSynthesis.speak(u);
 }
 function say(text) {
   if (!store.voice || !text) return;
@@ -130,8 +131,14 @@ function say(text) {
         const buf = await voxPack(n);
         if (run !== voxRun) return;
         const url = URL.createObjectURL(new Blob([buf.slice(off, off + len)], { type: "audio/mpeg" }));
-        await new Promise((ok, bad) => { const a = voxAudio = new Audio(url); a.onended = ok; a.onerror = bad; a.play().catch(bad); });
-        URL.revokeObjectURL(url);
+        /* One player for the whole app, emptied after every line, even one that was cut short.
+           A tablet has only a few players; leaving old ones behind can lock up its sound and freeze it. */
+        const a = voxAudio = voxAudio || new Audio();
+        await new Promise((ok, bad) => {
+          const free = then => x => { if (voxStop !== stop) return; voxStop = null; a.onended = a.onerror = null; a.pause(); a.removeAttribute("src"); a.load(); URL.revokeObjectURL(url); then(x); };
+          const stop = () => free(ok)();
+          voxStop = stop; a.onended = free(ok); a.onerror = free(bad); a.src = url; a.play().catch(free(bad));
+        });
         if (run !== voxRun) return;
       }
       talkFrom = 0;
@@ -246,7 +253,7 @@ function screen(node, room, young) {
   document.querySelectorAll(".veil, .party").forEach(v => v.remove());
   document.documentElement.style.setProperty("--room", room || "#2d9cdb");
   app.replaceChildren(node);
-  if (typeof softPage === "function") softPage(node);
+  try { softPage(node); } catch (e) { /* the music must never stop a page from opening */ }
   scrollTo(0, 0);
 }
 function topbar(title, back, ...extra) {
