@@ -434,10 +434,10 @@ function pizza(ctx, cfg) {
       phase = 2; shelf.classList.remove("wait");
       ctx.prompt(cfg.free ? "Pick your toppings. Then turn the oven on." : cfg.count ? "Put on the toppings from the card. Count them out!" : "Put on the toppings from the card.");
     }
-    svg.onpointerdown = ev => { if (phase < 2) { down = true; svg.setPointerCapture(ev.pointerId); rub(ev); } else if (phase === 4) slideIn(); else if (phase === 6) tapOven(); else if (phase === 7) { cutFrom = spot(ev); svg.setPointerCapture(ev.pointerId); roll(ev); } };
-    svg.onpointermove = ev => { rub(ev); roll(ev); }; svg.onpointerup = svg.onpointercancel = () => { down = false; cutFrom = null; };
+    svg.onpointerdown = ev => { if (phase < 2) { down = true; svg.setPointerCapture(ev.pointerId); rub(ev); } else if (phase === 4) slideIn(); else if (phase === 6) tapOven(); else if (phase === 7 && glide) { svg.setPointerCapture(ev.pointerId); glide.down(ev); } else if (phase === 7) { cutFrom = spot(ev); svg.setPointerCapture(ev.pointerId); roll(ev); } };
+    svg.onpointermove = ev => { rub(ev); if (glide) glide.move(ev); else roll(ev); }; svg.onpointerup = svg.onpointercancel = ev => { down = false; cutFrom = null; if (glide) glide.up(ev); };
     /* the last step: roll the pizza wheel across to cut the slices */
-    let cutFrom = null, wheel = null, guides = [], slices = 4;
+    let cutFrom = null, wheel = null, guides = [], slices = 4, glide = null;
     const spot = ev => { const b = svg.getBoundingClientRect(); return [(ev.clientX - b.left) / b.width * 100 - 50, (ev.clientY - b.top) / b.height * 100 - 50]; };
     const ends = a => { const q = a * Math.PI / 180, x = 41 * Math.cos(q), y = 41 * Math.sin(q); return `x1="${(-x).toFixed(1)}" y1="${(-y).toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"`; };
     function startCut() {
@@ -447,12 +447,62 @@ function pizza(ctx, cfg) {
       wheel = add(svg, `<g class="pzwheel"><rect x="-3" y="5" width="6" height="17" rx="3" fill="#c9793a" stroke="#2b2350" stroke-width="1.4"/><rect x="-2" y="1" width="4" height="7" fill="#9aa3b5" stroke="#2b2350" stroke-width="1.2"/><circle r="7" fill="#e3e8f2" stroke="#2b2350" stroke-width="1.6"/><circle r="4.6" fill="none" stroke="#b6bfd0" stroke-width="1"/><circle r="1.6" fill="#2b2350"/></g>`);
       wheel.setAttribute("transform", "translate(0 -41) rotate(180)"); wheel.style.pointerEvents = "none";
       const words = { 2: "two", 4: "four", 8: "eight" };
+      if (ctx.age <= 4) glide = easyCut();
       ctx.prompt(ctx.age <= 4 ? "Now cut the pizza. Roll the wheel across it." : `Now cut it into ${words[slices]} slices. Roll the wheel along the ${nc > 1 ? "lines" : "line"}.`);
+    }
+    /* For little hands the wheel rides along the dotted line by itself. Any rubbing moves it forward,
+       it glides instead of jumping, wobbles do not turn it, and letting go never loses the cut so far. */
+    function easyCut() {
+      const R = 41, fingers = new Map(); let i = 0, dir = 1, at = 0, goal = 0, hop = 0, from = [0, -R, 180], last = 0;
+      const line = () => { const q = guides[i].a * Math.PI / 180; return [Math.cos(q) * dir, Math.sin(q) * dir]; };
+      const spotAt = t => { const [x, y] = line(); return [x * R * (2 * t - 1), y * R * (2 * t - 1), Math.atan2(y, x) * 180 / Math.PI + 90]; };
+      let now = spotAt(0);
+      const push = d => { goal = Math.min(1, goal + d); if (goal > .84) goal = 1; };
+      const begin = () => { from = now; hop = 0; at = goal = 0; guides.forEach((g, j) => g.n.classList.toggle("pznow", j === i)); };
+      const cutTo = t => { const [x, y] = line(), a = `x1="${(-x * R).toFixed(1)}" y1="${(-y * R).toFixed(1)}" x2="${(x * R * (2 * t - 1)).toFixed(1)}" y2="${(y * R * (2 * t - 1)).toFixed(1)}" stroke-linecap="round"`; guides[i].mark.innerHTML = t > .01 ? `<line ${a} stroke="#5a3414" stroke-width="3.2"/><line ${a} stroke="#f6e3b8" stroke-width="1.3"/>` : ""; };
+      guides.forEach(g => { g.mark = add(g.n.parentNode, ""); });
+      begin();
+      requestAnimationFrame(function step(ms) {
+        if (!ctx.alive() || phase !== 7) return;
+        const dt = Math.min(50, last ? ms - last : 16); last = ms;
+        hop = Math.min(1, hop + dt / 420);
+        if (hop === 1) at += (goal - at) * (1 - Math.exp(-dt / 90));
+        const to = spotAt(at), e = hop * hop * (3 - 2 * hop), turn = ((to[2] - from[2]) % 360 + 540) % 360 - 180;
+        now = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e, from[2] + turn * e];
+        wheel.setAttribute("transform", `translate(${now[0].toFixed(2)} ${now[1].toFixed(2)}) rotate(${now[2].toFixed(1)}) scale(1.35)`);
+        cutTo(at);
+        if (at > .992) {
+          cutTo(1); guides[i].cut = true; guides[i].n.innerHTML = ""; sfx.pop();
+          if (i === guides.length - 1) return allCut();
+          i++; dir = 1; begin();
+        }
+        requestAnimationFrame(step);
+      });
+      return {
+        down(ev) {
+          const p = spot(ev), [x, y] = line(); fingers.set(ev.pointerId, p);
+          /* start from whichever end the finger is nearer to */
+          if (goal === 0 && p[0] * x + p[1] * y > 12) { dir = -dir; from = now; hop = 0; }
+          /* a plain tap rolls it a little way too */
+          push(.13);
+        },
+        move(ev) {
+          const was = fingers.get(ev.pointerId); if (!was) return;
+          const p = spot(ev), [x, y] = line(), dx = p[0] - was[0], dy = p[1] - was[1], along = Math.abs(dx * x + dy * y), side = Math.abs(dy * x - dx * y);
+          fingers.set(ev.pointerId, p);
+          if (hop < 1) return;
+          const ahead = ((p[0] * x + p[1] * y) / R + 1) / 2 - goal;
+          push((along * (ahead > .06 ? 1.7 : 1) + side * .4) / (2 * R));
+        },
+        up(ev) { fingers.delete(ev.pointerId); }
+      };
     }
     function roll(ev) {
       if (phase !== 7 || !cutFrom || !wheel) return;
       const p = spot(ev), dx = p[0] - cutFrom[0], dy = p[1] - cutFrom[1], ang = Math.atan2(dy, dx) * 180 / Math.PI;
-      wheel.setAttribute("transform", `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${(ang + 90).toFixed(0)})`);
+      /* the first tiny wobble of a finger does not turn the wheel */
+      const far = Math.hypot(dx, dy) > 7; if (far) wheel.turn = ang + 90;
+      wheel.setAttribute("transform", `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${(wheel.turn ?? 180).toFixed(0)})`);
       if (Math.hypot(dx, dy) < 42) return;
       const off = g => { const d = Math.abs(((ang - g.a) % 180 + 180) % 180); return Math.min(d, 180 - d); };
       const g = guides.filter(g => !g.cut).sort((a, b) => off(a) - off(b))[0];
@@ -460,7 +510,9 @@ function pizza(ctx, cfg) {
       if (!g || (ctx.age > 4 && off(g) > 30)) return;
       g.cut = true; sfx.pop();
       g.n.innerHTML = `<line ${ends(g.a)} stroke="#5a3414" stroke-width="3.2" stroke-linecap="round"/><line ${ends(g.a)} stroke="#f6e3b8" stroke-width="1.3" stroke-linecap="round"/>`;
-      if (guides.some(g => !g.cut)) return;
+      if (!guides.some(g => !g.cut)) allCut();
+    }
+    function allCut() {
       phase = 8; sfx.good(); wheel.remove();
       const frac = { 2: "Two slices! Each one is one half.", 4: "Four slices! Each one is one quarter.", 8: "Eight slices! Each one is one eighth." };
       if (ctx.age <= 4) say(cfg.free ? "Yum! Your own pizza!" : `Yum! ${listOf(need.map(k => TOPS[k][0]))} pizza!`); else ctx.prompt(frac[slices]);
