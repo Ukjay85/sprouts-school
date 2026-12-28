@@ -3073,3 +3073,5 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
 @media (orientation: landscape) and (max-height: 520px) { .handy .pnpanel { height: calc((100vh - 200px) * .55); min-height: 0; } .handy .pnkeys { height: calc((100vh - 200px) * .4); } }
 @media (orientation: landscape) and (max-height: 520px) { .pnsun { display: none; } .handy.pn { width: min(97%, 88vh); } .pn.zoo { margin-top: 0; } }
 .pnsun { position: absolute; right: 2.5%; top: 5%; height: 40%; max-height: 92px; aspect-ratio: 1; }
+/* games are for touching and sliding, not for highlighting */
+.play { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .play input, .play textarea { user-select: text; -webkit-user-select: text; } .play img { -webkit-user-drag: none; }

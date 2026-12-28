@@ -332,3 +332,7 @@ function playActivity(act, ageInfo, back) {
   };
   act.run(ctx);
 }
+
+/* On a computer the mouse can grab a picture or some highlighted words and drag those instead of the game piece.
+   Nothing in the app uses that kind of dragging, so it is switched off everywhere. */
+document.addEventListener("dragstart", e => e.preventDefault());
