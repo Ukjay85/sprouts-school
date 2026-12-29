@@ -51,14 +51,25 @@ function ftCards(P, at, goal) {
   while (ok.size < P.cards && spare.length) ok.add(spare.pop());
   return shuffle([...ok]);
 }
+/* the fire station the truck starts from. The door is drawn on its own, because it closes in front of the truck. */
+const FT_HOME = 1250;
+const ftStation = () => `<g transform="translate(${-FT_HOME} 0)">${ftTree(-250, .9)}${ftTree(-130, 1.1, "#3f9d58")}${ftTree(-46, .75, "#6cc05f")}
+  <rect x="222" y="196" width="66" height="352" fill="#c93a35" ${ftS(5)}/><path d="M214 196L255 150L296 196Z" fill="#2459ac" ${ftS(5)}/><rect x="236" y="214" width="38" height="42" rx="19" fill="#fff3c4" ${ftS()}/><path d="M246 242Q246 226 255 226T264 242L268 246H242Z" fill="#ffcb2b" ${ftS(3)}/>
+  <rect x="2" y="282" width="300" height="266" fill="#e0504a" ${ftS(5)}/><g stroke="#b83732" stroke-width="3" stroke-linecap="round" opacity=".65"><path d="M14 306H34M50 306H70M250 306H270M278 322H292M14 338H26M10 520H18M286 420H294M286 470H294M8 440H16M8 480H16"/></g>
+  <rect x="-8" y="270" width="320" height="18" rx="6" fill="#fffaf0" ${ftS(5)}/><rect x="62" y="296" width="180" height="42" rx="10" fill="#2459ac" ${ftS()}/><text class="ftsign" x="152" y="325" style="font-size:24px">Fire Station</text>
+  <path d="M152 270V214" ${ftS(5)}/><path d="M152 216Q170 206 188 216T222 214V240Q204 248 188 240T152 242Z" fill="#ffcb2b" ${ftS()}/>
+  <rect x="16" y="352" width="272" height="196" rx="6" fill="#fffaf0" ${ftS(5)}/><rect x="26" y="362" width="252" height="186" fill="#4a4468"/><path d="M26 540L60 510H244L278 540V548H26Z" fill="#6b6488"/><g ${ftS(3)}><path d="M40 392H112" stroke="#9a93b8"/><path d="M52 392V414Q52 428 62 428T72 414V392Z" fill="#ffcb2b"/><path d="M84 392V414Q84 428 94 428T104 414V392Z" fill="#ffcb2b"/><circle cx="236" cy="404" r="19" fill="#e8433f"/><circle cx="236" cy="404" r="8" fill="#fffaf0"/></g><rect x="128" y="366" width="48" height="9" rx="4" fill="#fff3a8" ${ftS(2.5)}/></g>`;
+const FT_DOOR = `<defs><clipPath id="ftdc"><rect x="26" y="362" width="252" height="187"/></clipPath></defs><g clip-path="url(#ftdc)"><g class="ftdoor"><rect x="26" y="362" width="252" height="187" fill="#f4f6fb" ${ftS(4)}/><path d="M26 400H278M26 438H278M26 476H278M26 514H278" stroke="#aab3c8" stroke-width="4"/>${[42, 101, 160, 219].map(x => `<rect x="${x}" y="406" width="43" height="26" rx="5" fill="#bfe3ff" ${ftS(3)}/><path d="M${x + 8} 427L${x + 17} 411" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`).join("")}<rect x="130" y="528" width="44" height="9" rx="4" fill="#8a93a8" ${ftS(2.5)}/></g></g>`;
+/* the same truck wheels, each in its own group with spokes, so they can be seen turning */
+const ftWheel = x => `<g class="ftwheel" data-x="${x}">${rigWheel(x, 106, 15)}<circle cx="${x}" cy="106" r="8.400" fill="#e4e8ef" stroke="#26262b" stroke-width="1.2"/>${[0, 1, 2, 3, 4].map(i => `<path d="M${x} 106L${(x + 7.6 * Math.cos(i * 1.2566)).toFixed(1)} ${(106 + 7.6 * Math.sin(i * 1.2566)).toFixed(1)}" stroke="#6d7482" stroke-width="2.200" stroke-linecap="round"/>`).join("")}<circle cx="${x}" cy="106" r="2.800" fill="#d42a2a" stroke="#26262b" stroke-width="1"/><path d="M${x - 10.500} 101A11.600 11.600 0 0 1 ${x - 5} 95.600" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".85"/></g>`;
 function fireMath(ctx, cfg) {
   const P = FT_LV[cfg.lv], H = ftTall(P) / P.rows, places = sample(FT_PLACES, P.stops), sgn = v => v > 0 ? "+" : "−";
   const total = P.stops * 2; let stop = 0, solved = 0, taps = 0, best = 0, pos = 0, at = 0, goal = 0, busy = true, run = 0;
   const scene = el("div", "ftscene", `<svg viewBox="0 0 480 600" aria-hidden="true"><defs><linearGradient id="ftsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ed0fb"/><stop offset="1" stop-color="#e4f6ff"/></linearGradient></defs>
     <rect x="-3000" y="-600" width="6500" height="1200" fill="url(#ftsky)"/><g fill="#fff" opacity=".9"><path d="M-330 110q4-30 36-26q14-30 46-14q34-8 34 26q24 4 14 22h-126q-16-4-4-8z"/><path d="M60 78q3-24 28-21q11-24 37-11q27-6 27 21q19 3 11 17h-100q-13-3-3-6z"/><path d="M600 140q4-30 36-26q14-30 46-14q34-8 34 26q24 4 14 22h-126q-16-4-4-8z"/></g>
     <path d="M-3000 470Q-2600 380 -2200 460T-1400 450T-600 440T200 450T1000 440T1800 450T3500 440V620H-3000Z" fill="#a8dd8c"/><rect x="-3000" y="518" width="6500" height="700" fill="#7cc766"/>
-    <g class="ftworld">${places.map((p, i) => ftBuilding(p, P, i * 1400)).join("")}<rect x="-3000" y="546" width="9000" height="16" fill="#d9d4e4" ${ftS()}/><rect x="-3000" y="562" width="9000" height="700" fill="#625c7a"/><path d="M-3000 588H6000" stroke="#ffe48a" stroke-width="6" stroke-dasharray="40 34"/></g>
-    <g class="fttruck"><g class="ftladder"></g><g transform="translate(2 416) scale(1.18)">${RIG_ART.fire[1]().replace(/<rect x="62" y="46"[\s\S]*?(?=<path d="M24 100A20)/, "")}</g><g class="ftlight"><circle cx="190" cy="456" r="20" fill="#5aa9ff"/></g><path d="M44 480V466Q44 454 62 454Q80 454 80 466V480Z" fill="#c9d2e0" ${ftS()}/><circle cx="62" cy="463" r="5" fill="${FT_INK}"/></g><g class="ftbasket"></g><g class="ftwater"></g></svg>`);
+    <g class="ftworld">${ftStation()}${places.map((p, i) => ftBuilding(p, P, i * 1400)).join("")}<rect x="-3000" y="546" width="9000" height="16" fill="#d9d4e4" ${ftS()}/><rect x="-3000" y="562" width="9000" height="700" fill="#625c7a"/><path d="M-3000 588H6000" stroke="#ffe48a" stroke-width="6" stroke-dasharray="40 34"/></g>
+    <g class="fttruck"><g class="ftladder"></g><g transform="translate(2 416) scale(1.18)">${RIG_ART.fire[1]().replace(/<rect x="62" y="46"[\s\S]*?(?=<path d="M24 100A20)/, "").replace(rigWheel(44, 106, 15), ftWheel(44)).replace(rigWheel(158, 106, 15), ftWheel(158))}</g><g class="ftlight"><circle cx="190" cy="456" r="20" fill="#5aa9ff"/></g><path d="M44 480V466Q44 454 62 454Q80 454 80 466V480Z" fill="#c9d2e0" ${ftS()}/><circle cx="62" cy="463" r="5" fill="${FT_INK}"/></g><g class="ftbasket"></g><g class="ftdoors"></g><g class="ftwater"></g></svg>`);
   const $ = s => scene.querySelector(s), ladder = $(".ftladder"), basket = $(".ftbasket"), water = $(".ftwater"), world = $(".ftworld"), truck = $(".fttruck");
   const info = el("div", "ftinfo"), row = el("div", "ftcards"), ctl = el("div", "ftctl"), yOf = k => FT_ZERO - k * H, bld = () => scene.querySelectorAll(".ftb")[stop], fx = () => bld().querySelector(".ftfx");
   let fires = [], start = 0, last = "";
@@ -131,10 +142,46 @@ function fireMath(ctx, cfg) {
     fires = [k1, k2].map(k => ({ k, x: pick([331, 375, 419]) }));
     fires.forEach(f => { const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.innerHTML = `<g transform="translate(${f.x} ${yOf(f.k) + 1}) scale(${P.rows < 6 ? 1.25 : .86})"><g class="ftsize">${ftFlame}</g></g>`; next.querySelector(".ftfx").append(g); f.g = g; });
     row.replaceChildren(btn("ftspray horn", "🚨", () => [0, 1].forEach(i => { tone(440, i * .34, .17, "triangle", .14); tone(587, i * .34 + .17, .17, "triangle", .14); }), "Siren"));
-    info.innerHTML = ""; truck.classList.add("go"); basket.classList.add("go"); if (stop) { world.style.transform = `translateX(${-1400 * stop}px)`; } else { world.animate([{ transform: "translateX(900px)" }, { transform: "translateX(0)" }], { duration: 2600, easing: "cubic-bezier(.3,.1,.3,1)" }); }
-    ctx.prompt(stop ? "Off to the next building!" : "Everyone is safe outside. Off we go to put out the fires!");
-    range(0, 2).forEach(i => { tone(440, i * .62 + .1, .3, "triangle", .07); tone(587, i * .62 + .41, .3, "triangle", .07); });
-    ctx.later(() => { truck.classList.remove("go"); basket.classList.remove("go"); row.replaceChildren(); at = s0; climb(s0, () => { busyDrive = false; newFire(); }); }, stop ? 2900 : 3600);
+    info.innerHTML = "";
+    const siren = () => range(0, 2).forEach(i => { tone(440, i * .62 + .1, .3, "triangle", .07); tone(587, i * .62 + .41, .3, "triangle", .07); });
+    const there = () => { row.replaceChildren(); sfx.pop(); at = s0; climb(s0, () => { busyDrive = false; newFire(); }); };
+    if (stop) { ctx.prompt("Off to the next building! Swipe the fire truck."); siren(); return swipeDrive(1400, there); }
+    /* the truck waits inside the fire station: the door rolls up, and out it comes */
+    const doors = $(".ftdoors"), both = [truck, basket]; doors.innerHTML = FT_DOOR; look(FT_HOME); both.forEach(g => g.classList.add("inside"));
+    ctx.prompt("Everyone is safe outside. Off we go to put out the fires!");
+    ctx.later(() => { siren(); doors.classList.add("up"); }, 700);
+    ctx.later(() => { doors.innerHTML = ""; both.forEach(g => g.classList.add("out")); }, 2100);
+    ctx.later(() => {
+      both.forEach(g => g.classList.remove("inside", "out")); let told = false, t = 0;
+      swipeDrive(FT_HOME, () => { told = true; there(); });
+      (function tell() { if (told) return; if (talking() && t++ < 30) return ctx.later(tell, 150); told = true; ctx.prompt("Swipe the fire truck to take it to the building!"); })();
+    }, 3200);
+  }
+  /* the wheels turn by how far the truck has gone (a bit slower than life, so the spokes can be followed) */
+  let turned = 0; const wheels = [...scene.querySelectorAll(".ftwheel")], turn = d => { turned = (turned + d * 1.35) % 360; wheels.forEach(w => w.setAttribute("transform", `rotate(${turned.toFixed(1)} ${w.dataset.x} 106)`)); };
+  const look = left => { world.style.transform = `translateX(${(left - 1400 * stop).toFixed(1)}px)`; };
+  /* the child drives: each swipe gives the truck a push, it rolls on by itself, and slows down at the building */
+  function swipeDrive(far, then) {
+    let left = far, v = 0, x = null, last = 0, quiet = 0, hand = null; const both = [truck, basket];
+    const point = () => { if (!hand) { hand = el("div", "fthand", "👆"); scene.append(hand); } };
+    const unit = () => { const m = $("svg").getScreenCTM(); return m ? m.a : 1; };
+    point(); look(left); scene.classList.add("drive");
+    const push = d => { v = Math.min(.8, v + d); quiet = 0; if (hand) { hand.remove(); hand = null; } };
+    scene.onpointerdown = ev => { x = ev.clientX; try { scene.setPointerCapture(ev.pointerId); } catch (e) {} push(.12); };
+    scene.onpointermove = ev => { if (x === null) return; const d = (ev.clientX - x) / unit(); x = ev.clientX; if (d > 0) push(d * .0042); };
+    scene.onpointerup = scene.onpointercancel = () => { x = null; };
+    requestAnimationFrame(function roll(ms) {
+      if (!ctx.alive()) return;
+      const dt = Math.min(50, last ? ms - last : 16); last = ms;
+      /* close to the building it always rolls the last bit in, and never past it */
+      const near = left < 170, go = near ? Math.max(.1, Math.min(v, left * .0042)) : v;
+      const was = left; left = Math.max(0, left - go * dt); turn(was - left); v *= Math.exp(-dt / 620); if (v < .01) v = 0;
+      look(left); both.forEach(g => g.classList.toggle("go", go > .03));
+      if (!go) { quiet += dt; if (quiet > 3500) point(); }
+      if (left > .5) return requestAnimationFrame(roll);
+      look(0); scene.onpointerdown = scene.onpointermove = scene.onpointerup = scene.onpointercancel = null; scene.classList.remove("drive"); if (hand) hand.remove();
+      both.forEach(g => g.classList.remove("go")); then();
+    });
   }
   ctl.append(info, row); const wrap = el("div", "ftwrap"); wrap.append(scene, ctl); ctx.stage.replaceChildren(wrap); ctx.pips(0, total); drawLadder(); drive();
 }

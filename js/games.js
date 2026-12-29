@@ -309,17 +309,77 @@ const BIG_RECIPES = [["garden scramble", ["egg", "tomato", "onion", "mushroom"],
 const HEAT = ["off", "low", "medium", "high"], HEAT_DOT = ["#17171c", "#7a1f1a", "#cc2b1c", "#ff4d1f"];
 const PAN_SVG = '<svg viewBox="0 0 155 100"><rect x="88" y="40" width="64" height="20" rx="9" fill="#c9853f" stroke="#2b2350" stroke-width="4"/><circle cx="50" cy="50" r="46" fill="#3a3f48" stroke="#2b2350" stroke-width="4"/><circle cx="50" cy="50" r="35" fill="#6a7280"/><path d="M24 40Q32 24 50 20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg>';
 const listOf = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+/* ---- getting food ready: chop it with a swipe, or crack the egg into a bowl. It covers the stove
+   for a moment, then the pieces go in the pan ---- */
+const ING_IN = k => '<g fill="none" stroke="#2b2350" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' + INGREDIENTS[k].replace(/^<svg[^>]*>|<\/svg>$/g, "") + "</g>";
+const CHOP = { tomato: "tomato", onion: "onion", carrot: "carrot", mushroom: "mushroom", potato: "potato", broccoli: "broccoli" };
+const KNIFE = '<g class="knife" pointer-events="none"><g transform="rotate(180)"><path d="M9-74Q15-20 11 22H-3V-66Q0-78 9-74Z" fill="rgba(43,35,80,.2)" transform="translate(5 4)"/><path d="M5-78Q13-24 9 20H-5V-72Q-3-84 5-78Z" fill="#e8edf5" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/><path d="M-1-70V16" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M7-50Q9-20 6 14" stroke="#aeb8ca" stroke-width="2" fill="none"/><rect x="-7" y="18" width="18" height="8" rx="3" fill="#9aa3b5" stroke="#2b2350" stroke-width="2.6"/><path d="M-6 26H10L12 64Q2 72-8 64Z" fill="#b5532f" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/><circle cx="2" cy="38" r="2.4" fill="#ffe1b0"/><circle cx="2" cy="54" r="2.4" fill="#ffe1b0"/></g></g>';
+const CUTBOARD = '<rect x="30" y="10" width="264" height="136" rx="18" fill="rgba(43,35,80,.22)"/><rect x="28" y="5" width="264" height="136" rx="18" fill="#e6b676" stroke="#2b2350" stroke-width="4"/><path d="M34 26Q34 12 48 11H270" stroke="#f7d7a4" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="none" stroke="#c98f4c" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M44 46Q100 38 150 46T276 42M42 78Q90 86 160 78T278 82M44 112Q110 104 170 112T276 108"/><path d="M62 60Q74 54 86 60Q74 66 62 60Z"/></g><circle cx="274" cy="124" r="7" fill="#ffe2bd" stroke="#2b2350" stroke-width="3"/>';
+function prepBox(top, html) { const b = el("div", "cprep popin", `<svg viewBox="0 0 320 150">${html}</svg>`); top.append(b); return b; }
+function chopIt(ctx, top, k, then) {
+  const X = 94, S = 2.2, W = 15, CUTS = 3; let done = 0, p = 0, from = null, moved = 0, busy = false;
+  const box = prepBox(top, `<defs>${range(0, CUTS).map(i => `<clipPath id="chs${i}"><rect x="${i ? i * W : -6}" y="-6" width="${i && i < CUTS ? W : W + 6}" height="72"/></clipPath>`).join("")}</defs>${CUTBOARD}<ellipse cx="160" cy="132" rx="66" ry="7" fill="rgba(43,35,80,.18)"/><g class="slices">${range(0, CUTS).map(i => `<g class="slice"><g transform="translate(${X} 7) scale(${S})"><g clip-path="url(#chs${i})">${ING_IN(k)}</g></g></g>`).join("")}</g><g class="cuts">${range(1, CUTS).map(i => `<path class="cutln" d="M${X + i * W * S} 12V134"/>`).join("")}</g>${KNIFE}`);
+  const slices = [...box.querySelectorAll(".slice")], lines = [...box.querySelectorAll(".cutln")], knife = box.querySelector(".knife");
+  const at = () => X + (done + 1) * W * S;
+  const show = () => {
+    const push = i => (i - done / 2) * 9;
+    slices.forEach((g, i) => { g.style.transform = `translate(${i <= done ? push(i) : push(done)}px, 0) rotate(0deg)`; });
+    lines.forEach((l, i) => { l.classList.toggle("now", i === done); l.classList.toggle("off", i < done); l.style.transform = `translateX(${push(done)}px)`; });
+    knife.style.transform = `translate(${at() + push(done)}px, ${-44 + p * 86}px)`;
+  };
+  function cut() {
+    busy = true; p = 1; show(); from = null;
+    ctx.later(() => {
+      sfx.pop(); done++; p = 0; busy = false;
+      if (done < CUTS) return show();
+      busy = true; done = CUTS - 1; slices.forEach((g, i) => g.style.transform = `translate(${(i - 1.5) * 13}px, ${i % 2 ? 4 : -3}px)`); lines.forEach(l => l.remove()); knife.style.transform = "translate(258px, 30px)";
+      ctx.later(() => {
+        const [cnt, piece] = PIECES[k];
+        box.querySelector(".slices").innerHTML = '<g fill="none" stroke="#2b2350" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">' + range(1, Math.min(12, cnt + 2)).map(i => { const a = i * 2.4, q = 14 * Math.sqrt(i); return `<g transform="translate(${(150 + q * 1.5 * Math.cos(a)).toFixed(1)} ${(74 + q * Math.sin(a)).toFixed(1)}) rotate(${rnd(0, 359)}) scale(2.1)"><g class="bit">${piece(i)}</g></g>`; }).join("") + "</g>";
+        sfx.good(); ctx.later(() => { box.remove(); then(); }, 900);
+      }, 380);
+    }, 170);
+  }
+  /* any swipe pushes the knife through; a plain tap makes the cut too */
+  box.onpointerdown = ev => { if (busy) return; from = [ev.clientX, ev.clientY]; moved = 0; box.setPointerCapture(ev.pointerId); };
+  box.onpointermove = ev => {
+    if (!from || busy) return;
+    const d = Math.hypot(ev.clientX - from[0], ev.clientY - from[1]); from = [ev.clientX, ev.clientY]; moved += d;
+    p = Math.min(1, p + d / (box.clientHeight * .42)); show(); if (p >= 1) cut();
+  };
+  box.onpointerup = () => { if (from && !busy && moved < 12) cut(); from = null; };
+  box.onpointercancel = () => { from = null; };
+  show();
+  ctx.prompt(`Chop the ${CHOP[k]}! Swipe the knife down the lines.`);
+}
+function crackEgg(ctx, top, then) {
+  const zig = "L18 31L23 38L30 31L37 38L43 31L52 35", eggIn = ING_IN("egg"); let n = 0;
+  const box = prepBox(top, `<defs><clipPath id="ega"><path d="M-6-6H66V35L52 35L43 31L37 38L30 31L23 38L18 31L-6 35Z"/></clipPath><clipPath id="egb"><path d="M-6 66H66V35L52 35L43 31L37 38L30 31L23 38L18 31L-6 35Z"/></clipPath></defs>${CUTBOARD}
+    <ellipse cx="160" cy="136" rx="58" ry="7" fill="rgba(43,35,80,.2)"/><ellipse cx="160" cy="92" rx="72" ry="17" fill="#2f86c4" stroke="#2b2350" stroke-width="4"/>
+    <g class="yolk"><path d="M112 92Q116 80 138 82Q160 76 182 82Q206 80 208 92Q202 103 178 101Q158 107 138 102Q114 103 112 92Z" fill="#fffaf0" stroke="#d9cdb4" stroke-width="1.6"/><ellipse cx="160" cy="90" rx="19" ry="10.5" fill="#ffb81f" stroke="#d98a0c" stroke-width="2"/><path d="M149 87Q154 82 162 82" stroke="#fff3c0" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
+    <path d="M88 92Q92 136 132 140H188Q228 136 232 92Q226 109 160 109T88 92Z" fill="#5cbdf0" stroke="#2b2350" stroke-width="4" stroke-linejoin="round"/><path d="M102 112Q108 127 122 131" stroke="#d4efff" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#fff"><circle cx="146" cy="124" r="4"/><circle cx="172" cy="125" r="4"/><circle cx="198" cy="119" r="4"/></g>
+    <g class="eggw"><g class="eggt"><g transform="translate(121 6) scale(1.3)"><g clip-path="url(#ega)">${eggIn}</g></g></g><g class="eggd"><g transform="translate(121 6) scale(1.3)"><g clip-path="url(#egb)">${eggIn}</g></g></g><g transform="translate(121 6) scale(1.3)"><path class="crk" pathLength="100" d="M10 35${zig.replace("L52 35", "L50 34")}" fill="none" stroke="#2b2350" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g></g>`);
+  const egg = box.querySelector(".eggw");
+  box.onpointerdown = () => {
+    if (n > 2) return;
+    n++; box.dataset.n = n; sfx[n < 3 ? "soft" : "pop"]();
+    egg.classList.remove("hit"); void box.offsetWidth; if (n < 3) egg.classList.add("hit");
+    if (n === 3) { ctx.later(() => sfx.good(), 420); ctx.later(() => { box.remove(); then(); }, 1500); }
+  };
+  ctx.prompt("Crack the egg! Tap it three times.");
+}
+const SHAKER = (cap, body, dots, l) => `<svg viewBox="0 0 44 70"><path d="M8 24H36L40 62Q40 67 35 67H9Q4 67 4 62Z" fill="#eaf6ff" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/><path d="M7 38H37L39 61Q39 65 35 65H9Q5 65 5 61Z" fill="${body}"/><path d="M8 24H36L40 62Q40 67 35 67H9Q4 67 4 62Z" fill="none" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/><path d="M7 24Q7 5 22 5T37 24Z" fill="${cap}" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/><g fill="#2b2350"><circle cx="16" cy="14" r="1.8"/><circle cx="22" cy="11" r="1.8"/><circle cx="28" cy="14" r="1.8"/><circle cx="22" cy="17" r="1.8"/></g><path d="M11 30V56" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><text x="22" y="57" font-size="21" font-weight="800" text-anchor="middle" fill="${dots}">${l}</text></svg>`;
 function stove(ctx, cfg) {
   const recs = sample(cfg.big ? BIG_RECIPES : RECIPES, cfg.n); let r = 0;
   (function round() {
     ctx.pips(r, cfg.n);
-    if (r >= cfg.n) return homeCard(ctx, "Heat changes food. Low heat warms it slowly. High heat cooks it fast.", "Help a grown-up cook dinner. Stir, pour and wash. A grown-up always works the stove.");
+    if (r >= cfg.n) return homeCard(ctx, "Heat changes food. Low heat warms it slowly. High heat cooks it fast.", "Help a grown-up cook dinner. Stir, pour and wash. A grown-up always works the stove and the sharp knife.");
     const [name, need, target] = recs[r], want = cfg.free ? cfg.want || 3 : need.length;
     const card = el("div", "corder", cfg.free ? `<span>🧾</span><span class="ht">Pick ${want}</span><span class="ht">🔥 ${HEAT[target]}</span>` : `<span>🧾</span>${need.map(k => `<span>${INGREDIENTS[k]}</span>`).join("")}<span class="ht">🔥 ${HEAT[target]}</span>`);
     const top = el("div", "cstove", '<div class="cburner"></div><div class="cmeter"><b></b></div><div class="cplate"></div>');
     const pan = btn("cpan", PAN_SVG + '<span class="cfood"><svg class="mix" viewBox="-34 -34 68 68" fill="none" stroke="#2b2350" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><circle r="32" fill="rgba(255,214,110,.14)" stroke="none"/></svg></span><i class="csteam"></i><i class="csteam"></i><i class="csteam"></i>', onPan, "Pan"), food = pan.querySelector(".cfood"), plate = top.querySelector(".cplate"), bar = top.querySelector(".cmeter b"), mix = food.firstChild;
     const knobs = el("div", "cknobs"), knob = el("div", "cknob", "<i></i>"), shelf = el("div", "cshelf"), added = [];
-    let phase = 0, lvl = 0, prog = 0, stirred = !cfg.stir, waitStir = false, nag = 0;
+    let phase = 0, lvl = 0, prog = 0, stirred = !cfg.stir, waitStir = false, nag = 0, prep = false;
     top.append(pan); top.dataset.heat = 0; knobs.append(knob);
     const pills = HEAT.map((h, i) => { const b = btn("pill cheat", `<i style="background:${HEAT_DOT[i]}"></i>${h[0].toUpperCase() + h.slice(1)}`, () => setHeat(i), h); knobs.append(b); return b; });
     /* in the first cooking games the pan pulses whenever it is the thing to tap */
@@ -327,11 +387,30 @@ function stove(ctx, cfg) {
     const mark = () => { pills.forEach((b, i) => { b.classList.toggle("picked", i === lvl); b.classList.toggle("hint", !!cfg.hint && ((phase === 1 && i === target) || (phase === 4 && i === 0))); }); knob.style.transform = `rotate(${lvl * 70 - 105}deg)`; top.dataset.heat = lvl; };
     function setHeat(i) {
       if (phase === 0) { wrong(pan); return say("Put the pan on the burner first."); }
-      if (phase === 5) return;
+      if (phase > 4 || prep) return;
       lvl = i; sfx.pop();
       if (phase === 1 && i === target) { phase = 2; ctx.prompt(cfg.free ? `The burner is hot. Pick ${want} things to cook.` : `Let's make ${name}. Add ${listOf(need)}.`); }
-      else if (phase === 4 && i === 0) { phase = 5; plate.classList.add("show"); tapMe(true); ctx.prompt("The stove is off. Tap the pan to serve the food."); }
+      else if (phase === 4 && i === 0) { phase = 4.5; season(); }
       mark();
+    }
+    /* the last touch: a shake of salt and a shake of pepper over the pan */
+    function season() {
+      let left = 2, going = false;
+      const all = [["salt", SHAKER("#c3ccda", "#ffffff", "#2b2350", "S"), "#fff"], ["pepper", SHAKER("#8b93a6", "#5b4a45", "#ffffff", "P"), "#2b2350"]].map(([w, pic, col]) => {
+        const b = btn("cshk " + w, pic, () => {
+          if (going || b.classList.contains("used")) return;
+          going = true; sfx.soft(); b.classList.add("go");
+          range(0, 17).forEach(i => { const q = 27 * Math.sqrt(Math.random()), a = Math.random() * 6.283; mix.insertAdjacentHTML("beforeend", `<g class="speck" style="animation-delay:${450 + i * 45}ms"><circle cx="${(q * Math.cos(a)).toFixed(1)}" cy="${(q * Math.sin(a)).toFixed(1)}" r="${w === "salt" ? .95 : .85}" fill="${col}" stroke="${w === "salt" ? "#8d93a8" : "none"}" stroke-width=".3"/></g>`); });
+          ctx.later(() => sfx.soft(), 500); ctx.later(() => sfx.soft(), 800);
+          ctx.later(() => {
+            b.classList.remove("go"); b.classList.add("used"); going = false;
+            if (--left) return;
+            phase = 5; all.forEach(x => x.remove()); plate.classList.add("show"); tapMe(true); sfx.good(); ctx.prompt("That smells good! Tap the pan to serve the food.");
+          }, 1500);
+        }, w);
+        top.append(b); return b;
+      });
+      ctx.prompt("The stove is off. Now shake on some salt and pepper.");
     }
     function onPan() {
       if (phase === 0) { phase = 1; tapMe(false); pan.classList.add("on"); sfx.soft(); ctx.prompt(`Turn the knob to ${HEAT[target]}.`); return mark(); }
@@ -341,7 +420,7 @@ function stove(ctx, cfg) {
         say(cfg.free ? "Yum! Your own recipe!" : `Yum! ${name[0].toUpperCase() + name.slice(1)}!`);
         return void ctx.later(round, 2400);
       }
-      wrong(top);
+      wrong(top); if (phase === 4.5) say("Tap the salt and the pepper first.");
     }
     function tick() {
       if (!ctx.alive() || phase !== 3) return;
@@ -355,15 +434,23 @@ function stove(ctx, cfg) {
     }
     Object.entries(INGREDIENTS).forEach(([k, pic]) => {
       const b = btn("cing", pic, () => {
+        if (prep) return;
         if (phase !== 2 || added.includes(k)) return void (phase === 2 || wrong(b));
         if (!cfg.free && !need.includes(k)) { wrong(b); return say("That is not in this recipe."); }
-        added.push(k); b.classList.add("used"); /* drop the pieces in among what is already there, so everything ends up mixed */
-        const [cnt, piece] = PIECES[k];
-        range(0, cnt - 1).forEach(i => { const kids = mix.children, ref = kids[rnd(0, kids.length - 1)]; ref.insertAdjacentHTML("afterend", `<g class="pw"><g class="pc">${piece(i)}</g></g>`); scatter(ref.nextElementSibling); }); sfx.pop();
-        if (added.length === want) { phase = 3; ctx.prompt("Sizzle! Watch it cook."); tick(); }
+        added.push(k); b.classList.add("used");
+        if (k !== "egg" && !CHOP[k]) return intoPan(k);
+        prep = true; sfx.pop(); shelf.classList.add("wait");
+        const then = () => { prep = false; shelf.classList.remove("wait"); intoPan(k); if (phase === 2) ctx.prompt(cfg.free ? "What will you cook next?" : "What goes in next? Look at the card."); };
+        if (k === "egg") crackEgg(ctx, top, then); else chopIt(ctx, top, k, then);
       }, k);
       shelf.append(b);
     });
+    function intoPan(k) {
+        /* drop the pieces in among what is already there, so everything ends up mixed */
+        const [cnt, piece] = PIECES[k];
+        range(0, cnt - 1).forEach(i => { const kids = mix.children, ref = kids[rnd(0, kids.length - 1)]; ref.insertAdjacentHTML("afterend", `<g class="pw"><g class="pc">${piece(i)}</g></g>`); scatter(ref.nextElementSibling); }); sfx.pop();
+        if (added.length === want) { phase = 3; ctx.prompt("Sizzle! Watch it cook."); tick(); }
+    }
     mark();
     ctx.stage.replaceChildren(card, top, knobs, shelf);
     tapMe(true);
@@ -412,13 +499,15 @@ function pizza(ctx, cfg) {
     const oven = el("div", "oven"), win = btn("owin", "<i></i>", tapOven, "Oven"), knob = btn("oknob", "<i></i>", tapKnob, "Oven knob"), bar = el("div", "pzbar", "<b></b>");
     const shelf = el("div", "cshelf pzshelf"), svg = pz.querySelector("svg"), sauce = svg.querySelector(".sauce"), cheese = svg.querySelector(".cheese"), tops = svg.querySelector(".tops");
     const NS = "http://www.w3.org/2000/svg", add = (g, html) => { const n = document.createElementNS(NS, "g"); n.innerHTML = html; g.append(n); return n; };
-    let phase = 0, cells = new Set(), down = false, placed = [], busy = false;
+    let phase = -1, cells = new Set(), down = false, placed = [], busy = false;
     const CELLS = []; for (let x = -35; x <= 35; x += 10) for (let y = -35; y <= 35; y += 10) if (Math.hypot(x, y) < 37) CELLS.push(x + "," + y);
     board.append(pz); oven.append(knob, win, bar); row.append(board, oven);
     function rub(ev) {
       if (!down || phase > 1) return;
+      if (phase < 0) return rollOut(ev);
       const b = svg.getBoundingClientRect(), x = (ev.clientX - b.left) / b.width * 100 - 50, y = (ev.clientY - b.top) / b.height * 100 - 50;
       if (Math.hypot(x, y) > 42) return;
+      if (phase === 0) spoon.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`), spoon.classList.remove("idle");
       if (phase === 0) add(sauce, `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rnd(8, 11)}" fill="#d8402f"/><circle cx="${(x + rnd(-5, 5)).toFixed(1)}" cy="${(y + rnd(-5, 5)).toFixed(1)}" r="1" fill="#a82c22"/><path d="M${(x - 5).toFixed(1)} ${(y - 2).toFixed(1)}q5-4 9 0" fill="none" stroke="#ee6a55" stroke-width="1.2" ${PZS}/>`);
       else add(cheese, range(0, 3).map(() => `<rect x="${(x + rnd(-8, 8)).toFixed(1)}" y="${(y + rnd(-8, 8)).toFixed(1)}" width="${rnd(6, 10)}" height="2.2" rx="1.1" fill="${pick(["#ffe08a", "#ffd766", "#fff0b8"])}" stroke="#d9a528" stroke-width=".5" transform="rotate(${rnd(0, 179)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`).join(""));
       cells.add((Math.round((x + 35) / 10) * 10 - 35) + "," + (Math.round((y + 35) / 10) * 10 - 35));
@@ -427,14 +516,38 @@ function pizza(ctx, cfg) {
       if (phase === 0) {
         sauce.insertAdjacentHTML("afterbegin", '<circle r="38" fill="#d8402f"/>');
         add(sauce, `<path d="M-26 0q8-22 26-18q20 4 14 22q-6 14-22 8q-10-6-2-14" fill="none" stroke="#b8301f" stroke-width="1.6" opacity=".6" ${PZS}/>` + range(0, 16).map(() => { const a = Math.random() * 6.3, q = 34 * Math.sqrt(Math.random()); return `<circle cx="${(q * Math.cos(a)).toFixed(1)}" cy="${(q * Math.sin(a)).toFixed(1)}" r=".9" fill="${pick(["#a82c22", "#3f9a4a", "#f2836e"])}"/>`; }).join(""));
-        phase = 1; return ctx.prompt("Now sprinkle the cheese. Rub the pizza.");
+        spoon.remove(); phase = 1; return ctx.prompt("Now sprinkle the cheese. Rub the pizza.");
       }
       cheese.insertAdjacentHTML("afterbegin", '<circle class="melt" r="36.5" fill="#ffe59a" opacity=".55"/>');
-      add(cheese, `<g class="gold" opacity="0">${range(0, 13).map(() => { const a = Math.random() * 6.3, q = 32 * Math.sqrt(Math.random()); return `<ellipse cx="${(q * Math.cos(a)).toFixed(1)}" cy="${(q * Math.sin(a)).toFixed(1)}" rx="${rnd(2, 4)}" ry="${rnd(2, 3)}" fill="#e0962c" opacity=".7"/>`; }).join("")}</g>`);
+      add(cheese, `<g class="gold" opacity="0">${range(0, 13).map(() => { const a = Math.random() * 6.3, q = 32 * Math.sqrt(Math.random()); return `<ellipse cx="${(q * Math.cos(a)).toFixed(1)}" cy="${(q * Math.sin(a)).toFixed(1)}" rx="${rnd(2, 4)}" ry="${rnd(2, 3)}" fill="#cb7a1d" opacity=".72"/>`; }).join("")}</g>`);
       phase = 2; shelf.classList.remove("wait");
       ctx.prompt(cfg.free ? "Pick your toppings. Then turn the oven on." : cfg.count ? "Put on the toppings from the card. Count them out!" : "Put on the toppings from the card.");
     }
-    svg.onpointerdown = ev => { if (phase < 2) { down = true; svg.setPointerCapture(ev.pointerId); rub(ev); } else if (phase === 4) slideIn(); else if (phase === 6) tapOven(); else if (phase === 7 && glide) { svg.setPointerCapture(ev.pointerId); glide.down(ev); } else if (phase === 7) { cutFrom = spot(ev); svg.setPointerCapture(ev.pointerId); roll(ev); } };
+    /* first the dough: a ball that the rolling pin makes flat and wide. For the little ones any rubbing
+       works; from age 5 it has to be rolled both ways to come out round. */
+    const little = ctx.age <= 4, wide = [.4, .4]; let was = null, lean = 0, turned = false, spoon = null;
+    const DOUGH = "M-3-46C14-49 34-38 42-22C50-5 47 18 34 32C20 47-8 49-24 40C-41 30-49 8-45-11C-41-31-22-44-3-46Z";
+    const roller = add(svg, `<g fill="#fff" opacity=".85">${range(0, 25).map(i => { const a = i * 2.4, q = 20 + 27 * Math.random(); return `<circle cx="${(q * Math.cos(a)).toFixed(1)}" cy="${(q * Math.sin(a)).toFixed(1)}" r="${(.5 + Math.random()).toFixed(1)}"/>`; }).join("")}</g><circle class="ring" r="45" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><g class="dob"><path d="${DOUGH}" fill="rgba(43,35,80,.2)" transform="translate(2 4)"/><path d="${DOUGH}" fill="#f6dba6" stroke="#2b2350" stroke-width="3" vector-effect="non-scaling-stroke" class="dedge"/><path d="M-40 12C-34 34-8 44 18 36C32 30 40 16 41 2C34 22 14 30-6 29C-22 28-34 22-40 12Z" fill="#e3b873" opacity=".75" class="dshade"/><path d="M-32-14Q-24-34-4-37" fill="none" stroke="#fff6dc" stroke-width="7" stroke-linecap="round" class="dshade"/><g fill="none" stroke="#d9ab64" stroke-width="1.6" stroke-linecap="round" opacity=".8"><path d="M-18-4Q-12-8-7-4M10 12Q16 8 20 13M6-20Q11-23 15-19M-14 18Q-9 15-5 19"/></g></g><g class="pin"><g class="pinr"><rect x="-32" y="-3" width="68" height="16" rx="8" fill="rgba(43,35,80,.2)"/><rect x="-47" y="-3.6" width="94" height="7.200" rx="3.600" fill="#b5532f" stroke="#2b2350" stroke-width="2"/><rect x="-33" y="-8.500" width="66" height="17" rx="6" fill="#d9995a" stroke="#2b2350" stroke-width="2.4"/><path d="M-27-4.500H26" stroke="#f7d3a0" stroke-width="3" stroke-linecap="round"/><path d="M-26 1Q-8-1 6 1.500T27 1M-20 5Q0 3.500 22 5" fill="none" stroke="#b0733a" stroke-width="1.200" stroke-linecap="round"/></g></g>`);
+    roller.setAttribute("class", "rollg"); pz.classList.add("rolling");
+    const dob = roller.querySelector(".dob"), pin = roller.querySelector(".pin"), pinr = roller.querySelector(".pinr");
+    const flat = () => { dob.setAttribute("transform", `scale(${wide[0].toFixed(3)} ${wide[1].toFixed(3)})`); roller.style.setProperty("--ball", Math.max(0, 1 - (Math.min(...wide) - .4) / .6)); };
+    flat();
+    function rollOut(ev) {
+      const p = spot(ev), q = was || p, dx = Math.abs(p[0] - q[0]), dy = Math.abs(p[1] - q[1]), d = Math.hypot(dx, dy); was = p;
+      lean = lean * .8 + (dy - dx) * .2; if (Math.abs(lean) > .15) pinr.style.transform = `rotate(${lean > 0 ? 0 : 90}deg)`;
+      const lim = v => Math.max(-44, Math.min(44, v)); pin.setAttribute("transform", `translate(${lim(p[0]).toFixed(1)} ${lim(p[1]).toFixed(1)})`);
+      if (little) { const g = d * .0026 + (d ? 0 : .06); wide[0] = Math.min(1, wide[0] + g); wide[1] = Math.min(1, wide[1] + g); }
+      else { wide[0] = Math.min(1, wide[0] + dx * .003); wide[1] = Math.min(1, wide[1] + dy * .003); }
+      flat();
+      if (!little && !turned && Math.max(...wide) === 1 && Math.min(...wide) < .8) { turned = true; say(wide[1] === 1 ? "Now roll it side to side." : "Now roll it up and down."); }
+      if (Math.min(...wide) < 1) return;
+      phase = 0; down = false; sfx.good(); burst(pz); pz.classList.remove("rolling"); roller.remove();
+      sauce.innerHTML = '<circle r="13" fill="#d8402f"/><circle cx="7" cy="6" r="7" fill="#d8402f"/><path d="M-7-4Q-1-10 6-6" fill="none" stroke="#ee6a55" stroke-width="2" stroke-linecap="round"/>';
+      spoon = add(svg, '<g class="spin"><path d="M5-5L36-38" stroke="rgba(43,35,80,.2)" stroke-width="8" stroke-linecap="round" transform="translate(2 3)"/><path d="M5-5L36-38" stroke="#2b2350" stroke-width="9" stroke-linecap="round"/><path d="M5-5L36-38" stroke="#d9995a" stroke-width="5" stroke-linecap="round"/><path d="M10-12L34-37" stroke="#f7d3a0" stroke-width="1.500" stroke-linecap="round"/><ellipse rx="12" ry="9" transform="rotate(-46)" fill="#d9995a" stroke="#2b2350" stroke-width="2.200"/><ellipse rx="8.500" ry="5.800" transform="rotate(-46)" fill="#d8402f"/><path d="M-5 1Q-3-4 2-5" fill="none" stroke="#ff9d86" stroke-width="1.800" stroke-linecap="round"/></g>');
+      spoon.setAttribute("class", "spoon idle"); spoon.style.pointerEvents = "none";
+      ctx.prompt("Now spread the tomato sauce with the spoon.");
+    }
+    svg.onpointerdown = ev => { was = null; if (phase < 2) { down = true; svg.setPointerCapture(ev.pointerId); rub(ev); } else if (phase === 4) slideIn(); else if (phase === 6) tapOven(); else if (phase === 7 && glide) { svg.setPointerCapture(ev.pointerId); glide.down(ev); } else if (phase === 7) { cutFrom = spot(ev); svg.setPointerCapture(ev.pointerId); roll(ev); } };
     svg.onpointermove = ev => { rub(ev); if (glide) glide.move(ev); else roll(ev); }; svg.onpointerup = svg.onpointercancel = ev => { down = false; cutFrom = null; if (glide) glide.up(ev); };
     /* the last step: roll the pizza wheel across to cut the slices */
     let cutFrom = null, wheel = null, guides = [], slices = 4, glide = null;
@@ -566,9 +679,9 @@ function pizza(ctx, cfg) {
     }
     shelf.classList.add("wait");
     ctx.stage.replaceChildren(card, row, shelf);
-    ctx.prompt("Spread the tomato sauce. Rub the dough.");
-    /* show the first move: a hand rubs round the dough until the child touches the screen */
-    const demo = el("div", "pzdemo", "👆");
+    ctx.prompt(little ? "Roll the dough flat! Rub it up and down." : "Roll the dough flat. Go up and down, and side to side.");
+    /* show the first move: a hand rolls the dough until the child touches the screen */
+    const demo = el("div", "pzdemo roll", "👆");
     pz.parentNode.append(demo);
     ctx.stage.addEventListener("pointerdown", () => demo.remove(), { once: true, capture: true });
   })();
