@@ -203,7 +203,7 @@ const SITE_BG = `<svg class="sitebg" viewBox="0 0 400 300" preserveAspectRatio="
 const LT_BACK = `<svg class="ltb" viewBox="0 0 300 152" aria-hidden="true"><rect x="14" y="116" width="264" height="10" fill="#3a3d46" ${RS}/><path d="M10 40H190L182 116H24Z" fill="${RC.yd}" ${RS}/><path d="M48 46L52 112M92 46L94 112M136 46L134 112" stroke="#26262b" stroke-opacity=".22" stroke-width="4" stroke-linecap="round"/></svg>`;
 const LT_FRONT = `<svg class="ltf" viewBox="0 0 300 152" aria-hidden="true"><path d="M19 102H184L182 116H24Z" fill="${RC.y}" ${RS}/><path d="M24 106H180" stroke="${RC.yl}" stroke-width="3" stroke-linecap="round"/><path d="M10 40H190L182 116H24Z" fill="none" ${RS}/><path d="M188 40L202 28H216V37H204L198 44" fill="${RC.y}" ${RS}/>
   <path d="M198 124V62H240L262 90H280V124Z" fill="${RC.o}" ${RS}/>${rigGlass("M206 68H237L254 90H206Z")}${rigShine("M214 73L224 86")}<path d="M206 96H254" stroke="${RC.od}" stroke-width="2"/><rect x="272" y="96" width="9" height="10" rx="2" fill="#fff3a8" stroke="#26262b" stroke-width="1.4"/><rect x="268" y="116" width="20" height="10" rx="3" fill="#8d929c" ${RS}/><rect x="192" y="40" width="5" height="24" fill="#8d929c" stroke="#26262b" stroke-width="1.4"/>
-  ${rigWheel(58, 130, 20)}${rigWheel(102, 130, 20)}${rigWheel(238, 130, 20)}</svg>`;
+  ${rigSpin(58, 130, 20)}${rigSpin(102, 130, 20)}${rigSpin(238, 130, 20)}</svg>`;
 function loadTruck(ctx, cfg) {
   const n = cfg.n || 4;
   let r = 0, first = true;
