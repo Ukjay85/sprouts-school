@@ -65,7 +65,12 @@ const VOX_V = (/[?&]v=(\w+)/.exec((document.currentScript || {}).src || "") || [
 let voxTried = 0;
 const voxLoad = fresh => { voxTried = Date.now(); return fetch("assets/voice/index.json" + (fresh ? "?t=" + voxTried : VOX_V ? "?v=" + VOX_V : ""), { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (j) VOX = j; }).catch(() => {}); };
 let voxReady = voxLoad();
-const voxPack = n => voxPacks[n] || (voxPacks[n] = fetch(`assets/voice/p${n}.bin`, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("no pack"); return r.arrayBuffer(); }).catch(e => { delete voxPacks[n]; throw e; }));
+/* A download can fail for a moment on a tablet, so ask up to three times before giving up. */
+const voxWait = ms => new Promise(ok => setTimeout(ok, ms));
+const voxGet = (n, left = 2) => fetch(`assets/voice/p${n}.bin`, { cache: left === 2 ? "no-cache" : "reload" }).then(r => { if (!r.ok) throw new Error("no pack"); return r.arrayBuffer(); }).catch(e => { if (!left) throw e; return voxWait(left === 2 ? 500 : 1500).then(() => voxGet(n, left - 1)); });
+const voxPack = n => voxPacks[n] || (voxPacks[n] = voxGet(n).catch(e => { delete voxPacks[n]; throw e; }));
+/* fetch the recordings a game is about to need, so its first lines start right away */
+const voxWarm = lines => voxReady.then(() => lines.forEach(t => (voxParts(t) || []).forEach(([n]) => voxPack(n).catch(() => {}))));
 function voxSentences(text) {
   const out = []; let cur = [];
   text.split(/\s+/).forEach(w => { if (!w) return; cur.push(w); if (/[.!?]$/.test(w)) { out.push(cur.join(" ")); cur = []; } });
@@ -113,16 +118,17 @@ function deviceSay(text) {
   const run = voxRun; u.onend = u.onerror = () => { if (run === voxRun) talkFrom = 0; };
   devTalk = true; speechSynthesis.speak(u);
 }
-function say(text) {
+function say(text) { sayLine(text, false); }
+function sayLine(text, again) {
   if (!store.voice || !text) return;
   hush();
   text = String(text); talkFrom = Date.now();
   const run = voxRun, parts = voxParts(text);
   if (!parts) {
     /* a line this list does not know: get the newest list once before the tablet's own voice steps in */
-    const wait = !VOX ? voxReady : Date.now() - voxTried > 20000 ? (voxReady = voxLoad(true)) : null;
+    const wait = !VOX ? voxReady.then(() => VOX || (voxReady = voxLoad(true))) : Date.now() - voxTried > 20000 ? (voxReady = voxLoad(true)) : null;
     if (!wait) return deviceSay(text);
-    wait.then(() => { if (run !== voxRun) return; if (voxParts(text)) say(text); else deviceSay(text); });
+    wait.then(() => { if (run !== voxRun) return; if (voxParts(text)) sayLine(text, again); else deviceSay(text); });
     return;
   }
   (async () => {
@@ -142,7 +148,12 @@ function say(text) {
         if (run !== voxRun) return;
       }
       talkFrom = 0;
-    } catch (e) { if (run === voxRun) deviceSay(text); }
+    } catch (e) {
+      /* try her own voice once more; the tablet's voice is the last resort */
+      if (run !== voxRun) return;
+      if (again) return deviceSay(text);
+      await voxWait(300); if (run === voxRun) sayLine(text, true);
+    }
   })();
 }
 

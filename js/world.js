@@ -163,6 +163,7 @@ const worldMap = (opts = {}) => {
   <g class="wmplane" pointer-events="none"><g stroke="${AN_INK}" stroke-width="3.500" stroke-linejoin="round"><path d="M-8 4L-26 30H-12L16 4Z" fill="#e8574a"/><path d="M-40 -4L-50 -26H-36L-22 -6Z" fill="#e8574a"/><path d="M-46 0C-40 -12 20 -16 40 -8C52 -2 50 8 38 10C10 16 -40 12 -46 0Z" fill="#fff"/><path d="M-2 -10L-18 -30H-6L18 -11Z" fill="#ff8375"/></g><g fill="#5fc1ee"><circle cx="-14" cy="-1" r="3.500"/><circle cx="0" cy="-2" r="3.500"/><circle cx="14" cy="-2" r="3.500"/><path d="M28 -7Q40 -6 42 0H28Z"/></g></g></svg>`;
 };
 function wmPut(ctx, opts, tap) {
+  voxWarm(["Find Africa.", "That is the emu."]);   /* one line from each file of map recordings */
   const box = el("div", "wmap", worldMap(opts));
   const at = k => box.querySelector(`.wmc[data-c="${k}"]`);
   box.querySelectorAll(".wmc").forEach(g => { const go = () => tap(g.dataset.c, g); g.addEventListener("click", go); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); });
