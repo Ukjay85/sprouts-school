@@ -3134,7 +3134,7 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
 @keyframes anhop { 40% { transform: translateY(-14px) scale(1.02, 1.03); } 85% { transform: scale(1.03, .97); } } @keyframes anleap { 45% { transform: translateY(-46px) scale(.97, 1.05); } 88% { transform: scale(1.06, .93); } }
 @keyframes annod { 30% { transform: rotate(-6deg); } 70% { transform: rotate(5deg); } } @keyframes answish { 50% { transform: rotate(-13deg); } } @keyframes anflap { 50% { transform: rotate(-20deg); } } @keyframes anfold { 50% { transform: scaleX(.45); } }
 @keyframes anfloat { 25% { transform: translate(-16px, -26px) rotate(-4deg); } 65% { transform: translate(16px, -20px) rotate(4deg); } } @keyframes answim { 30% { transform: translateX(-12px); } 70% { transform: translateX(16px); } } @keyframes ancreep { 50% { transform: translateX(-14px) scaleX(1.05); } }
-.animal.baby .an-all { transform: scale(.66); } .animal.baby .an-head { transform: scale(1.3); } .animal.baby .an-adult { display: none; }
+.animal.baby .an-all { transform: scale(.76); }
 .play.sc.g-meetAnimals .stage { padding: 0; max-width: none; min-height: 420px; overflow: hidden; } .zoo { position: absolute !important; inset: 0; } .anscene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .zoogrid { position: absolute; inset: 7% 2% 1%; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 1% 1%; max-width: 1500px; margin: 0 auto; }
 .zb { display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; padding: 0 2% 2px; background: none; border: 0; border-radius: 30px; box-shadow: none; cursor: pointer; touch-action: manipulation; } .zb .animal { flex: 1; min-height: 0; width: 100%; }
@@ -3159,7 +3159,7 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
   .play.sc.a-zoo.g-matching .stage { min-height: 0; padding: 6px 10px; } .play.sc.a-zoo.g-matching .cols { flex-direction: column; gap: 10px; } .play.sc.a-zoo.g-matching .col { flex-direction: row; } .play.sc.a-zoo.g-matching.g-matching { --ah: clamp(48px, (100vh - 200px) / 2 - 34px, 110px); }
   .play.sc.a-zoo.g-sorting .stage { flex-direction: row; min-height: 0; gap: 14px; padding: 6px 10px; } .play.sc.a-zoo.g-sorting .stage > .row { min-height: 0 !important; flex-wrap: nowrap; } .play.sc.a-zoo.g-sorting .sq { display: none; } .play.sc.a-zoo.g-sorting .bin { min-height: 130px; }
 }
-.animal.mom:is(.an-deer, .an-lion) .an-adult { display: none; }
+
 .animal .an-pt { transform-box: fill-box; transform-origin: 50% 100%; } .animal.go .an-pt { animation: anwig .55s ease-in-out 2; } .animal.go:is(.an-butterfly, .an-bee) .an-pt { transform-origin: 50% 50%; animation: anflit .22s ease-in-out 6; } .animal.go:is(.an-snail, .an-turtle, .an-crocodile) .an-pt { animation-duration: 1.1s; animation-iteration-count: 1; }
 @keyframes anwig { 30% { transform: rotate(-5deg); } 70% { transform: rotate(5deg); } } @keyframes anflit { 50% { transform: scaleX(.82); } }
 
@@ -3179,3 +3179,5 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
 @media (prefers-reduced-motion: reduce) { .wmsvg, .wmplane { transition: none; } .wmc.glow .wmland, .wmc.shake { animation: none; } .wmc.glow .wmland { stroke: #fff; stroke-width: 9; } }
 /* sideways phone: six painted animals in one row, with the scene behind them */
 @media (orientation: landscape) and (max-height: 520px) { .play .zoo .zoogrid.zoogrid { grid-template: minmax(0, 1fr) / repeat(6, minmax(0, 1fr)); inset: 14% 1% 3%; gap: 0; } .zoo { overflow: hidden; } .anscene.near { height: 150%; } .zb { padding: 0 2px 2px; } }
+/* Moms and Babies on a sideways tablet or laptop: moms in a row on top, babies in a row below, big cards */
+@media (orientation: landscape) and (min-height: 521px) { .play.sc.a-zoo.g-matching { --ah: clamp(90px, min((100vh - 230px) / 2 - 56px, 22vw), 300px); } .play.sc.a-zoo.g-matching:has(.col .opt:nth-child(4)) { --ah: clamp(80px, min((100vh - 230px) / 2 - 56px, 15.5vw), 300px); } .play.sc.a-zoo.g-matching .cols { flex-direction: column; gap: clamp(16px, 3.5vh, 36px); } .play.sc.a-zoo.g-matching .col { flex-direction: row; gap: clamp(14px, 2.4vw, 36px); } }

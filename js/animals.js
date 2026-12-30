@@ -113,7 +113,7 @@ const ANIMAL_ART = {
       ${anEye(118, 74, 8.5)}${anCheek(120, 97, 10)}</g>`;
   }
 };
-/* the painted animals (assets/animals). Moms and Babies still uses the drawn ones above, because it needs a lion without a mane and a deer without antlers */
+/* the painted animals (assets/animals). Every baby has its own picture (cow-baby), and so do the lion and deer moms (lion-mom), who have no mane or antlers */
 let anPicId = 0;
 const anPic = k => {
   const img = (x, y, w, h, fit = "xMidYMax") => `<image href="assets/animals/${k}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit} meet"/>`;
@@ -125,7 +125,7 @@ const anPic = k => {
     <g class="an-head">${img(48, 88, 200, 134, "xMidYMid")}</g><g fill="none" stroke="#fff" stroke-width="3.500" opacity=".9"><circle cx="58" cy="120" r="6"/><circle cx="70" cy="102" r="4"/></g>
     <path d="${glass}" fill="none" stroke="#3b3357" stroke-width="5" stroke-linejoin="round"/><ellipse cx="160" cy="40" rx="66" ry="10" fill="#dff5ff" stroke="#3b3357" stroke-width="5"/><path d="M46 178Q32 136 60 96" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".75"/>`;
 };
-const animalArt = (k, cls = "", shade = false) => `<svg class="animal an-${k} ${cls}" viewBox="0 0 320 264" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${shade ? '<ellipse cx="160" cy="249" rx="118" ry="11" fill="rgba(43,35,80,.24)"/>' : ""}<g class="an-all">${/mom|baby/.test(cls) ? ANIMAL_ART[k]() : anPic(k)}</g></svg>`;
+const animalArt = (k, cls = "", shade = false) => `<svg class="animal an-${k} ${cls}" viewBox="0 0 320 264" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${shade ? '<ellipse cx="160" cy="249" rx="118" ry="11" fill="rgba(43,35,80,.24)"/>' : ""}<g class="an-all">${anPic(cls === "baby" ? k + "-baby" : cls === "mom" && /^(lion|deer)$/.test(k) ? k + "-mom" : k)}</g></svg>`;
 
 /* ---------- pets, backyard, forest and wild animals ---------- */
 /* a leg with a soft paw that points the way the animal is facing */
