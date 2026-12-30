@@ -117,6 +117,7 @@ const ANIMAL_ART = {
 let anPicId = 0;
 const anPic = k => {
   const img = (x, y, w, h, fit = "xMidYMax") => `<image href="assets/animals/${k}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit} meet"/>`;
+  if (k === "orca") return `<ellipse cx="160" cy="212" rx="156" ry="46" fill="#eaf6ff" stroke="#7fa9d8" stroke-width="4"/><ellipse cx="160" cy="214" rx="142" ry="38" fill="#2f7fc4"/><path d="M40 206q14 -9 28 0t28 0M214 236q14 -9 28 0t28 0" fill="none" stroke="#bfe6ff" stroke-width="5" stroke-linecap="round"/><g class="an-pt">${img(14, 18, 292, 198)}</g><path transform="translate(38 -4)" d="M182 214Q176 188 196 194Q202 174 220 188Q236 172 246 190Q266 184 268 204Q278 222 254 226Q214 234 190 226Z" fill="#dff4ff" stroke="#7fc0ee" stroke-width="4" stroke-linejoin="round"/>`;
   if (k !== "goldfish") return `<g class="an-pt">${img(4, 2, 312, 250)}</g>`;
   const id = "bowl" + (++anPicId), glass = "M96 40C40 66 22 104 22 144C22 196 60 250 104 250H216C260 250 298 196 298 144C298 104 280 66 224 40Z";
   return `<defs><linearGradient id="${id}w" x2="0" y2="1"><stop stop-color="#bfeaff"/><stop offset="1" stop-color="#5cb8ea"/></linearGradient><clipPath id="${id}c"><path d="${glass}"/></clipPath></defs>

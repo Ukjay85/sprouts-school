@@ -102,14 +102,30 @@ Object.assign(ANIMAL_ART, {
     ${anPart("M76 92 C72 54 102 28 138 28 C176 30 202 58 196 96 C192 128 164 142 134 140 C100 140 78 124 76 92Z", W, `<path d="M96 24 C120 48 160 44 204 62 L190 22Z" fill="${B}"/><path d="M84 82 C116 66 160 72 204 92 L200 112 C164 94 124 92 92 98Z" fill="${B}"/><path d="M100 136 Q150 146 200 104 V150 H100Z" fill="${S}"/>`)}
     ${anRing(120, 84, 13)}${anEye(119, 85, 9.5)}${anCheek(116, 114, 9)}</g>`; }
 });
-Object.assign(ANIMAL_SETS, { africa: ["rhino", "cheetah", "gorilla", "ostrich", "crocodile", "meerkat"], australia: ["kangaroo", "koala", "emu", "platypus", "wombat", "kookaburra"] });
+Object.assign(ANIMAL_SETS, {
+  northamerica: ["bison", "moose", "eagle", "skunk", "armadillo", "prairiedog"], southamerica: ["llama", "toucan", "sloth", "jaguar", "capybara", "anteater"], europe: ["hedgehog", "badger", "ibex", "stork", "puffin", "lynx"],
+  asia: ["panda", "tiger", "camel", "orangutan", "peacock", "redpanda"], antarctica: ["emperor", "chinstrap", "seal", "orca", "albatross", "skua"], africa: ["rhino", "cheetah", "gorilla", "ostrich", "crocodile", "meerkat"], australia: ["kangaroo", "koala", "emu", "platypus", "wombat", "kookaburra"]
+});
+/* the full name, for animals whose picture name is short */
+const WORLD_NAME = { eagle: "bald eagle", prairiedog: "prairie dog", redpanda: "red panda", emperor: "emperor penguin", chinstrap: "chinstrap penguin" };
+const wName = k => WORLD_NAME[k] || k;
 Object.assign(ANIMAL_FACT, {
   rhino: "A rhino has big horns on its nose.", cheetah: "The cheetah is the fastest runner on land.", gorilla: "A gorilla walks on its feet and its knuckles.", ostrich: "The ostrich is the biggest bird in the world.", crocodile: "A mother crocodile carries her babies gently in her mouth.", meerkat: "Meerkats stand up tall to look all around.",
-  kangaroo: "A kangaroo hops on its two big back legs.", koala: "A koala lives up in the trees and eats the leaves.", emu: "The emu is a very tall bird that cannot fly.", platypus: "A platypus has a bill like a duck and a tail like a beaver.", wombat: "A wombat digs long tunnels to live in.", kookaburra: "The call of a kookaburra sounds like laughing."
+  kangaroo: "A kangaroo hops on its two big back legs.", koala: "A koala lives up in the trees and eats the leaves.", emu: "The emu is a very tall bird that cannot fly.", platypus: "A platypus has a bill like a duck and a tail like a beaver.", wombat: "A wombat digs long tunnels to live in.", kookaburra: "The call of a kookaburra sounds like laughing.",
+  bison: "A bison has a big, shaggy coat to keep it warm in the snow.", moose: "A moose is the biggest kind of deer.", eagle: "A bald eagle builds a huge nest up high in a tree.", skunk: "A skunk makes a very stinky smell to stay safe.", armadillo: "An armadillo wears a hard shell on its back.", prairiedog: "Prairie dogs live together in towns under the ground.",
+  llama: "A llama carries things up the mountains for people.", toucan: "A toucan picks fruit with its long, bright beak.", sloth: "A sloth hangs in the trees and moves very slowly.", jaguar: "A jaguar is a big cat that loves to swim.", capybara: "A capybara looks like a giant guinea pig.", anteater: "An anteater eats ants with its very long tongue.",
+  hedgehog: "A hedgehog rolls up into a prickly ball to stay safe.", badger: "A badger digs a home with many rooms under the ground.", ibex: "An ibex climbs steep, rocky mountains.", stork: "A stork builds a big nest of sticks, sometimes on a rooftop.", puffin: "A puffin has a bright, colorful beak and can swim under the water.", lynx: "A lynx has big, furry feet for walking on the snow.",
+  panda: "A panda eats bamboo almost all day long.", tiger: "Every tiger has its own special stripes.", camel: "This kind of camel has two humps on its back.", orangutan: "An orangutan swings through the trees with its long arms.", peacock: "A peacock opens his tail like a giant fan.", redpanda: "A red panda wraps up in its fluffy tail to stay warm.",
+  emperor: "The emperor penguin is the biggest penguin in the world.", chinstrap: "A chinstrap penguin has a thin black line under its chin.", seal: "A seal has thick fat called blubber to keep it warm in icy water.", orca: "An orca swims with its family, called a pod.", albatross: "An albatross has the longest wings of any bird.", skua: "A skua is a strong brown bird that makes its nest on the ground."
 });
 const WORLD_ASK = {
   rhino: "Who has big horns on its nose?", cheetah: "Who is the fastest runner on land?", gorilla: "Who walks on its knuckles?", ostrich: "Who is the biggest bird in the world?", crocodile: "Who carries her babies gently in her mouth?", meerkat: "Who stands up tall to look all around?",
-  kangaroo: "Who hops on two big back legs?", koala: "Who lives in the trees and eats the leaves?", emu: "Which tall bird cannot fly?", platypus: "Who has a bill like a duck and a tail like a beaver?", wombat: "Who digs long tunnels to live in?", kookaburra: "Whose call sounds like laughing?"
+  kangaroo: "Who hops on two big back legs?", koala: "Who lives in the trees and eats the leaves?", emu: "Which tall bird cannot fly?", platypus: "Who has a bill like a duck and a tail like a beaver?", wombat: "Who digs long tunnels to live in?", kookaburra: "Whose call sounds like laughing?",
+  bison: "Who has a big, shaggy coat to keep it warm in the snow?", moose: "Who is the biggest kind of deer?", eagle: "Who builds a huge nest up high in a tree?", skunk: "Who makes a very stinky smell to stay safe?", armadillo: "Who wears a hard shell on its back?", prairiedog: "Who lives in a town under the ground?",
+  llama: "Who carries things up the mountains for people?", toucan: "Who picks fruit with a long, bright beak?", sloth: "Who hangs in the trees and moves very slowly?", jaguar: "Which big cat loves to swim?", capybara: "Who looks like a giant guinea pig?", anteater: "Who eats ants with a very long tongue?",
+  hedgehog: "Who rolls up into a prickly ball to stay safe?", badger: "Who digs a home with many rooms under the ground?", ibex: "Who climbs steep, rocky mountains?", stork: "Who builds a big nest of sticks, sometimes on a rooftop?", puffin: "Who has a bright, colorful beak and can swim under the water?", lynx: "Who has big, furry feet for walking on the snow?",
+  panda: "Who eats bamboo almost all day long?", tiger: "Who has its own special stripes?", camel: "Who has two humps on its back?", orangutan: "Who swings through the trees with its long arms?", peacock: "Who opens his tail like a giant fan?", redpanda: "Who wraps up in its fluffy tail to stay warm?",
+  emperor: "Who is the biggest penguin in the world?", chinstrap: "Who has a thin black line under its chin?", seal: "Who has thick blubber to keep it warm in icy water?", orca: "Who swims with its family, called a pod?", albatross: "Who has the longest wings of any bird?", skua: "Which strong brown bird makes its nest on the ground?"
 };
 
 /* ---------- the world map: real places, drawn from longitude and latitude; colors as on a Montessori map ---------- */
@@ -148,7 +164,7 @@ const wmDecor = () => {
   const pine = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" ${o}><path d="M0 0V-6"/><path d="M-9 -5L0 -25L9 -5Z" fill="#3a9a5b"/></g>`;
   const palm = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" ${o}><path d="M0 0Q4 -10 1 -18" fill="none" stroke-width="4"/><path d="M1 -18Q-10 -26 -14 -14Q-6 -18 1 -18Q0 -30 12 -28Q6 -22 1 -18Q14 -22 15 -11Q8 -17 1 -18Z" fill="#49b04f"/></g>`;
   const wave = (x, y) => `<path d="M${x} ${y}q8 -8 16 0t16 0" fill="none" stroke="#dff5ff" stroke-width="4" stroke-linecap="round" opacity=".85"/>`;
-  return { land: mt(158, 150) + mt(176, 166, .8) + pine(212, 92) + pine(228, 98, .9) + pine(292, 122) + palm(292, 288) + palm(322, 290) + mt(272, 336, .8) + mt(277, 372, .7) + pine(600, 98, .8) + pine(614, 104, .8) + mt(712, 188) + mt(736, 192, .85) + pine(740, 82) + pine(800, 84) + pine(822, 88, .9) + palm(748, 232, .9) + palm(522, 306, .9) + palm(548, 312, .9) + `<path d="M318 44Q346 32 376 40Q372 58 356 74Q342 62 336 54Q326 52 318 44Z" fill="#fff"/><path d="M334 44l10 5l10 -5M346 58l8 4" fill="none" stroke="#c3d8ec" stroke-width="3.500" stroke-linecap="round"/>`,
+  return { land: mt(158, 150) + mt(176, 166, .8) + pine(212, 92) + pine(228, 98, .9) + pine(292, 122) + palm(350, 314, .85) + palm(366, 306, .8) + mt(272, 336, .8) + mt(277, 372, .7) + pine(600, 98, .8) + pine(614, 104, .8) + mt(712, 188) + mt(736, 192, .85) + pine(740, 82) + pine(800, 84) + pine(822, 88, .9) + palm(748, 232, .9) + palm(522, 306, .9) + palm(548, 312, .9) + `<path d="M318 44Q346 32 376 40Q372 58 356 74Q342 62 336 54Q326 52 318 44Z" fill="#fff"/><path d="M334 44l10 5l10 -5M346 58l8 4" fill="none" stroke="#c3d8ec" stroke-width="3.500" stroke-linecap="round"/>`,
     sea: [[40, 240], [92, 300], [180, 360], [60, 420], [150, 470], [400, 200], [430, 300], [410, 420], [500, 462], [640, 330], [690, 420], [760, 470], [900, 250], [950, 300], [930, 470], [410, 130]].map(p => wave(...p)).join("") + `<g transform="translate(420 366)" ${o}><path d="M-24 0H24L16 13H-16Z" fill="#e8574a"/><path d="M0 -2V-38" /><path d="M3 -37L24 -6H3Z" fill="#fff"/><path d="M-3 -31L-18 -6H-3Z" fill="#ffd21f"/></g><g transform="translate(672 384)" ${o}><path d="M-30 4C-28 -18 14 -22 26 -2C32 -4 34 -12 42 -14C44 -6 38 2 28 8C16 18 -26 18 -30 4Z" fill="#5a8fd8"/><path d="M-29 6C-14 16 8 16 24 9C8 20 -24 18 -29 6Z" fill="#d9ecff" stroke="none"/><circle cx="-18" cy="-1" r="2.500" fill="${AN_INK}" stroke="none"/><path d="M-8 -18Q-8 -30 -16 -30M-8 -18Q-8 -30 0 -30" fill="none" stroke="#fff" stroke-width="4"/></g>` };
 };
 let wmId = 0;
@@ -163,7 +179,7 @@ const worldMap = (opts = {}) => {
   <g class="wmplane" pointer-events="none"><g stroke="${AN_INK}" stroke-width="3.500" stroke-linejoin="round"><path d="M-8 4L-26 30H-12L16 4Z" fill="#e8574a"/><path d="M-40 -4L-50 -26H-36L-22 -6Z" fill="#e8574a"/><path d="M-46 0C-40 -12 20 -16 40 -8C52 -2 50 8 38 10C10 16 -40 12 -46 0Z" fill="#fff"/><path d="M-2 -10L-18 -30H-6L18 -11Z" fill="#ff8375"/></g><g fill="#5fc1ee"><circle cx="-14" cy="-1" r="3.500"/><circle cx="0" cy="-2" r="3.500"/><circle cx="14" cy="-2" r="3.500"/><path d="M28 -7Q40 -6 42 0H28Z"/></g></g></svg>`;
 };
 function wmPut(ctx, opts, tap) {
-  voxWarm(["Find Africa.", "That is the emu."]);   /* one line from each file of map recordings */
+  voxWarm(["Find Africa.", "That is the emu.", "Where shall we go? Tap a place on the map.", "Who picks fruit with a long, bright beak?", "Where does the bald eagle live?"]);   /* one line from each file of map recordings */
   const box = el("div", "wmap", worldMap(opts));
   const at = k => box.querySelector(`.wmc[data-c="${k}"]`);
   box.querySelectorAll(".wmc").forEach(g => { const go = () => tap(g.dataset.c, g); g.addEventListener("click", go); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); });
@@ -171,28 +187,30 @@ function wmPut(ctx, opts, tap) {
 }
 
 /* ---------- where each set lives ---------- */
-const WORLD_SCENE = { africa: () => anScene("wild", true), australia: () => anScene("australia", true) };
+const WORLD_SCENE = k => anScene(k === "africa" ? "wild" : k, true);
 
 /* ================= Animals Around the World: pick a place on the map, meet who lives there, then answer clues ================= */
-const WORLD_TRIP = { africa: "gorilla", australia: "kangaroo" };
-const WM_AT = { africa: [545, 256], australia: [845, 350] };
-const aOr = k => (/^[aeiou]/.test(k) ? "an " : "a ") + k;
+/* the animal that stands for each place, and where it stands on the map: x, y, size */
+const WORLD_TRIP = { northamerica: ["bison", 178, 58, 78], southamerica: ["toucan", 268, 246, 74], europe: ["hedgehog", 514, 46, 70], africa: ["gorilla", 496, 178, 80], asia: ["panda", 712, 40, 84], australia: ["kangaroo", 806, 336, 74], antarctica: ["emperor", 650, 474, 78] };
+const WM_AT = { northamerica: [235, 150], southamerica: [308, 330], europe: [560, 122], africa: [545, 256], asia: [760, 140], australia: [838, 400], antarctica: [540, 520] };
+const aOr = k => (/^[aeiou]/.test(wName(k)) ? "an " : "a ") + wName(k);
+/* two trips to a game. The checks stay on from day to day until all seven places have been seen, then the map starts fresh */
 function worldTrip(ctx, cfg) {
-  const places = Object.keys(WORLD_TRIP), been = new Set(), asks = cfg.asks || 3;
-  let from = [430, 250];
+  const places = Object.keys(WORLD_TRIP), asks = cfg.asks || 3, stops = cfg.stops || 2, total = stops * (6 + asks);
+  let trips = 0, from = [430, 250];
+  if (!Array.isArray(store.trips) || places.every(k => store.trips.includes(k))) store.trips = [];
   map();
   function map() {
-    let busy = false; const left = places.filter(k => !been.has(k));
-    if (!left.length) return ctx.done();
-    const M = wmPut(ctx, { names: true, pals: [["gorilla", 502, 172, 84], ["kangaroo", 806, 318, 74]] }, go), row = el("div", "row wmcards"), plane = M.box.querySelector(".wmplane");
+    let busy = false; const been = store.trips, left = places.filter(k => !been.includes(k));
+    if (trips >= stops || !left.length) return ctx.done();
+    const M = wmPut(ctx, { names: true, pals: places.map(k => WORLD_TRIP[k]) }, go), row = el("div", "row wmcards"), plane = M.box.querySelector(".wmplane");
     const fly = p => { plane.style.transform = `translate(${p[0]}px, ${p[1]}px)`; };
     fly(from); left.forEach(k => M.glow(k));
-    places.forEach(k => { const b = btn("wmcard" + (been.has(k) ? " been" : ""), animalArt(WORLD_TRIP[k]) + `<span>${WORLD[k].name}</span>`, () => go(k), WORLD[k].name); b.style.setProperty("--c", WORLD[k].fill); row.append(b); });
-    ctx.stage.replaceChildren(M.box, row); ctx.pips(been.size, places.length);
-    ctx.prompt(been.size ? `Now let's fly to ${WORLD[left[0]].name}.` : "Where shall we go? Tap Africa or Australia.");
+    places.forEach(k => { const b = btn("wmcard" + (been.includes(k) ? " been" : ""), animalArt(WORLD_TRIP[k][0]) + `<span>${WORLD[k].name}</span>`, () => go(k), WORLD[k].name); b.style.setProperty("--c", k === "antarctica" ? "#cfe6fa" : WORLD[k].fill); row.append(b); });
+    ctx.stage.replaceChildren(M.box, row); ctx.pips(trips * (6 + asks), total);
+    ctx.prompt(trips ? "Where shall we go next? Tap a place on the map." : "Where shall we go? Tap a place on the map.");
     function go(k) {
       if (busy) return;
-      if (!places.includes(k)) { sfx.soft(); M.shake(M.at(k)); return say(`That is ${WORLD[k].name}.`); }
       busy = true; sfx.pop(); places.forEach(p => M.glow(p, false)); from = WM_AT[k]; fly(from);
       say(`Let's fly to ${WORLD[k].name}!`);
       ctx.later(() => { M.box.style.setProperty("--zx", WM_AT[k][0] / 10 + "%"); M.box.style.setProperty("--zy", WM_AT[k][1] / 5.7 + "%"); M.box.classList.add("zoom"); }, 1300);
@@ -200,27 +218,27 @@ function worldTrip(ctx, cfg) {
     }
   }
   function visit(place) {
-    const list = shuffle(ANIMAL_SETS[place]), order = shuffle(list).slice(0, asks), total = 6 + asks, met = new Set(), cells = {};
-    const wrap = el("div", "zoo", WORLD_SCENE[place]()), grid = el("div", "zoogrid");
+    const list = shuffle(ANIMAL_SETS[place]), order = shuffle(list).slice(0, asks), base = trips * (6 + asks), met = new Set(), cells = {};
+    const wrap = el("div", "zoo", WORLD_SCENE(place)), grid = el("div", "zoogrid");
     let goal = null, found = 0, miss = 0, busy = false;
-    list.forEach(k => { cells[k] = btn("zb", animalArt(k, "", true) + `<span class="zn">${k}</span>`, () => tap(k), k); grid.append(cells[k]); });
-    wrap.append(grid); ctx.stage.replaceChildren(wrap); ctx.pips(0, total);
+    list.forEach(k => { cells[k] = btn("zb", animalArt(k, "", true) + `<span class="zn">${wName(k)}</span>`, () => tap(k), wName(k)); grid.append(cells[k]); });
+    wrap.append(grid); ctx.stage.replaceChildren(wrap); ctx.pips(base, total);
     ctx.prompt(`Welcome to ${WORLD[place].name}! Tap each animal to meet it.`);
     function tap(k) {
       if (busy) return;
       if (!goal) {
         anGo(cells[k]); sfx.pop(); say(`This is ${aOr(k)}. ${ANIMAL_FACT[k]}`);
         if (met.has(k)) return;
-        met.add(k); cells[k].classList.add("met"); ctx.pips(met.size, total);
+        met.add(k); cells[k].classList.add("met"); ctx.pips(base + met.size, total);
         if (met.size === 6) { busy = true; anAfter(ctx, 2200, ask); }
         return;
       }
-      if (k !== goal) { miss++; wrong(cells[k]); say(`That is the ${k}. ${WORLD_ASK[goal]}`); if (miss >= 2) cells[goal].classList.add("glow"); return; }
-      busy = true; cells[k].classList.remove("glow"); anGo(cells[k]); sfx.good(); burst(cells[k]); found++; ctx.pips(6 + found, total);
+      if (k !== goal) { miss++; wrong(cells[k]); say(`That is the ${wName(k)}. ${WORLD_ASK[goal]}`); if (miss >= 2) cells[goal].classList.add("glow"); return; }
+      busy = true; cells[k].classList.remove("glow"); anGo(cells[k]); sfx.good(); burst(cells[k]); found++; ctx.pips(base + 6 + found, total);
       say(`Yes! ${ANIMAL_FACT[k]}`); anAfter(ctx, 1900, ask);
     }
     function ask() {
-      if (found >= asks) { been.add(place); return map(); }
+      if (found >= asks) { trips++; if (!store.trips.includes(place)) store.trips.push(place); save(); return map(); }
       goal = order[found]; miss = 0; busy = false; ctx.prompt(WORLD_ASK[goal]);
     }
   }
@@ -246,31 +264,31 @@ function findContinents(ctx) {
 }
 
 /* ================= Where Does It Live? An animal waits in the corner; tap the continent it comes from ================= */
-const WORLD_HOME = { africa: [...ANIMAL_SETS.africa, "lion", "giraffe", "zebra", "hippo"], australia: ANIMAL_SETS.australia };
-const WM_SPOT = { africa: [[478, 196], [536, 196], [530, 262], [548, 322]], australia: [[784, 318], [832, 314], [786, 356], [836, 356]] };
-function worldHome(ctx, cfg) {
-  const half = (cfg.n || 8) / 2, order = shuffle(Object.entries(WORLD_HOME).flatMap(([c, l]) => sample(l, half).map(k => [k, c]))), put = { africa: 0, australia: 0 };
+/* only animals with one clear home on the map: no orca (every ocean), rhino or crocodile (Africa and Asia) */
+const WORLD_HOME = { northamerica: ["bison", "eagle", "prairiedog"], southamerica: ["llama", "toucan", "sloth", "capybara", "anteater"], europe: ["hedgehog", "badger", "ibex"], africa: ["cheetah", "gorilla", "ostrich", "meerkat", "giraffe", "zebra", "hippo"], asia: ["panda", "tiger", "orangutan", "peacock", "redpanda"], australia: ANIMAL_SETS.australia, antarctica: ["emperor", "chinstrap"] };
+function worldHome(ctx) {
+  const order = shuffle(Object.entries(WORLD_HOME).map(([c, l]) => [sample(l, 1)[0], c]));
   const M = wmPut(ctx, { names: true }, tap), card = el("div", "wmwho"); let i = 0, miss = 0, busy = false;
   M.box.append(card); ctx.stage.replaceChildren(M.box); ask();
   function ask() {
     ctx.pips(i, order.length);
     if (i >= order.length) return ctx.done();
     miss = 0; busy = false; const k = order[i][0];
-    card.innerHTML = animalArt(k) + `<span>${k}</span>`; card.classList.remove("gone");
-    ctx.prompt(`Where does the ${k} live?`);
+    card.innerHTML = animalArt(k) + `<span>${wName(k)}</span>`; card.classList.remove("gone");
+    ctx.prompt(`Where does the ${wName(k)} live?`);
   }
   function tap(c, g) {
     if (busy) return;
     const [k, home] = order[i], H = WORLD[home].name;
-    if (c !== home) { miss++; sfx.soft(); M.shake(g); say(miss < 2 ? `That is ${WORLD[c].name}. Try another place.` : `The ${k} lives in ${H}. Tap ${H}.`); if (miss >= 2) M.glow(home); return; }
+    if (c !== home) { miss++; sfx.soft(); M.shake(g); say(miss < 2 ? `That is ${WORLD[c].name}. Try another place.` : `The ${wName(k)} lives in ${H}. Tap ${H}.`); if (miss >= 2) M.glow(home); return; }
     busy = true; M.glow(home, false); card.classList.add("gone"); sfx.good(); burst(M.at(home));
-    const [x, y] = WM_SPOT[home][put[home]++ % 4];
-    M.box.querySelector("svg.wmsvg").insertAdjacentHTML("beforeend", `<g class="wmpal in" pointer-events="none"><svg x="${x}" y="${y}" width="58" height="48" viewBox="0 0 320 264" overflow="visible">${anPic(k)}</svg></g>`);
-    i++; say(`Yes! The ${k} lives in ${H}. ${ANIMAL_FACT[k]}`); anAfter(ctx, 1900, ask);
+    const [, x, y, z] = WORLD_TRIP[home];
+    M.box.querySelector("svg.wmsvg").insertAdjacentHTML("beforeend", `<g class="wmpal in" pointer-events="none"><svg x="${x}" y="${y}" width="${z}" height="${z * .825}" viewBox="0 0 320 264" overflow="visible">${anPic(k)}</svg></g>`);
+    i++; say(`Yes! The ${wName(k)} lives in ${H}. ${ANIMAL_FACT[k]}`); anAfter(ctx, 1900, ask);
   }
 }
 
 /* ---------- onto the Animals shelf (ages 5 to 7) ---------- */
 const WM_ICON = `<svg class="animal wmicon" viewBox="0 0 320 264" aria-hidden="true">${(() => { const d = k => WORLD[k].land.slice(0, 1).map(wmPath).join(""); return `<clipPath id="wmglobe"><circle cx="160" cy="132" r="118"/></clipPath><circle cx="160" cy="132" r="118" fill="#4db4ec"/><g clip-path="url(#wmglobe)"><g transform="translate(-330 -128) scale(.98)" stroke="${AN_INK}" stroke-width="5">${["africa", "europe", "asia", "southamerica"].map(k => `<path d="${d(k)}" fill="${WORLD[k].fill}"/>`).join("")}</g><path d="M200 0Q300 130 180 264H320V0Z" fill="${AN_INK}" opacity=".13"/></g><circle cx="160" cy="132" r="118" fill="none" stroke="${AN_INK}" stroke-width="9"/><path d="M76 84Q94 50 126 38" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".8"/>`; })()}</svg>`;
-AGES.find(a => a.age === 5).acts.push(A("zoo", animalArt("kangaroo"), "Animals Around the World", worldTrip, { asks: 3 }));
-AGES.find(a => a.age === 6).acts.push(A("zoo", WM_ICON, "Find the Continents", findContinents), A("zoo", animalArt("koala"), "Where Does It Live?", worldHome, { n: 8 }));
+AGES.find(a => a.age === 5).acts.push(A("zoo", animalArt("kangaroo"), "Animals Around the World", worldTrip, { asks: 3, stops: 2 }));
+AGES.find(a => a.age === 6).acts.push(A("zoo", WM_ICON, "Find the Continents", findContinents), A("zoo", animalArt("koala"), "Where Does It Live?", worldHome));
