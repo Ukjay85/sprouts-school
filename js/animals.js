@@ -113,7 +113,19 @@ const ANIMAL_ART = {
       ${anEye(118, 74, 8.5)}${anCheek(120, 97, 10)}</g>`;
   }
 };
-const animalArt = (k, cls = "", shade = false) => `<svg class="animal an-${k} ${cls}" viewBox="0 0 320 264" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${shade ? '<ellipse cx="172" cy="249" rx="112" ry="13" fill="rgba(43,35,80,.2)"/>' : ""}<g class="an-all">${ANIMAL_ART[k]()}</g></svg>`;
+/* the painted animals (assets/animals). Moms and Babies still uses the drawn ones above, because it needs a lion without a mane and a deer without antlers */
+let anPicId = 0;
+const anPic = k => {
+  const img = (x, y, w, h, fit = "xMidYMax") => `<image href="assets/animals/${k}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${fit} meet"/>`;
+  if (k !== "goldfish") return `<g class="an-pt">${img(4, 2, 312, 250)}</g>`;
+  const id = "bowl" + (++anPicId), glass = "M96 40C40 66 22 104 22 144C22 196 60 250 104 250H216C260 250 298 196 298 144C298 104 280 66 224 40Z";
+  return `<defs><linearGradient id="${id}w" x2="0" y2="1"><stop stop-color="#bfeaff"/><stop offset="1" stop-color="#5cb8ea"/></linearGradient><clipPath id="${id}c"><path d="${glass}"/></clipPath></defs>
+    <path d="${glass}" fill="#eefaff"/><g clip-path="url(#${id}c)"><path d="M0 84Q80 74 160 84T320 84V264H0Z" fill="url(#${id}w)"/><path d="M0 84Q80 74 160 84T320 84" fill="none" stroke="#fff" stroke-width="5"/>
+    <path d="M20 232Q90 208 160 224T300 222V264H20Z" fill="#e8c98d"/><g fill="#c99f62"><circle cx="92" cy="236" r="6"/><circle cx="142" cy="240" r="5"/><circle cx="196" cy="236" r="7"/><circle cx="232" cy="242" r="5"/></g><path d="M250 232Q236 200 252 176T244 126M236 234Q222 208 230 186" fill="none" stroke="#3f9f5b" stroke-width="8" stroke-linecap="round"/></g>
+    <g class="an-head">${img(48, 88, 200, 134, "xMidYMid")}</g><g fill="none" stroke="#fff" stroke-width="3.500" opacity=".9"><circle cx="58" cy="120" r="6"/><circle cx="70" cy="102" r="4"/></g>
+    <path d="${glass}" fill="none" stroke="#3b3357" stroke-width="5" stroke-linejoin="round"/><ellipse cx="160" cy="40" rx="66" ry="10" fill="#dff5ff" stroke="#3b3357" stroke-width="5"/><path d="M46 178Q32 136 60 96" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".75"/>`;
+};
+const animalArt = (k, cls = "", shade = false) => `<svg class="animal an-${k} ${cls}" viewBox="0 0 320 264" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${shade ? '<ellipse cx="160" cy="249" rx="118" ry="11" fill="rgba(43,35,80,.24)"/>' : ""}<g class="an-all">${/mom|baby/.test(cls) ? ANIMAL_ART[k]() : anPic(k)}</g></svg>`;
 
 /* ---------- pets, backyard, forest and wild animals ---------- */
 /* a leg with a soft paw that points the way the animal is facing */
@@ -310,36 +322,9 @@ Object.assign(ANIMAL_ART, {
       ${anPart("M66 152 H78 V163 Q72 167 66 163Z", "#fff", "", 3)}${anPart("M114 152 H126 V163 Q120 167 114 163Z", "#fff", "", 3)}${anLine("M46 146 Q96 162 146 146")}${anEll(76, 128, 6, 8, "#5d4770")}${anEll(116, 128, 6, 8, "#5d4770")}${anEye(74, 88, 8.500)}${anEye(118, 88, 8.500)}${anCheek(50, 134)}${anCheek(142, 134)}` }); }
 });
 
-/* ---------- where they live: one wide scene for each set ---------- */
-let anSceneId = 0;
-const anScene = k => {
-  const id = "ans" + (++anSceneId), o = `stroke="${AN_INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
-  const grad = (n, a, b) => `<linearGradient id="${id}${n}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-  const cloud = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff"><ellipse rx="58" ry="20"/><circle cx="-20" cy="-16" r="24"/><circle cx="18" cy="-20" r="29"/></g>`;
-  const flower = (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M0 0V18" stroke="#3f8f3a" stroke-width="4"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="${(6.5 * Math.cos(a / 57.3)).toFixed(1)}" cy="${(6.5 * Math.sin(a / 57.3)).toFixed(1)}" r="5.500" fill="${c}"/>`).join("")}<circle r="4" fill="#ffd23e"/></g>`;
-  const tuft = (x, y, c = "#4d9c3f") => `<path d="M${x} ${y}l-9 -17M${x} ${y}v-22M${x} ${y}l9 -17" stroke="${c}" stroke-width="4" stroke-linecap="round" fill="none"/>`;
-  const fence = (y, c = "#fff6e6") => `<g fill="${c}" ${o}><rect x="-10" y="${y + 18}" width="1020" height="12"/><rect x="-10" y="${y + 44}" width="1020" height="12"/>${range(0, 11).map(i => { const x = 24 + i * 87; return `<path d="M${x - 10} ${y + 70}V${y + 11}L${x} ${y}L${x + 10} ${y + 11}V${y + 70}Z"/>`; }).join("")}</g>`;
-  const tree = (x, y, s, a = "#4fae58", b = "#3f9a4a") => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-13 0Q-7 -40 -12 -80H12Q7 -40 13 0Z" fill="#8a5a2b" ${o}/><g fill="${b}" ${o}><circle cx="-36" cy="-96" r="42"/><circle cx="36" cy="-96" r="42"/><circle cy="-134" r="48" fill="${a}"/></g><circle cy="-102" r="42" fill="${a}"/><circle cx="-16" cy="-148" r="12" fill="#fff" opacity=".25"/></g>`;
-  const pine = (x, y, s, c = "#3a8a55") => `<g transform="translate(${x} ${y}) scale(${s})" ${o}><rect x="-9" y="-30" width="18" height="32" fill="#7d5030"/><path d="M-58 -24L0 -96L58 -24Z" fill="${c}"/><path d="M-47 -72L0 -138L47 -72Z" fill="${c}"/><path d="M-34 -116L0 -172L34 -116Z" fill="${c}"/></g>`;
-  const sky = (a, b) => `<defs>${grad("s", a, b)}</defs><rect width="1000" height="640" fill="url(#${id}s)"/>`;
-  const land = (a, b, y = 215) => `<defs>${grad("g", a, b)}</defs><path d="M0 ${y + 8}Q250 ${y - 12} 500 ${y + 2}T1000 ${y}V640H0Z" fill="url(#${id}g)"/>`;
-  const scenes = {
-    farm: () => sky("#7cc9f5", "#e3f6ff") + cloud(150, 70) + cloud(520, 50, .8) + `<path d="M0 190Q180 96 400 170T1000 130V300H0Z" fill="#b9e58a"/>
-      <g ${o}><rect x="770" y="92" width="150" height="124" fill="#e04b3f"/><path d="M752 96L784 44L845 14L906 44L938 96Z" fill="#8c3f45"/><path d="M786 92L804 56L845 36L886 56L904 92Z" fill="#f06a58"/><rect x="826" y="54" width="38" height="28" fill="#6d2c35"/><rect x="806" y="132" width="78" height="84" fill="#fff3e2"/><path d="M806 132L884 216M884 132L806 216" fill="none"/></g>` + fence(158) + land("#93d65f", "#5fb548", 222) + [[60, 600, "#ff7eb6"], [130, 622, "#fff"], [930, 606, "#b48cff"], [500, 420, "#fff"], [335, 408, "#ff7eb6"], [668, 414, "#ffd23e"]].map(f => flower(...f)).join("") + tuft(40, 330) + tuft(962, 340) + tuft(420, 610) + tuft(690, 622),
-    pets: () => `<rect width="1000" height="640" fill="#ffe3b8"/><g fill="#ffd59b">${range(0, 12).map(i => `<rect x="${i * 84}" width="30" height="230"/>`).join("")}</g>
-      <g ${o}><rect x="380" y="24" width="240" height="150" rx="10" fill="#9bdcff"/><path d="M382 146Q450 104 520 140T618 128V172H382Z" fill="#8fd16a" stroke="none"/><rect x="380" y="24" width="240" height="150" rx="10" fill="none" stroke="#fff" stroke-width="16"/><rect x="371" y="15" width="258" height="168" rx="14" fill="none"/><path d="M500 30V168" stroke="#fff" stroke-width="10"/><path d="M356 8H436Q428 110 368 190H350Z" fill="#ff8f8f"/><path d="M644 8H564Q572 110 632 190H650Z" fill="#ff8f8f"/>
-      <rect x="70" y="52" width="110" height="90" rx="8" fill="#fff"/><path d="M125 118C96 98 104 74 125 86C146 74 154 98 125 118Z" fill="#f2685f"/><rect x="780" y="70" width="170" height="14" rx="5" fill="#a86f40"/><rect x="800" y="26" width="22" height="44" fill="#22b0a8"/><rect x="822" y="34" width="20" height="36" fill="#ffd21f"/><rect x="842" y="22" width="24" height="48" fill="#8f6fe0"/><path d="M892 70L886 44H930L924 70Z" fill="#ee8420"/><path d="M908 44C890 34 892 14 908 24C924 14 926 34 908 44Z" fill="#5fb04a"/></g>
-      <defs>${grad("g", "#dca46a", "#c1834a")}</defs><rect y="214" width="1000" height="426" fill="url(#${id}g)"/><rect y="204" width="1000" height="18" fill="#fff" ${o}/><path d="M0 290H1000M0 380H1000M0 480H1000M0 590H1000M160 222V290M560 222V290M340 290V380M820 290V380M110 380V480M640 380V480M420 480V590M900 480V590" stroke="#a96f3b" stroke-width="3" opacity=".55"/>
-      <ellipse cx="500" cy="452" rx="452" ry="158" fill="#6fc7c1" ${o}/><ellipse cx="500" cy="452" rx="412" ry="136" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="4 22" stroke-linecap="round"/><ellipse cx="500" cy="452" rx="300" ry="92" fill="#93dbd5"/>
-      <g ${o}><circle cx="58" cy="590" r="30" fill="#f2685f"/><path d="M32 576Q58 596 84 576M32 604Q58 588 84 604" fill="none" stroke="#fff"/></g><g ${o}><path d="M900 584L912 622H980L992 584Z" fill="#5a8df0"/><ellipse cx="946" cy="584" rx="46" ry="12" fill="#b77b46"/></g>`,
-    yard: () => sky("#86d0f8", "#eafaff") + cloud(330, 62, .9) + cloud(700, 84, .7) + `<g ${o}><rect x="36" y="80" width="200" height="150" fill="#ffd98a"/><path d="M14 88L136 6L258 88Z" fill="#4f8fd9"/><rect x="70" y="118" width="54" height="50" fill="#d6f1ff"/><path d="M97 118V168M70 143H124" /><rect x="154" y="126" width="50" height="104" rx="6" fill="#e8574a"/></g>` + fence(150, "#ffe9c4") + tree(886, 236, 1.25) + land("#a0dc6a", "#62b84b", 216) + [[70, 316, "#ff7eb6"], [108, 336, "#ffd23e"], [40, 344, "#b48cff"], [340, 408, "#fff"], [662, 414, "#ff7eb6"], [956, 600, "#ff7eb6"], [916, 618, "#fff"], [60, 612, "#ff9a4d"], [506, 612, "#b48cff"]].map(f => flower(...f)).join("") + tuft(500, 300) + tuft(940, 380) + tuft(330, 616) + tuft(690, 616),
-    forest: () => sky("#a6e0ea", "#f0fbe6") + `<g opacity=".55">${[40, 170, 300, 430, 560, 690, 820, 950].map((x, i) => pine(x, 226, i % 2 ? 1.05 : 1.25, "#7fc09a")).join("")}</g>` + pine(80, 240, 1.3) + pine(232, 230, 1, "#4a9c63") + tree(500, 236, 1.05, "#5db65a", "#479b4b") + pine(752, 232, 1.05, "#4a9c63") + pine(918, 242, 1.32) + land("#8ecb62", "#4f9d48", 220) + `<g ${o}><path d="M40 604V580C40 560 92 560 92 580V604Z" fill="#fff4e0" transform="translate(4 14) scale(.9)"/><path d="M20 580Q26 536 68 536Q112 536 116 580Z" fill="#e8433f"/></g><g fill="#fff"><circle cx="50" cy="562" r="7"/><circle cx="76" cy="552" r="6"/><circle cx="94" cy="568" r="6"/></g><g ${o}><path d="M880 620C880 588 900 580 930 584C966 578 984 596 984 622Z" fill="#a6a3b5"/><path d="M906 600Q920 592 938 596" fill="none" stroke="#d2d0dc" stroke-width="6"/></g>` + [[332, 410, "#fff"], [664, 410, "#ffd23e"], [500, 612, "#b48cff"]].map(f => flower(...f)).join("") + tuft(40, 340, "#3a8440") + tuft(958, 346, "#3a8440") + tuft(330, 616, "#3a8440") + tuft(686, 612, "#3a8440"),
-    wild: () => { const ac = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" ${o}><path d="M-8 0Q0 -50 -34 -96M-4 -40Q14 -66 38 -92" fill="none" stroke-width="20"/><path d="M-8 0Q0 -50 -34 -96M-4 -40Q14 -66 38 -92" fill="none" stroke="#8a5a34" stroke-width="12"/><path d="M-108 -92C-110 -126 -58 -128 -46 -124C-34 -150 38 -150 50 -124C76 -130 112 -118 106 -92Q0 -80 -108 -92Z" fill="#6fae45"/></g>`;
-      const beams = range(0, 6).map(i => `<path d="M0 -52L-10 -70H10Z" transform="rotate(${i * 360 / 7})"/>`).join("");
-      return sky("#ffcf7d", "#fff3cf") + `<g transform="translate(500 92)" fill="#ffb52e" ${o}>${beams}<circle r="42" fill="#ffd21f"/></g><path d="M0 206Q150 116 330 190T690 176T1000 158V300H0Z" fill="#e2b665"/>` + ac(150, 232, 1.25) + ac(850, 236, 1.4) + ac(676, 214, .55) + land("#f0cd71", "#d3a044", 216) + `<path d="M930 392C880 372 860 352 900 340C950 330 1040 332 1040 372V410C990 410 960 404 930 392Z" fill="#6cc6ee" ${o}/><path d="M934 362q16 -8 32 0" stroke="#d3f2ff" stroke-width="5" fill="none"/>` + [[40, 330], [334, 414], [664, 414], [60, 620], [500, 616], [950, 616], [500, 296]].map(([x, y]) => tuft(x, y, "#a97a2c")).join(""); }
-  };
-  return `<svg class="anscene" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${scenes[k]()}</svg>`;
-};
+/* ---------- where they live: one painted scene for each set (assets/scenes) ---------- */
+/* near: closer in, with the ground higher up, so two rows of animals all stand on it */
+const anScene = (k, near) => `<svg class="anscene${near ? " near" : ""}" viewBox="${near ? "120 270 1260 730" : "0 0 1500 1000"}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/scenes/${k}.webp" width="1500" height="1000"/></svg>`;
 
 /* ---------- the animals and what Sprout says about them ---------- */
 const ANIMAL_SETS = {
@@ -370,7 +355,7 @@ function anGo(node) {
 /* ================= Meet the animals: six in their own place. Tap to hear each name, then find them ================= */
 function meetAnimals(ctx, cfg) {
   const list = shuffle(ANIMAL_SETS[cfg.set]), finds = cfg.n || 4, total = 6 + finds, met = new Set();
-  const wrap = el("div", "zoo", anScene(cfg.set)), grid = el("div", "zoogrid"), cells = {};
+  const wrap = el("div", "zoo", anScene(cfg.set, true)), grid = el("div", "zoogrid"), cells = {};
   let goal = null, found = 0, miss = 0, busy = false;
   const order = shuffle(list).slice(0, finds);
   list.forEach(k => {
@@ -405,7 +390,13 @@ function meetAnimals(ctx, cfg) {
 
 /* ================= Who Is Hiding? A little of the animal shows above the bush ================= */
 const AN_HIDE = { farm: ["cow", "pig", "horse", "sheep", "chicken", "duck"], yard: ["rabbit", "cat", "dog", "squirrel", "frog"], forest: ["bear", "deer", "fox", "owl", "raccoon", "beaver"], wild: ["lion", "elephant", "giraffe", "zebra", "monkey", "hippo"] };
-const AN_BUSH = `<svg class="anbush" viewBox="0 0 420 200" preserveAspectRatio="none" aria-hidden="true">${anPart("M10 200C-6 150 22 112 58 116C62 74 112 58 142 82C160 44 226 40 246 78C284 52 336 70 346 112C392 104 424 150 410 200Z", "#4fa84c", '<path d="M0 166Q210 214 420 160V204H0Z" fill="#3b8a40"/><g fill="none" stroke="#7fcf6d" stroke-width="7" stroke-linecap="round"><path d="M50 142q12 -12 26 -4M126 110q14 -12 28 -2M214 88q14 -10 28 2M300 112q14 -10 28 2M176 146q12 -10 26 -2M264 154q12 -10 26 -2M94 172q12 -10 26 -2M348 158q12 -10 26 -2"/></g><g fill="#ff7eb6"><circle cx="100" cy="134" r="8"/><circle cx="238" cy="124" r="8"/><circle cx="330" cy="138" r="8"/><circle cx="168" cy="176" r="8"/></g>', 6)}</svg>`;
+const AN_BUSH = (() => {
+  const shape = "M10 206C-6 150 22 112 58 116C62 74 112 58 142 82C160 44 226 40 246 78C284 52 336 70 346 112C392 104 424 150 410 206Z", tones = ["#2f7d38", "#3d9443", "#55ad4c", "#74c455", "#93d765"];
+  let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  const leaves = range(0, 239).map(i => { const y = 208 - i * .62 + rnd() * 12, x = 6 + rnd() * 408, t = Math.min(4, Math.max(0, Math.floor((i / 240) * 4 + rnd() * 1.6))), a = Math.round(rnd() * 150 - 75); return `<path d="M0 0C-7 -5 -7 -14 0 -20C7 -14 7 -5 0 0Z" fill="${tones[t]}" stroke="#24602d" stroke-width=".9" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${a})"/>`; }).join("");
+  const rose = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="10" fill="#f27da2" stroke="#a83e68" stroke-width="1.5"/><path d="M-6 1A6 6 0 0 1 5 -4A5 5 0 0 1 2 5A4 4 0 0 1 -2 0" fill="none" stroke="#c4527c" stroke-width="2" stroke-linecap="round"/><path d="M-6 -5Q-2 -9 3 -8" fill="none" stroke="#ffc2d4" stroke-width="2" stroke-linecap="round"/></g>`;
+  return `<svg class="anbush" viewBox="0 0 420 200" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="anbushc"><path d="${shape}"/></clipPath><linearGradient id="anbushg" x2="0" y2="1"><stop stop-color="#62b84e"/><stop offset="1" stop-color="#26692f"/></linearGradient></defs><g clip-path="url(#anbushc)"><path d="${shape}" fill="url(#anbushg)"/>${leaves}</g><path d="${shape}" fill="none" stroke="#24502d" stroke-width="3.5" stroke-linejoin="round"/>${[[84, 142, 1], [150, 112, .85], [236, 130, 1], [300, 108, .85], [346, 152, 1], [190, 172, .9], [118, 182, .8], [276, 178, .85]].map(p => rose(...p)).join("")}</svg>`;
+})();
 function whoHides(ctx, cfg) {
   const n = cfg.n || 5, opts = cfg.opts || 3; let r = 0; const seen = [];
   (function round() {
