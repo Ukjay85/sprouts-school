@@ -2,11 +2,11 @@
    Real outlines from js/geodata.js, drawn like the world map and the map of the states. */
 /* what is drawn on each map: name tags for the small lands (x, y), waves, little pictures, words on the land around */
 const GEO_LOOK = {
-  northamerica: { zoom: [21, 29], boxName: "Central America",
-    tags: { "Belize": [356, 290], "El Salvador": [150, 500], "Bahamas": [1100, 384], "Cuba": [878, 474], "Haiti": [1106, 432, 1008, 521], "Dominican Republic": [1104, 520, 1042, 519], "Jamaica": [1098, 576] },
+  northamerica: { zoom: [21, 29], two: ["Dominican Republic", "Antigua and Barbuda"],
+    tags: { "Belize": [300, 300], "El Salvador": [120, 480], "Puerto Rico": [104, 96], "Saint Kitts and Nevis": [170, 132], "Antigua and Barbuda": [436, 72], "Dominica": [440, 118], "Saint Lucia": [436, 150], "Barbados": [446, 184], "Saint Vincent and the Grenadines": [140, 180], "Grenada": [440, 222], "Trinidad and Tobago": [150, 236], "Bahamas": [1100, 384], "Cuba": [878, 474], "Haiti": [1106, 432, 1008, 521], "Dominican Republic": [1104, 520, 1042, 519], "Jamaica": [1098, 576] },
     waves: [[60, 60], [190, 170], [330, 40], [470, 150], [560, 250], [590, 420], [600, 560], [1010, 250], [1110, 200], [1080, 500], [870, 478], [1100, 60]],
-    words: [["Pacific Ocean", 250, 112, 22, 1], ["Atlantic Ocean", 1082, 212, 16, 1], ["South America", 1104, 618, 13]],
-    decor: B => B.pine(742, 262) + B.pine(790, 214, .7) + B.pine(930, 322, .7) + B.pine(968, 300, .6) + B.mt(700, 250, .7) + B.mt(630, 116, .7) + B.mt(748, 352, .7) + B.mt(764, 398, .6) + B.cactus(770, 478, .65) + B.cactus(812, 520, .6) + B.ice(968, 108, .6) + B.ice(902, 104, .6) + B.whale(380, 172, .9) + B.boat(120, 150, .8) }
+    words: [["Pacific Ocean", 584, 252, 14, 1], ["Atlantic Ocean", 1082, 212, 16, 1], ["South America", 1104, 618, 13]],
+    decor: B => B.pine(742, 262) + B.pine(790, 214, .7) + B.pine(930, 322, .7) + B.pine(968, 300, .6) + B.mt(700, 250, .7) + B.mt(630, 116, .7) + B.mt(748, 352, .7) + B.mt(764, 398, .6) + B.cactus(770, 478, .65) + B.cactus(812, 520, .6) + B.ice(968, 108, .6) + B.ice(902, 104, .6) + B.whale(590, 190, .6) }
 };
 const geoThe = (R, n) => (R.lands[n].the ? "the " : "") + n;
 const geoBits = () => {
@@ -22,16 +22,21 @@ const geoBits = () => {
 let geoId = 0;
 /* opts.tags: the names show (Tap a Country). Without it the tags are plain, so they give nothing away */
 const geoMap = (key, opts = {}) => {
-  const id = "geo" + (++geoId), R = GEO[key], S = R.lands, K = GEO_LOOK[key], names = Object.keys(S), In = R.inset;
+  const id = "geo" + (++geoId), R = GEO[key], S = R.lands, K = GEO_LOOK[key], names = Object.keys(S);
   const wave = (x, y) => `<path d="M${x} ${y}q8 -8 16 0t16 0" fill="none" stroke="#dff5ff" stroke-width="4" stroke-linecap="round" opacity=".85"/>`;
   const piece = (n, d, edge) => { const c = US_COLORS[S[n].c]; return `<g class="uss" data-s="${n}" role="button" tabindex="0" aria-label="${opts.tags ? n : "Country"}"><path class="usedge" d="${d}" transform="translate(0 6)" fill="${c[1]}" stroke="${AN_INK}" stroke-width="2.600" stroke-linejoin="round"/><path class="wmland" d="${d}" fill="${c[0]}" stroke="${AN_INK}" stroke-width="${edge}" stroke-linejoin="round"/></g>`; };
   const label = n => { const [x, y, f0, k] = S[n].t, f = Math.max(9, f0), w = n.split(" "); if (K.tags[n]) return "";
     const L = k < 2 ? [n] : w.length < 3 ? w : [w.slice(0, 2).join(" "), w.slice(2).join(" ")];
     return `<g class="usname" data-l="${n}">${L.map((q, i) => `<text x="${x}" y="${(y + f * (.36 + (i - (L.length - 1) / 2) * 1.050)).toFixed(1)}" text-anchor="middle" font-size="${f}" font-weight="800">${q}</text>`).join("")}</g>`; };
-  const tag = ([n, [x, y, ax, ay]]) => { const s = S[n], two = opts.tags && n.length > 14 && n.includes(" "), L = two ? n.split(" ") : [n], h = two ? 50 : 32, w = opts.tags ? Math.max(...L.map(q => q.length)) * 9.200 + 20 : 34, c = US_COLORS[s.c], b = s.ib || s.b, a = ax === undefined ? (b[0] + b[2]) / 2 : ax, e = ay === undefined ? (b[1] + b[3]) / 2 : ay;
-    return `<g class="ustag" data-s="${n}" role="button" tabindex="0" aria-label="${opts.tags ? n : "Country"}"><path d="M${x} ${y}L${a} ${e}" stroke="${AN_INK}" stroke-width="2.600" stroke-linecap="round"/><circle cx="${a}" cy="${e}" r="3.600" fill="#fff" stroke="${AN_INK}" stroke-width="2.200"/><rect class="ushit" x="${x - w / 2 - 6}" y="${y - h / 2 - 4}" width="${w + 12}" height="${h + 8}" fill="transparent"/><rect class="uspill" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="16" fill="${c[0]}" stroke="${AN_INK}" stroke-width="3"/>${opts.tags ? L.map((q, i) => `<text x="${x}" y="${y + 6 + (i - (L.length - 1) / 2) * 18}" text-anchor="middle" font-size="16.500" font-weight="800" fill="${AN_INK}">${q}</text>`).join("") : ""}</g>`; };
-  const all = names.map(n => S[n].d).join(""), inNames = In ? names.filter(n => S[n].i) : [], [ix, iy, iw, ih] = In ? In.rect : [];
-  return `<svg class="wmsvg ussvg geosvg${opts.tags ? " names" : ""}" viewBox="0 0 1160 636"><defs><linearGradient id="${id}s" x2="0" y2="1"><stop stop-color="#58bdf0"/><stop offset="1" stop-color="#2f93d6"/></linearGradient>${In ? `<clipPath id="${id}c"><rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="12"/></clipPath>` : ""}</defs><rect width="1160" height="636" fill="url(#${id}s)"/>
+  const tag = ([n, [x, y, ax, ay]]) => { const s = S[n], W = n.split(" "), cut = W.map((q, i) => i).slice(1).sort((p, q) => Math.abs(W.slice(0, p).join(" ").length * 2 - n.length) - Math.abs(W.slice(0, q).join(" ").length * 2 - n.length))[0], two = opts.tags && cut && (n.length > 22 || (K.two || []).includes(n)), L = two ? [W.slice(0, cut).join(" "), W.slice(cut).join(" ")] : [n], h = two ? 50 : 32, w = opts.tags ? Math.max(...L.map(q => q.length)) * 9.200 + 20 : 34, c = US_COLORS[s.c], b = s.ib || s.b, speck = b[2] - b[0] < 14 && s.ib, a0 = ax === undefined ? (b[0] + b[2]) / 2 : ax, e0 = ay === undefined ? (b[1] + b[3]) / 2 : ay, far = Math.hypot(a0 - x, e0 - y) || 1, back = speck ? 9 : 0, a = +(a0 + (x - a0) / far * back).toFixed(1), e = +(e0 + (y - e0) / far * back).toFixed(1);
+    return `<g class="ustag" data-s="${n}" role="button" tabindex="0" aria-label="${opts.tags ? n : "Country"}"><path d="M${x} ${y}L${a} ${e}" stroke="${AN_INK}" stroke-width="2.600" stroke-linecap="round"/>${speck ? "" : `<circle cx="${a}" cy="${e}" r="3.600" fill="#fff" stroke="${AN_INK}" stroke-width="2.200"/>`}<rect class="ushit" x="${x - w / 2 - 6}" y="${y - h / 2 - 4}" width="${w + 12}" height="${h + 8}" fill="transparent"/><rect class="uspill" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="16" fill="${c[0]}" stroke="${AN_INK}" stroke-width="3"/>${opts.tags ? L.map((q, i) => `<text x="${x}" y="${y + 6 + (i - (L.length - 1) / 2) * 18}" text-anchor="middle" font-size="16.500" font-weight="800" fill="${AN_INK}">${q}</text>`).join("") : ""}</g>`; };
+  const all = names.map(n => S[n].d).join("");
+  /* a zoom box for the small lands: the dashed frame on the map shows where it is (a white one is joined to its box, a yellow one matches its box) */
+  const box = (In, j) => { const [ix, iy, iw, ih] = In.rect, mine = names.filter(n => S[n].i && S[n].j === j), col = In.link ? "#fff" : "#ffd21f", top = In.at === "tr";
+    return `<path d="M${In.src.map(p => p.join(" ")).join("L")}Z" fill="rgba(255,255,255,.18)" stroke="${col}" stroke-width="3" stroke-dasharray="7 6" stroke-linejoin="round" pointer-events="none"/>${In.link ? `<path d="M${In.src[0].join(" ")}L${ix + iw} ${iy + 10}M${In.src[3].join(" ")}L${ix + iw} ${iy + ih - 10}" stroke="#fff" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" pointer-events="none"/>` : ""}
+  <clipPath id="${id}c${j}"><rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="12"/></clipPath><rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="12" fill="#7fcdf5"/><g clip-path="url(#${id}c${j})"><path d="${In.near}" fill="#e9dcb6" stroke="${AN_INK}" stroke-width="2.400" stroke-opacity=".55" stroke-linejoin="round"/><path d="${mine.map(n => S[n].i).join("")}" transform="translate(0 ${In.link ? 7 : 4})" fill="#a8744c" stroke="${AN_INK}" stroke-width="3.400" stroke-linejoin="round" pointer-events="none"/><g class="usall">${mine.map(n => piece(n, S[n].i, In.link ? 2.800 : 2)).join("")}</g></g>
+  <rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="12" fill="none" stroke="${col}" stroke-width="5" pointer-events="none"/><text class="geobox" x="${top ? ix + iw - 16 : ix + 16}" y="${top ? iy + 30 : iy + ih - 16}" text-anchor="${top ? "end" : "start"}" font-size="19" font-weight="800" fill="#fff" stroke="#2f7fc0" stroke-width="4" paint-order="stroke" stroke-linejoin="round" pointer-events="none">${In.name}</text>`; };
+  return `<svg class="wmsvg ussvg geosvg${opts.tags ? " names" : ""}" viewBox="0 0 1160 636"><defs><linearGradient id="${id}s" x2="0" y2="1"><stop stop-color="#58bdf0"/><stop offset="1" stop-color="#2f93d6"/></linearGradient></defs><rect width="1160" height="636" fill="url(#${id}s)"/>
   ${K.waves.map(p => wave(...p)).join("")}
   <path d="${R.near}" fill="#e9dcb6" stroke="${AN_INK}" stroke-width="2.400" stroke-opacity=".55" stroke-linejoin="round"/>
   <g class="usland" fill="#9b8455" font-weight="800" text-anchor="middle">${K.words.map(([t, x, y, f, sea]) => `<text x="${x}" y="${y}" font-size="${f || 18}"${sea ? ' fill="#dff3ff" font-style="italic"' : ""}>${t}</text>`).join("")}</g>
@@ -39,9 +44,7 @@ const geoMap = (key, opts = {}) => {
   <g class="usall">${names.map(n => piece(n, S[n].d, 2.200)).join("")}</g>
   <path d="${R.lakes}" fill="#4fb2ea" stroke="${AN_INK}" stroke-width="1.800" stroke-opacity=".6" stroke-linejoin="round" pointer-events="none"/>
   <g pointer-events="none" class="usdec">${K.decor(geoBits())}</g>
-  ${In ? `<path d="M${In.src.map(p => p.join(" ")).join("L")}Z" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="3" stroke-dasharray="7 6" stroke-linejoin="round" pointer-events="none"/><path d="M${In.src[0].join(" ")}L${ix + iw} ${iy + 10}M${In.src[3].join(" ")}L${ix + iw} ${iy + ih - 10}" stroke="#fff" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" pointer-events="none"/>
-  <rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="12" fill="#7fcdf5"/><g clip-path="url(#${id}c)"><path d="${In.near}" fill="#e9dcb6" stroke="${AN_INK}" stroke-width="2.400" stroke-opacity=".55" stroke-linejoin="round"/><path d="${inNames.map(n => S[n].i).join("")}" transform="translate(0 7)" fill="#a8744c" stroke="${AN_INK}" stroke-width="3.400" stroke-linejoin="round" pointer-events="none"/><g class="usall">${inNames.map(n => piece(n, S[n].i, 2.800)).join("")}</g></g>
-  <rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="12" fill="none" stroke="#fff" stroke-width="5" pointer-events="none"/><text class="geobox" x="${ix + 16}" y="${iy + ih - 16}" font-size="19" font-weight="800" fill="#fff" stroke="#2f7fc0" stroke-width="4" paint-order="stroke" stroke-linejoin="round" pointer-events="none">${K.boxName}</text>` : ""}
+  ${(R.insets || []).map(box).join("")}
   <g class="usnames" pointer-events="none">${names.map(label).join("")}</g>
   ${Object.entries(K.tags).map(tag).join("")}
   <g class="usbig" pointer-events="none"></g></svg>`;
@@ -58,8 +61,10 @@ function geoPut(ctx, key, opts, tap) {
   /* the country rises up and its name stands beside it in big letters */
   const lift = n => {
     drop(); of(n).forEach(g => { front(g); g.classList.add("lit"); if (g.classList.contains("uss")) g.classList.add("up"); });
-    const s = R.lands[n], b = s.ib || s.b, w = n.length * 19 + 44, x = Math.max(8 + w / 2, Math.min(1152 - w / 2, (b[0] + b[2]) / 2)), y = b[1] > 78 ? b[1] - 36 : Math.min(600, b[3] + 44);
-    big.innerHTML = `<g class="usbn"><rect x="${x - w / 2}" y="${y - 26}" width="${w}" height="52" rx="26" fill="#fff" stroke="${AN_INK}" stroke-width="4.500"/><text x="${x}" y="${y + 12}" text-anchor="middle" font-size="35" font-weight="800" fill="${AN_INK}">${n}</text></g>`;
+    const s = R.lands[n], b = s.ib || s.b, In = s.ib && R.insets[s.j], speck = In && !In.link, fs = speck ? Math.min(35, 780 / n.length) : 35, w = n.length * fs * .54 + 44;
+    /* a speck of an island: its name stands along the edge of the zoom box, clear of the island and its tag */
+    const x = speck ? In.rect[0] + In.rect[2] / 2 : Math.max(8 + w / 2, Math.min(1152 - w / 2, (b[0] + b[2]) / 2)), y = speck ? (b[1] < In.rect[1] + 90 ? In.rect[1] + In.rect[3] - 30 : In.rect[1] + 30) : b[1] > 78 ? b[1] - 36 : Math.min(600, b[3] + 44);
+    big.innerHTML = `<g class="usbn"><rect x="${x - w / 2}" y="${y - 26}" width="${w}" height="52" rx="26" fill="#fff" stroke="${AN_INK}" stroke-width="4.500"/><text x="${x}" y="${y + fs * .34}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${AN_INK}">${n}</text></g>`;
   };
   return { box, of, at, name, lift, drop, names, shake: n => of(n).forEach(g => { g.classList.remove("shake"); void g.getBoundingClientRect(); g.classList.add("shake"); }), glow: (n, on = true) => of(n).forEach(g => { g.classList.toggle("glow", on); if (on) front(g); }) };
 }
@@ -100,7 +105,8 @@ function tapCountry(ctx, cfg) {
 function findCountry(ctx, cfg) {
   const key = cfg.map, R = GEO[key], all = Object.keys(R.lands), steps = cfg.steps;
   const easy = shuffle(cfg.easy), rest = shuffle(all.filter(n => !cfg.easy.includes(n)));
-  const order = steps.map((k, i) => i < cfg.first && easy.length ? easy.pop() : rest.pop() || easy.pop());
+  const tiny = n => R.lands[n].j === 1 && R.lands[n].ib, take = k => { const i = k ? rest.length - 1 : rest.findLastIndex(n => !tiny(n)); return i < 0 ? easy.pop() : rest.splice(i, 1)[0]; };
+  const order = steps.map((k, i) => i < cfg.first && easy.length ? easy.pop() : take(k));
   let i = 0, miss = 0, busy = false, open = [], M;
   geoStart(ctx, key, order.length, () => { M = geoPut(ctx, key, {}, tap); M.box.classList.add("in"); ctx.stage.replaceChildren(M.box); ask(); });
   function ask() {
