@@ -2,7 +2,7 @@
 /* What is on the shelves for each age. Add or change activities here. */
 
 const AREAS = {
-  life: ["🧺 Everyday Skills", "#f0a030"], kitchen: ["🍳 Kitchen", "#e2603a"], puzzle: ["🧩 Puzzles", "#4f67d8"], zoo: ["🦁 Animals", "#5f9e2f"], sense: ["🌈 Senses", "#f06a9b"], lang: ["🔤 Letters & Words", "#3f86e0"],
+  life: ["🧺 Everyday Skills", "#f0a030"], kitchen: ["🍳 Kitchen", "#e2603a"], puzzle: ["🧩 Puzzles", "#4f67d8"], zoo: ["🦁 Animals", "#5f9e2f"], maps: ["🌎 Maps", "#1f8fc9"], sense: ["🌈 Senses", "#f06a9b"], lang: ["🔤 Letters & Words", "#3f86e0"],
   math: ["🔢 Numbers", "#e8574a"], stem: ["🔬 Science & Building", "#35a564"], art: ["🎨 Coloring & Art", "#1fa6a0"], music: ["🎵 Music", "#b8439c"], play: ["🎈 Games", "#8d5bd0"],
   /* shelves of the 7–8 room (first grade) */
   read: ["📖 Reading", "#2f6fd6"], write: ["✏️ Writing", "#b96a24"], math1: ["🔢 Math", "#d3453a"], sci: ["🔬 Science", "#2c9957"], think: ["🧠 Thinking", "#7449c2"]
@@ -13,6 +13,7 @@ const HOME_IDEAS = {
   kitchen: "Wash plastic cups and plates together in a bowl of soapy water, then dry them.",
   puzzle: "Do a jigsaw together, or play a board game where you plan your moves.",
   zoo: "Go for an animal walk. Look for birds, squirrels and bugs, and count the ones you see.",
+  maps: "Draw a simple map of your home together. Mark the bedroom, the kitchen and the front door.",
   sense: "Sort a pile of buttons, socks or blocks by color, then by size.",
   lang: "Draw letters with one finger in a tray of salt or flour.",
   math: "Count real things together: stairs, apple slices, spoons at the table.",

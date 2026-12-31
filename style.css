@@ -3269,3 +3269,14 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
   .rppic { width: 82px; } .rpletter { font-size: 74px; } .rpw.huge { font-size: 60px; } .rptext { font-size: 24px; } .rpart { width: min(54vh, 40vw); }
   .rpturn { height: 46px; width: 60px; } .rphint { margin: 4px 0; font-size: 14px; } .rpw.chipw { min-height: 44px; padding: 0 10px; }
 }
+
+/* ---------- Maps: the United States ---------- */
+.play.sc.a-maps { --sc: var(--sc-meadow); } .play.sc:is(.g-tapState, .g-findState) .stage { position: relative; max-width: none; min-height: 0; padding: 10px 12px; overflow: hidden; }
+.play:is(.g-tapState, .g-findState) .wmap { width: min(100%, calc((100vh - 130px) * 1.754)); } .play:is(.g-tapState, .g-findState) .usmap { aspect-ratio: 1160 / 636; width: min(100%, calc((100vh - 130px) * 1.824)); } .usmap.in { animation: usin .45s ease-out; } @keyframes usin { from { transform: scale(1.06); } }
+.uss, .ustag { cursor: pointer; outline: none; touch-action: manipulation; } .uss { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); } .usedge { opacity: 0; } .uss.up .usedge { opacity: 1; } .uss.up { transform: translateY(-7px) scale(1.12); } .uss.up .wmland { stroke-width: 3.600; filter: brightness(1.08); }
+.uss:hover .wmland, .uss:focus-visible .wmland, .ustag:hover .uspill { filter: brightness(1.08); } .uss:focus-visible .wmland { stroke-width: 6; } .ustag:focus-visible .uspill { stroke-width: 6; } .ustag.lit .uspill, .ustag.seen .uspill { fill: #fff; }
+.uss.glow .wmland, .ustag.glow .uspill { animation: usglow 1s ease-in-out infinite; } @keyframes usglow { 50% { stroke: #fff; stroke-width: 8; } } .uss.shake, .ustag.shake { animation: usshake .4s; } @keyframes usshake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.usname { opacity: 0; transition: opacity .3s; fill: var(--ink); stroke: #fff; stroke-width: 3; stroke-opacity: .85; paint-order: stroke; stroke-linejoin: round; } .usname.on { opacity: 1; } .ussvg.names .usname { opacity: 1; } .ussvg.names .usname.on { fill: #fff; stroke: var(--ink); stroke-opacity: 1; stroke-width: 3.400; } .usbn { animation: popin .3s; transform-box: fill-box; transform-origin: 50% 50%; }
+.usmap.few .uss:not(.on) .wmland { fill: #d9d4e4; stroke-opacity: .4; } .usmap.few .uss:not(.on), .usmap.few .ustag:not(.on) { cursor: default; } .usmap.few .ustag:not(.on) { display: none; } .usmap.few .usdec { opacity: .35; }
+@media (orientation: landscape) and (max-height: 520px) { .play:is(.g-tapState, .g-findState) .wmap { width: min(100%, calc((100vh - 96px) * 1.754)); } .play:is(.g-tapState, .g-findState) .usmap { width: min(100%, calc((100vh - 96px) * 1.824)); } }
+@media (prefers-reduced-motion: reduce) { .uss { transition: none; } .uss.glow .wmland, .ustag.glow .uspill, .uss.shake, .ustag.shake { animation: none; } .uss.glow .wmland, .ustag.glow .uspill { stroke: #fff; stroke-width: 7; } }
