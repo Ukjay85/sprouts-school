@@ -111,6 +111,7 @@ function hush() {
   if (devTalk) { devTalk = false; speechSynthesis.cancel(); }
 }
 function deviceSay(text) {
+  if (text[0] === "~") { talkFrom = 0; return; }   /* a single letter sound: only her own recording will do */
   if (!("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance(text);
   if (voice) u.voice = voice;

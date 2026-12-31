@@ -345,6 +345,7 @@ function g1Look(p, bare) {
   if (/^rig:/.test(p)) return bare ? rig(p.slice(4)) : `<svg class="g1ra-art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${RIG_ART[p.slice(4)][0]}">${g1Bg[p === "rig:fire" ? "r" : "d"]}${aRig(p.slice(4), 5, 32, 90)}</svg>`;
   if (/^sc:/.test(p)) return g1SceneSvg(p.slice(3));
   if (/^art:/.test(p)) return g1Svg(p.slice(4), bare);
+  if (/^word:/.test(p)) return `<svg class="g1ra-art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${p.slice(5)}"><image href="assets/scenes/word-${p.slice(5)}.webp" width="100" height="100" preserveAspectRatio="xMidYMid slice"/></svg>`;
   return g1Emo[p] ? g1Svg(g1Emo[p], bare) : real(p);
 }
 
@@ -420,7 +421,7 @@ function g1Answers(opts, onRight) {
   opts.forEach(o => {
     const b = btn("g1opt", o.t, () => {
       if (locked || b.classList.contains("no")) return;
-      if (!o.ok) { wrong(b); b.classList.add("no"); return; }
+      if (!o.ok) { wrong(b); b.classList.add("no"); if (o.bad) o.bad(); return; }
       locked = true; b.classList.add("right"); sfx.good(); burst(b);
       onRight(b);
     });
@@ -443,7 +444,7 @@ function g1Rounds(ctx, items, round) {
 
 /* ---- pick the answer, on the page ---- */
 function g1PickRound(ctx, q, cfg, done) {
-  const { book, left, right } = g1Book("g1pick");
+  const { book, left, right } = g1Book("g1pick " + (cfg.cls || ""));
   if (q.head) left.append(el("h2", "g1head", q.head));
   const top = el("div", "g1top");
   if (q.pic) top.append(g1Pic(q.pic));
@@ -452,7 +453,7 @@ function g1PickRound(ctx, q, cfg, done) {
   let text;
   if (q.t) { text = el("div", "g1lines" + (q.big ? " g1big" : ""), g1Blank(q.t)); left.append(text); }
   if (q.q) right.append(el("div", "g1q", q.q));
-  right.append(g1Answers(g1Opts(q.ok, q.no), () => {
+  right.append(g1Answers(q.opts || g1Opts(q.ok, q.no), () => {
     const blank = book.querySelector(".g1blank");
     if (blank) { blank.textContent = q.ok; blank.classList.add("full"); }
     if (q.reveal) { if (!text) { text = el("div", "g1lines g1big"); left.append(text); } text.innerHTML = q.reveal; text.classList.add("popin"); }
@@ -537,6 +538,7 @@ function g1TilesRound(ctx, q, done) {
     const best = targets.map(t => t.filter((w, k) => w === got[k]).length), top = Math.max(...best), target = targets[best.indexOf(top)];
     if (top === got.length) {
       over = true; sfx.good(); line.classList.add("win"); burst(line);
+      if (q.win) return q.win(line, done);
       if (q.yes) say(q.yes);
       return ctx.later(done, q.wait || 1900);
     }
@@ -560,7 +562,7 @@ function g1TilesRound(ctx, q, done) {
     put.style.setProperty("--k", tile.b.style.getPropertyValue("--k"));
     put.dataset.t = tile.t;
     h.tile = tile; h.e.classList.add("full"); h.e.append(put);
-    tile.b.classList.add("used"); sfx.pop();
+    tile.b.classList.add("used"); if (q.put) q.put(tile.t); else sfx.pop();
     const to = put.getBoundingClientRect();
     put.animate?.([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.3,1.2,.5,1)" });
     check();
@@ -1112,8 +1114,239 @@ const g1Tale = [
   { head: "My Story", end: ".", read: "You wrote a story! Read it out loud.", steps: [{ pre: "Early in the morning, ", say: "Start your story. What is it about?", opts: ["a dump truck", "a digger", "a cement mixer"] }, { pre: " drove to ", say: "Where does it go?", opts: ["the building site", "the new road", "the farm"] }, { pre: ". First, it ", say: "What happens first?", opts: ["waited for the crew", "beeped its horn", "rolled through the mud"] }, { pre: ". Then it ", say: "What happens next?", opts: ["worked hard all day", "helped the crew", "got very dusty"] }, { pre: ". At the end, it ", say: "How does your story end?", opts: ["got a good wash", "parked for the night", "drove back home"] }] }
 ];
 
+/* ================= Sprout's Reading Path =================
+   Small steps, each with four stops: hear the sound, build words, read words, read a little book.
+   A book only uses sounds from its own step and earlier ones, plus a few "just know" words.
+   The single sounds are recordings in Sprout's voice, listed in the voice index as "~name". */
+const rpSwap = (key, ...pairs) => pairs.reduce((s, [a, b]) => s.replace(a, b), g1Art[key][1]);
+const rpPigHead = eyes => aP("M30 26Q22 10 36 14L46 22Z", "#f08aa5") + aP("M70 26Q78 10 64 14L54 22Z", "#f08aa5") + aE(50, 37, 25, 20, "#f9b4c3") + aT("M28 44Q50 62 72 44Q68 56 50 56.400Q32 56 28 44Z", "#f08aa5", .55) + aE(50, 43, 10, 7, "#f28fa8") + aE(46.4, 43, 1.7, 2.6, "#b9506c", aN) + aE(53.6, 43, 1.7, 2.6, "#b9506c", aN) + eyes + aL("M44 52Q50 56 56 52", aK, 2) + aHi("M34 27Q40 21 48 20.600");
+const rpPigSit = eyes => aL("M74 76Q84 78 82 70Q78 66 77 72Q79 80 88 74", "#e0708e", 3) + aP("M28 88Q20 58 44 52H56Q80 58 72 88Z", "#f9b4c3") + aT("M60 86.400Q74 76 68 60Q78 70 70.600 86.400Z", "#f08aa5", .6) + aE(50, 74, 13, 12, "#fdd3dc", aN) + aE(41, 87, 7.4, 4, "#f08aa5") + aE(59, 87, 7.4, 4, "#f08aa5") + aL("M41 84.600V88M59 84.600V88", aK, 1.6) + rpPigHead(eyes);
+const rpNap = (y, d) => aL(`M${50 - d - 4} ${y}Q${50 - d} ${y + 4} ${50 - d + 4} ${y}M${50 + d - 4} ${y}Q${50 + d} ${y + 4} ${50 + d + 4} ${y}`, aK, 2.4);
+Object.assign(g1Art, {
+  pig: ["f", aL("M16 56Q4 54 7 46Q13 42 13 50Q10 58 3 58", "#e0708e", 3) + aP("M28 70h9v18h-9zM60 70h9v18h-9z", "#e0809a") + aP("M14 60Q14 40 40 40H58Q76 42 76 62Q74 80 54 80H34Q16 78 14 60Z", "#f9b4c3") + aT("M18 68Q40 78 72 68Q68 78.400 54 78.400H34Q22 78 18 68Z", "#f08aa5", .7) + aP("M20 70h9v18h-9zM52 70h9v18h-9z", "#f9b4c3") + aP("M20 84h9v4h-9zM52 84h9v4h-9zM28.500 84h8.500v4h-8.500zM60.500 84h8.500v4h-8.500z", "#8a4a5e", 'stroke-width="2"') + aP("M62 34Q58 18 70 24L76 32Z", "#f08aa5") + aC(74, 46, 17, "#f9b4c3") + aP("M74 31Q80 16 87 26L86 36Z", "#f08aa5") + aE(89, 50, 6.4, 7.4, "#f28fa8") + aE(87.600, 50, 1.3, 2.2, "#b9506c", aN) + aE(91.600, 50, 1.3, 2.2, "#b9506c", aN) + aEye(77, 42, 3.3) + aL("M78 57Q83 60 87 58.500", aK, 2.2) + aHi("M28 47Q40 43 52 44")],
+  pigsit: ["f", rpPigSit(aEye(38, 33, 3.4) + aEye(62, 33, 3.4))],
+  pignap: ["f", rpPigSit(rpNap(33, 12))],
+  catnap: ["fl", rpSwap("cat", [aEye(40, 35, 3.6), rpNap(35, 10)], [aEye(60, 35, 3.6), ""])],
+  catsad: ["fl", rpSwap("cat", ["M50 44.6Q47 48.5 43.5 46.5M50 44.6Q53 48.5 56.5 46.5", "M50 44.6V46.4M44.4 50Q50 45.600 55.600 50"]) + aL("M33.500 29.500L42 26M66.500 29.500L58 26", aK, 2.2)],
+  map: ["i", aP("M10 30L36 22L64 30L90 22V74L64 82L36 74L10 82Z", "#e9f3d0") + aT("M36 23.600L62.500 31V80L36 72.500Z", "#cfe4a8") + aT("M66 60Q76 50 88.400 56V73L66 80Z", "#7cc8f2") + aL("M36 22V74M64 30V82", aK, 2) + '<path d="M18 68Q24 50 34 56T54 46T76 36" fill="none" stroke="#e8433f" stroke-width="3" stroke-dasharray="5 4.500" stroke-linecap="round"/>' + aL("M72 31L80 40M80 31L72 40", "#e8433f", 4) + aP("M20 44l5-10l5 10z", "#5fb04a", 'stroke-width="2"') + aP("M46 68l5-10l5 10z", "#5fb04a", 'stroke-width="2"') + aC(18, 70, 3.4, "#3f9be8", 'stroke-width="2"')],
+  hat: ["i", aE(50, 74, 44, 12, "#f2c85b") + aT("M10 78Q50 94 90 78Q82 85 50 85Q18 85 10 78Z", "#d9a02e") + aP("M24 72Q22 30 50 28Q78 30 76 72Q50 82 24 72Z", "#f7d674") + aT("M62 32Q74 46 72 73L66 75Q70 50 62 32Z", "#e3b03a") + aP("M23.600 62Q50 72 76.400 62V72Q50 82 23.600 72Z", "#e8433f") + aL("M34 38V58M44 34V62M56 34V62", "#d9a02e", 1.6) + aP("M70 64L84 58V72L70 70L80 80L68 76Z", "#e8433f", 'stroke-width="2.4"') + aHi("M32 44Q36 36 42 34")],
+  bag: ["i", aL("M36 36Q36 14 50 14Q64 14 64 36", aK, 7) + aL("M36 36Q36 14 50 14Q64 14 64 36", "#f2b705", 3) + aP("M20 34H80L84 88H16Z", "#22b0a8") + aT("M66 35.600H78.500L82.400 86.400H64Z", "#178d86") + aP("M19.600 34H80.400L81 42H19Z", "#8ee0d9") + aC(50, 64, 13, "#fff7e6") + aPetals(50, 64, 5, 3.4, 4.600, 5.4, "#f77fb0") + aC(50, 64, 2.8, "#ffd21f", 'stroke-width="1.6"') + aHi("M26 50L24.500 78")],
+  van: ["r", aP("M6 34Q6 28 12 28H62Q70 28 75 36L83 50L92 54Q95 56 95 60V76H6Z", "#3f9be8") + aT("M7.600 62H93.400V74.400H7.600Z", "#2a78c8") + aL("M6 60H95", "#fff", 3) + aP("M12 34H34V48H12Z", aGl) + aP("M58 34H66Q70 34 73 39L79 50H58Z", aGl) + aL("M38 30V74M55 30V74", aK, 2) + aL("M50 54H53", aK, 2.6) + aHi("M15 45L22 37M62 47L67 39", 1.8) + aP("M89 60H95V66H89Z", "#fff3a8", 'stroke-width="2"') + aP("M2 73H12V78H2ZM88 73H98V78H88Z", "#8d929c", 'stroke-width="2"') + aWheel(25, 78, 10) + aWheel(76, 78, 10)],
+  six: ["p", aLetter(28, 70, "6", 58, "#e8433f") + [[58, 28], [80, 28], [58, 50], [80, 50], [58, 72], [80, 72]].map(([x, y], i) => aC(x, y, 8.4, ["#3f9be8", "#ffd21f", "#5fb04a", "#f28a2e", "#8f6fe0", "#f77fb0"][i]) + aHi(`M${x - 4} ${y - 2}Q${x - 3} ${y - 5} ${x} ${y - 5}`, 1.8)).join(""), 1],
+  bed: ["i", aP("M6 26H16V88H6Z", "#b5793c") + aP("M86 46H96V88H86Z", "#b5793c") + aP("M14 66H88V78H14Z", "#9a6a3c") + aP("M14 54H88V68H14Z", "#fff") + aP("M16 44Q16 40 22 40H38Q44 40 44 46V56H16Z", "#fff7e6") + aP("M40 50Q64 44 90 50V72H40Z", "#8f6fe0") + aT("M42 64Q66 60 88.400 64V70.400H42Z", "#7352c8") + aP("M40 50Q64 44 90 50V56Q64 50 40 56Z", "#ffd84a") + [[52, 62], [66, 60], [80, 62]].map(([x, y]) => aStar(x, y, 4, "#ffd84a").replace("/>", ' stroke-width="1.2"/>')).join("") + aHi("M20 45H36M9 32V60", 2)],
+  net: ["o", aRot(aL("M50 46V92", aK, 7) + aL("M50 46V92", "#c98a4b", 3.4) + aP("M24 26Q30 74 50 76Q70 74 76 26Z", "#eaf6ff", 'fill-opacity=".8"') + aL("M34 30Q38 60 48 74M50 30V75M66 30Q62 60 52 74M27 42Q50 50 73 42M30 55Q50 62 70 55", "#8fb4dc", 1.6) + aE(50, 26, 26, 8, "#fff", 'fill-opacity=".5"') + aL("M24 26A26 8 0 1 0 76 26A26 8 0 1 0 24 26", "#e8433f", 3), 28, 50, 50), 1],
+  pot: ["k", aP("M6 50H18V60H6ZM82 50H94V60H82Z", "#3a3d46") + aP("M16 42H84V74Q84 88 70 88H30Q16 88 16 74Z", "#e8433f") + aT("M66 86.400Q82.400 84 82.400 72V44H74Q76 76 66 86.400Z", "#b9282a") + aP("M12 38Q50 30 88 38V45H12Z", "#c3c8d1") + aP("M18 37Q24 24 50 24Q76 24 82 37Q50 31 18 37Z", "#dfe6f0") + aC(50, 20, 5, "#3a3d46") + aHi("M24 52V72", 3.4) + aL("M34 14Q30 9 34 4M66 14Q62 9 66 4", "#b9c4d6", 2.4)],
+  chin: ["p", aBust("#e0a878", "#ffd21f", "", aHairShort("#3a2a1a"), aEye(42, 38, 3) + aEye(58, 38, 3) + aL("M43 47Q50 52 57 47", aK, 2.4)) + aL("M42 57Q50 63 58 57", "#e8433f", 3.4) + aP("M92 76L66 65L70 73L88 84Z", "#e8433f") + aP("M70 74L60 60L78 62Z", "#e8433f"), 1],
+  chip: ["k", aP("M12 58Q10 26 42 22Q80 16 90 46Q94 74 62 82Q20 90 12 58Z", "#f7cf62") + aT("M20 70Q50 82 88 52Q88 74 62 80.400Q32 86 20 70Z", "#e8b23c") + aL("M22 46Q34 28 50 34T80 34M20 60Q34 44 52 50T84 48M32 74Q46 60 60 66T80 62", "#d99a2b", 3.4) + aDots([[34, 40], [62, 42], [44, 58], [70, 56], [52, 74]], 1.5, "#c9822a") + aHi("M24 38Q30 29 40 27", 3.4)],
+  chips: ["k", [[30, 40, -20], [50, 34, 8], [70, 40, 24], [40, 50, 6], [61, 50, -12]].map(([x, y, a]) => aRot(aP(`M${x - 14} ${y}Q${x - 12} ${y - 11} ${x} ${y - 11}Q${x + 14} ${y - 10} ${x + 14} ${y}Q${x + 12} ${y + 10} ${x} ${y + 10}Q${x - 13} ${y + 9} ${x - 14} ${y}Z`, "#f7cf62") + aL(`M${x - 8} ${y - 3}Q${x - 2} ${y - 8} ${x + 6} ${y - 4}M${x - 6} ${y + 4}Q${x + 1} ${y - 1} ${x + 9} ${y + 3}`, "#d99a2b", 1.8), a, x, y)).join("") + aP("M10 54H90Q86 86 62 88H38Q14 86 10 54Z", "#3f9be8") + aT("M62 86.400Q84 84 88 56H78Q76 78 62 86.400Z", "#2a78c8") + aL("M14 64Q50 72 86 64", "#fff", 3) + aHi("M20 60Q22 72 30 79", 3)],
+  josh: ["p", aBust("#c98d5e", "#5fb04a", "", aP("M36 70L40 74H60L64 70V94H36Z", "#fff7e6") + aP("M42 82H58V94H42Z", "#f3e2bd", 'stroke-width="2"') + aP("M29 34Q26 12 50 11Q74 12 71 34Q50 25 29 34Z", "#e8433f") + aT("M58 13Q70 17 69 31L62 29Q64 19 58 13Z", "#b9282a") + aP("M29 34Q50 24 71 34L84 36Q78 41 66 38Q50 32 34 38Q28 38 29 34Z", "#b9282a"), aEye(42, 43, 3) + aEye(58, 43, 3) + aL("M41 51Q50 59 59 51", aK, 2.6)), 1]
+});
+/* ---- the places in the books ---- */
+const rpRoom = (door) => '<rect width="100" height="64" fill="#bfe3df"/>' + range(0, 9).map(i => `<rect x="${i * 11}" width="5" height="64" fill="#aed8d3"/>`).join("") + '<rect y="60" width="100" height="40" fill="#e2b77c"/><path d="M0 70H100M0 80H100M0 90H100M24 60V70M66 60V70M44 70V80M88 70V80M12 80V90M60 80V90M36 90V100M84 90V100" stroke="#c9995c" stroke-width="1.2"/><rect y="57" width="100" height="5" fill="#fff"/>' +
+  aS((door ? aP("M4 12H30V62H4Z", "#fff") + aP("M7 15H27V62H7Z", "#8fd0f5") + aT("M7 46Q17 40 27 46V61H7Z", "#7cc25f") + aP("M27 15L36 20V68L27 62Z", "#c9702a") + aC(33, 43, 1.4, "#ffd21f", 'stroke-width="1.2"')
+    : aP("M8 10H36V40H8Z", "#fff") + aP("M11 13H33V37H11Z", "#8fd0f5") + aT("M11 31Q20 25 33 31V36H11Z", "#7cc25f") + aL("M22 13V37M11 25H33", "#fff", 2.6) + aP("M5 8H14Q14 28 6 42H5ZM39 8H30Q30 28 38 42H39Z", "#f2685f") + aL("M3 8H41", "#b5793c", 3)) +
+    aP("M58 12H78V30H58Z", "#ffd84a") + aP("M61 15H75V27H61Z", "#fff") + aT("M62 26L67 19L70 23L72 21L74.400 26Z", "#5fb04a") + aP("M84 58L87 34H93L96 58Z", "#e0694a") + aP("M90 36Q78 30 80 18Q90 20 90 34Q92 16 100 16V30Q98 34 90 36Z", "#5fb04a"));
+const rpMat = (x, y, w) => `<ellipse cx="${x}" cy="${y + 1.6}" rx="${w}" ry="${w * .27}" fill="#2b2350" opacity=".18"/>` + aS(aE(x, y, w, w * .26, "#e8433f") + aE(x, y, w * .8, w * .2, "#fff3d6", 'stroke-width="1.4"') + aE(x, y, w * .6, w * .15, "#3f9be8", 'stroke-width="1.4"') + aE(x, y, w * .36, w * .09, "#ffd84a", 'stroke-width="1.4"'));
+const rpZ = (x, y) => [[0, 0, 7], [7, -8, 9], [16, -18, 12]].map(([a, b, s]) => aLetter(x + a, y + b, "z", s, "#5a6fd0")).join("");
+/* a head looking out of a window: the same animal, cropped */
+const rpHead = { dog: "50 14 48 42", hen: "56 8 38 36", fox: "20 6 60 54" };
+const rpBus = (x, y, w, who, tilt) => `<ellipse cx="${x + w / 2}" cy="${y + w * .6}" rx="${w * .47}" ry="${w * .035}" fill="#2b2350" opacity=".25"/><svg x="${x}" y="${y}" width="${w}" height="${w * .62}" viewBox="0 0 100 62" overflow="visible"><g transform="rotate(${tilt || 0} 50 50)">` +
+  aG(aP("M3 12Q3 3 12 3H84Q93 3 95 12L98 34V50H3Z", "#e8433f") + aT("M4.600 38H96.400V48.400H4.600Z", "#b9282a") + aL("M3 35H97.600", "#fff", 3) + aP("M80 10H89Q92 10 93 16L95 30H80Z", aGl) + aHi("M10 7H74", 2), 2.4) +
+  [8, 32, 56].map((wx, i) => `<rect x="${wx}" y="9" width="20" height="21" rx="3" fill="${aGl}"/>` + (who[i] ? `<svg x="${wx}" y="9" width="20" height="21" viewBox="${rpHead[who[i]]}" preserveAspectRatio="xMidYMid slice">${aG(g1Art[who[i]][1])}</svg>` : `<path d="M${wx + 4} 26l8-12" stroke="#fff" stroke-width="2" stroke-opacity=".8" stroke-linecap="round"/>`) + `<rect x="${wx}" y="9" width="20" height="21" rx="3" fill="none" stroke="${aK}" stroke-width="2.4"/>`).join("") +
+  aG(aP("M92 38H98V44H92Z", "#fff3a8", 'stroke-width="1.8"') + aP("M1 46H8V51H1ZM94 46H100V51H94Z", "#8d929c", 'stroke-width="1.8"') + aWheel(24, 51, 9) + aWheel(76, 51, 9), 2.4) + "</g></svg>";
+const rpStop = (x, y) => aS(aL(`M${x} ${y}V${y - 34}`, aK, 4) + aL(`M${x} ${y}V${y - 34}`, "#c3c8d1", 1.8) + aP(`M${x - 8} ${y - 48}H${x + 8}V${y - 33}H${x - 8}Z`, "#3f9be8") + aP(`M${x - 5} ${y - 45}H${x + 5}V${y - 38}H${x - 5}Z`, "#fff", 'stroke-width="1.2"') + aC(x - 3, y - 37, 1.2, "#fff", aN) + aC(x + 3, y - 37, 1.2, "#fff", aN));
+const rpMudBg = g1Bg.o + '<path d="M0 74Q50 68 100 74V100H0Z" fill="#c9995c"/><path d="M0 74Q50 68 100 74" stroke="#a87440" stroke-width="1.6" fill="none"/>' + aDots([[8, 80], [92, 80], [14, 96], [88, 96]], 1.3, "#a87440");
+const rpMud = (x, y, w) => aS(aE(x, y, w, w * .2, "#74491f")) + aE(x - w * .2, y - w * .04, w * .6, w * .08, "#8a5a2b", aN) + aL(`M${x - w * .5} ${y - w * .03}q4-2 9 0M${x + w * .2} ${y + w * .06}q4-2 8 0`, "#b58a55", 1.4);
+const rpDrops = pts => aS(pts.map(([x, y, r]) => aC(x, y, r, "#74491f", 'stroke-width="1.4"')).join(""));
+const rpWall = '<rect width="100" height="100" fill="#ffe7b0"/><path d="M0 12H100M0 24H100M0 36H100M0 48H100M0 60H100" stroke="#fbd98d" stroke-width="1.4"/>' +
+  aS(aP("M0 0H100V9H0Z", "#fff") + range(0, 6).map(i => aP(`M${i * 14.300} 0H${i * 14.300 + 14.300}V9Q${i * 14.300 + 7.200} 16 ${i * 14.300} 9Z`, i % 2 ? "#fff" : "#22b0a8", 'stroke-width="1.6"')).join("") + aP("M2 34H26V37H2ZM74 34H98V37H74Z", "#b5793c", 'stroke-width="1.8"') +
+    aP("M5 24H12V34H5Z", "#e8433f", 'stroke-width="1.8"') + aP("M15 22H23V34H15Z", "#8f6fe0", 'stroke-width="1.8"') + aP("M77 23H84V34H77Z", "#5fb04a", 'stroke-width="1.8"') + aP("M87 25H95V34H87Z", "#f28a2e", 'stroke-width="1.8"') + aL("M5 28H12M15 27H23M77 28H84M87 29H95", "#fff", 1.6));
+const rpCounter = y => aS(aP(`M-4 ${y + 5}H104V104H-4Z`, "#3f9be8") + range(0, 5).map(i => aL(`M${10 + i * 17} ${y + 11}V98`, "#2a78c8", 2)).join("") + aP(`M-4 ${y - 2}H104V${y + 6}H-4Z`, "#f3d9a6")) + `<path d="M4 ${y}H60" stroke="#fff" stroke-opacity=".7" stroke-width="1.4"/>`;
+const rpShopFloor = rpWall + '<rect y="62" width="100" height="38" fill="#cfeae6"/><path d="M0 74H100M0 87H100M12 62L4 100M37 62L33 100M63 62L67 100M88 62L96 100" stroke="#a9d3cd" stroke-width="1.4"/><rect y="59" width="100" height="4" fill="#b5793c"/>';
+const rpSpeed = (x, y) => aL(`M${x} ${y}h9M${x - 3} ${y + 7}h10M${x + 1} ${y + 14}h7`, "#fff", 2.2);
+/* painted book pages, cut from art/books */
+const rpPaint = n => `<image href="assets/scenes/book-${n}.webp" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>`;
+Object.assign(g1Scenes, {
+  tam1: () => rpPaint("tam1"),
+  tam2: () => rpPaint("tam2"),
+  tam3: () => rpPaint("tam3"),
+  tam4: () => rpPaint("tam4"),
+  tam5: () => rpPaint("tam5"),
+  tam6: () => rpPaint("tam6"),
+  bus1: () => rpPaint("bus1"),
+  bus2: () => rpPaint("bus2"),
+  bus3: () => rpPaint("bus3"),
+  bus4: () => rpPaint("bus4"),
+  bus5: () => rpPaint("bus5"),
+  bus6: () => rpPaint("bus6"),
+  shop1: () => rpPaint("shop1"),
+  shop2: () => rpPaint("shop2"),
+  shop3: () => rpPaint("shop3"),
+  shop4: () => rpPaint("shop4"),
+  shop5: () => rpPaint("shop5"),
+  shop6: () => rpPaint("shop6"),
+  rppath: () => g1Bg.o
+});
+/* ---- the steps ---- */
+const RP_ID = { a: "a_short", e: "e_short", i: "i_short", o: "o_short", u: "u_short", c: "k", ck: "k", ll: "l", ss: "s" };
+const rpSnd = p => "~" + (RP_ID[p] || p);
+const rpCut = w => w.toLowerCase().match(/sh|ch|ck|ll|ss|[a-z]/g) || [];
+const RP_KNOW = ["the", "a", "is", "has", "and", "said"];
+const RP_STEPS = [
+  { snd: [["a", "apple", "apple"], ["i", "bug", "insect"]], pool: ["a", "i", "m", "s", "t", "p"], more: ["m", "s", "t", "b", "n"],
+    words: ["cat", "pig", "man", "pin", "map", "hat", "bag", "van", "can", "six", "pan"], know: ["the", "a", "is", "has"],
+    book: { title: "Tam and the Mat", cover: "tam2", pages: [["tam1", "Tam is a cat."], ["tam2", "Tam has a big mat."], ["tam3", "A pig ran in!"], ["tam4", "The pig sat. Tam is sad."], ["tam5", "“Sit, Tam! It is a big mat.”"], ["tam6", "Tam sat. The pig sat. Nap, nap, nap."]], q: ["Who ran in?", "pig", "dog", "hen"] } },
+  { snd: [["o", "octopus", "octopus"], ["u", "up", "up"], ["e", "egg", "egg"]], pool: ["o", "u", "e", "a", "i"], more: ["a", "i", "g", "t", "m"],
+    words: ["dog", "bus", "hen", "fox", "cup", "bed", "sun", "net", "box", "bug", "pot", "tub"], know: ["the", "a", "is", "and"],
+    book: { title: "The Red Bus", cover: "bus6", pages: [["bus1", "Dot is a dog."], ["bus2", "Dot got on a red bus."], ["bus3", "A hen and a fox got on."], ["bus4", "The bus sat in the mud."], ["bus5", "“Get up, bus!” Dot dug and dug."], ["bus6", "The bus got up! It is a fun bus."]], q: ["What got stuck in the mud?", "bus", "truck", "bike"] } },
+  { snd: [["sh", "ship", "ship"], ["ch", "chin", "chin"]], pool: ["sh", "ch", "s", "h", "t"], more: ["s", "h", "t", "sh", "ch"],
+    words: ["ship", "shop", "chin", "chop", "fish", "dish", "shell", "chip"], know: ["the", "a", "has", "and", "said"],
+    book: { title: "The Chip Shop", cover: "shop3", pages: [["shop1", "Josh has a shop."], ["shop2", "Chop, chop, chop!"], ["shop3", "Josh has fish and chips in a dish."], ["shop4", "A hen ran in! Rush, rush, rush!"], ["shop5", "The hen got a chip. Yum!"], ["shop6", "“Sit, hen,” said Josh. The hen got chips in a dish."]], q: ["Who ran in the shop?", "hen", "cat", "pig"] } }
+];
+const RP_STOPS = [["h", "👂", "Hear"], ["b", "🧱", "Build"], ["r", "👀", "Read"], ["k", "📖", "Book"]];
+let rpRun = 0;
+/* say things one after another, lighting up the letters as each one is heard */
+function rpSay(ctx, items, end) {
+  const run = ++rpRun; let k = 0;
+  (function go() {
+    if (k >= items.length) return end && end();
+    const [t, n] = items[k++], t0 = Date.now();
+    n?.classList.add("now"); say(t);
+    (function wait() {
+      if (run !== rpRun) return n?.classList.remove("now");
+      if (Date.now() - t0 < 380 || store.voice && talking()) return ctx.later(wait, 60);
+      n?.classList.remove("now"); go();
+    })();
+  })();
+}
+/* a word in letter pieces; a tap sounds it out */
+function rpWord(ctx, w, cls, shown) {
+  const low = w === "Tam" || w === "Dot" || w === "Josh" ? w : w.toLowerCase(), know = RP_KNOW.includes(low), b = btn("rpw " + (cls || "") + (know ? " know" : ""), "", null, "Hear " + low);
+  let at = 0; const text = shown || w, bits = know ? [text] : rpCut(w).map(p => text.slice(at, at += p.length));
+  b.append(...bits.map(p => el("span", "", p)));
+  b.sound = end => { sfx.soft(); rpSay(ctx, know ? [[low === "a" ? "~u_short" : low, b.firstChild]] : [...rpCut(w).map((p, i) => [rpSnd(p), b.children[i]]), [low, b]], end); };
+  b.addEventListener("click", () => b.sound());
+  return b;
+}
+function g1Path(ctx) {
+  const P = store.readPath = { did: {}, miss: [], ...(store.readPath || {}) };
+  let visit = 0, open = false;
+  const undone = () => { for (const [i] of RP_STEPS.entries()) for (const [k] of RP_STOPS) if (!P.did[i + k]) return i + k; return ""; };
+  /* inside a stop, the arrow at the top goes back to the path, not out to the room */
+  const backBtn = ctx.stage.parentNode.querySelector(".phead .round");
+  backBtn.addEventListener("click", e => { if (open) { e.stopImmediatePropagation(); hush(); map(); } }, true);
+  function map(say1) {
+    visit++; rpRun++; open = false;
+    const next = undone(), box = el("div", "rpmap"), row = el("div", "rprow");
+    box.insertAdjacentHTML("beforeend", `<img class="rpland" src="assets/scenes/reading-path.webp" alt="">`);
+    RP_STEPS.forEach((s, i) => {
+      const card = el("div", "rpcard" + (next[0] === String(i) ? " here" : "")), stops = el("div", "rpstops");
+      card.style.setProperty("--c", ["#e8433f", "#3f9be8", "#5fb04a"][i % 3]);
+      const top = el("div", "rptop"); top.append(el("b", "rpn", String(i + 1)), ...s.snd.map(x => el("span", "rpl", x[0])));
+      const cover = el("div", "rpcover", g1SceneSvg(s.book.cover)); cover.append(el("span", "", s.book.title));
+      RP_STOPS.forEach(([k, ic, name]) => {
+        const b = btn("rpstop" + (P.did[i + k] ? " did" : "") + (next === i + k ? " next" : ""), `<i>${ic}</i><span>${name}</span>`, () => go(i, k), `Step ${i + 1}, ${name}`);
+        b.dataset.stop = i + k; stops.append(b);
+      });
+      card.append(top, cover, stops); row.append(card);
+    });
+    box.append(row); ctx.stage.replaceChildren(box);
+    ctx.pips(Object.keys(P.did).length, RP_STEPS.length * 4);
+    ctx.prompt(say1 || (!next ? "You read every book. Pick any one to read again." : next === "0h" ? "This is my reading path. Tap the glowing button to start." : "Tap the glowing button to keep going."));
+    ctx.later(() => box.querySelector(".here")?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }), 60);
+  }
+  function go(i, k) {
+    const v = ++visit; open = true; rpRun++; sfx.pop();
+    const sub = Object.create(ctx);
+    /* anything still waiting when the child leaves this stop is dropped */
+    sub.later = (f, ms) => ctx.later(() => { if (v === visit) f(); }, ms);
+    sub.done = () => {
+      if (v !== visit) return;
+      P.did[i + k] = 1; save();
+      if (k === "k") return ctx.done();
+      sfx.good(); map("Good work! Tap the next glowing button.");
+      burst(ctx.stage.querySelector(`[data-stop="${i + k}"]`));
+    };
+    ({ h: rpHear, b: rpBuild, r: rpRead, k: rpBook })[k](sub, RP_STEPS[i], P, i);
+  }
+  map();
+}
+function rpHear(ctx, s) {
+  const mix = shuffle(s.words.filter(w => s.snd.some(x => rpCut(w).includes(x[0]))));
+  const inside = s.snd.flatMap(x => mix.filter(w => rpCut(w).includes(x[0])).slice(0, 2)).map(w => ["in", w]);
+  const find = shuffle([...s.snd, ...sample(s.snd, 1)]).map(x => ["find", x[0]]);
+  g1Rounds(ctx, [...s.snd.map(x => ["meet", x]), ...find, ...shuffle(inside)], ([kind, x], n, next) => {
+    if (kind === "find") return g1PickRound(ctx, { hear: rpSnd(x), say: "Listen. Tap the letter or letters that make this sound.",
+      opts: shuffle([{ t: x, ok: true }, ...sample(s.pool.filter(p => p !== x), 2).map(t => ({ t, bad: () => say(rpSnd(t)) }))]) }, { cls: "rpbig" }, next);
+    if (kind === "in") { const ok = rpCut(x).find(p => s.snd.some(y => y[0] === p)); return g1PickRound(ctx, { pic: "word:" + x, hear: x, say: "Which sound do you hear in this word?",
+      opts: shuffle(s.snd.map(([t]) => ({ t, ok: t === ok, bad: () => say(rpSnd(t)) }))) }, { cls: "rpbig" }, next); }
+    const { book, left, right } = g1Book("rpmeet"), [l, pic, word] = x;
+    const card = btn("rpletter", l, () => { sfx.soft(); rpSay(ctx, [[rpSnd(l), card]]); go.classList.add("on"); }, "Hear the sound"), p = btn("rppic", g1Look("word:" + pic), () => say(word), "Hear " + word);
+    const go = ib("➡️", "Next", next, "pill go g1check rpgo");
+    left.append(card, p); right.append(go); g1Put(ctx, book);
+    ctx.prompt(l.length > 1 ? "These two letters make one new sound. Tap them and say it with me." : "Here is a new sound. Tap the letter and say it with me.");
+  });
+}
+function rpBuild(ctx, s) {
+  g1Rounds(ctx, sample(s.words, 5), (w, i, next) => {
+    const need = rpCut(w);
+    g1TilesRound(ctx, { kind: "letter", pic: "word:" + w, hear: w, slots: need.map(want => ({ want })), bank: [...need, ...sample(s.more.filter(x => !need.includes(x)), 2)], say: "Listen to the word. Put the sounds in order to build it.", hue: i,
+      put: t => say(rpSnd(t)),
+      win: (line, done) => ctx.later(() => rpSay(ctx, [...[...line.querySelectorAll(".g1tile")].map(b => [rpSnd(b.dataset.t), b]), [w, line]], () => ctx.later(done, 700)), 350) }, next);
+  });
+}
+function rpRead(ctx, s, P, step) {
+  /* words missed in an earlier step come back first */
+  const old = P.miss.filter(m => m.at < step).slice(0, 3).map(m => m.w), words = [...old, ...sample(s.words.filter(w => !old.includes(w)), 6)];
+  g1Rounds(ctx, words, (w, i, next) => {
+    const { book, left, right } = g1Book("rpread"), word = rpWord(ctx, w, "huge"), box = el("div", "rppics");
+    let over = false, slip = false;
+    left.append(word); right.append(box);
+    const near = s.words.filter(x => x !== w);
+    shuffle([w, ...sample(near, 2)]).forEach(x => {
+      const b = btn("rppic", g1Look("word:" + x), () => {
+        if (over || b.classList.contains("no")) return;
+        if (x !== w) { wrong(b); b.classList.add("no"); if (!slip) { slip = true; if (!P.miss.some(m => m.w === w)) { P.miss.push({ w, at: step }); save(); } } return word.sound(); }
+        over = true; sfx.good(); burst(b); b.classList.add("right");
+        if (!slip && P.miss.some(m => m.w === w)) { P.miss = P.miss.filter(m => m.w !== w); save(); }
+        rpSay(ctx, [[w, word]], () => ctx.later(next, 600));
+      }, "Picture");
+      if (x === w) b.dataset.ok = 1;
+      box.append(b);
+    });
+    g1Put(ctx, book);
+    ctx.prompt("Read the word. Then tap its picture. Tap the word if you need help.");
+  });
+}
+function rpBook(ctx, s) {
+  const { title, cover, pages, q } = s.book; let n = 0;
+  function show() {
+    rpRun++; ctx.pips(n, pages.length + 1);
+    const { book, left, right } = g1Book("rpbook"), nav = el("div", "rpnav"), text = el("div", "rptext"), pg = pages[n - 1];
+    left.append(el("div", "rpart", g1SceneSvg(pg ? pg[0] : cover)));
+    if (pg) text.append(...pg[1].split(" ").flatMap(t => { const m = /^(“?)([A-Za-z]+)(.*)$/.exec(t), g = el("span", "rpg"); g.append(m[1], rpWord(ctx, m[2]), m[3]); return [g, " "]; }));
+    else {
+      text.append(el("h2", "rptitle", title), el("p", "rphint", "Words to just know:"));
+      const k = el("div", "rpknow"); k.append(...s.know.map(w => rpWord(ctx, w, "chipw"))); text.append(k);
+    }
+    nav.append(btn("rpturn", "◀", () => { hush(); n--; show(); }, "Page before"), btn("g1ear", "🔊", () => { rpRun++; say(pg ? pg[1] : title); }, "Read it to me"), btn("rpturn next", "▶", () => { hush(); sfx.soft(); n++; n > pages.length ? ask() : show(); }, "Next page"));
+    if (!n) nav.firstChild.style.visibility = "hidden";
+    right.append(text, nav); g1Put(ctx, book);
+    ctx.prompt(pg ? "Read the page. Tap a word if you need help." : "Here is your little book. Tap the words, then turn the page.");
+  }
+  function ask() {
+    ctx.pips(pages.length, pages.length + 1);
+    const { book, left, right } = g1Book("rpread"), box = el("div", "rppics"); let over = false;
+    left.append(el("div", "g1q rpq", q[0])); right.append(box);
+    shuffle(q.slice(1)).forEach(x => { const b = btn("rppic", g1Look("word:" + x), () => { if (over) return; if (x !== q[1]) return wrong(b); over = true; sfx.good(); burst(b); b.classList.add("right"); ctx.pips(1, 1); say(x); ctx.later(() => ctx.done(), 1300); }, x); if (x === q[1]) b.dataset.ok = 1; box.append(b); });
+    g1Put(ctx, book); ctx.prompt(q[0]);
+  }
+  show();
+}
+
 /* ================= the shelves ================= */
 const g1ReadLevel = lv => [
+  ...(lv === 1 ? [A("read", "🐾", "Sprout's Reading Path", g1Path)] : []),
   A("read", "🚢", "Sound Pairs", g1Build, { n: 5, items: g1Pairs[lv], extra: ["sh", "ch", "th", "wh"], say: lv === 3 ? "Build the word. Two letters make the last sound." : "Build the word. Two letters make the first sound." }),
   A("read", "🧱", "Blend Builder", g1Build, { n: 5, items: g1Blends[lv], extra: lv === 1 ? ["st", "bl", "fl", "sl", "sp"] : lv === 2 ? ["tr", "gr", "sn", "dr", "br"] : ["str", "spl", "scr", "spr"], say: lv === 3 ? "Build the word. Three sounds start it." : "Build the word. Two sounds start it." }),
   lv < 3 ? A("read", "🪁", "Silent E", g1SilentE, { n: 5, items: g1E[lv], say: "Put the e on the end. Read the new word." }) : A("read", "🪁", "Silent E", g1Pick, { n: 8, items: g1EPick, say: "Look at the picture. Pick the right word." }),

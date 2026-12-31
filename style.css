@@ -3205,3 +3205,67 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
 .pctray { position: absolute; left: 0; right: 0; bottom: 2%; justify-content: center; display: none; } .pcwrap.ask .pctray { display: flex; animation: popin .3s; } .pcwrap.ask .pcroom { bottom: calc(clamp(70px, 18vmin, 180px) + 4%); } .play.sc.g-petCare .stage { background: #c98a4e; }
 @media (orientation: landscape) and (max-height: 520px) { .play.sc.g-petCare .stage { min-height: 200px; } .play.sc.g-whoseTail .stage { flex-direction: row; padding: 6px 10px; } .play.sc .zopts.pctray { left: auto; right: 1%; width: 96px; top: 0; bottom: 0; grid-template-columns: 1fr; align-content: center; } .pcwrap.ask .pctray { display: grid; } .pcwrap.ask .pcroom { bottom: 0; right: 110px; } }
 @media (prefers-reduced-motion: reduce) { .tlwag, .pcpulse, .pchand, .pcpet.in { animation: none !important; } }
+
+/* ---- Sprout's Reading Path ---- */
+.play:has(.rpmap) .stage { padding: 0; min-height: 0; overflow: hidden; }
+.rpmap { position: relative; width: 100%; height: 100%; min-height: 0; display: flex; border-radius: inherit; }
+.rpland { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.rprow { position: relative; margin: auto; display: flex; gap: clamp(10px, 2vmin, 22px); padding: clamp(10px, 2vmin, 22px); width: 100%; max-width: 1080px; max-height: 100%; overflow: auto; justify-content: center; }
+.rpcard { flex: 1 1 0; min-width: 0; max-width: 330px; background: #fffdf5; border: 4px solid var(--ink); border-radius: 26px; box-shadow: 0 8px 0 rgba(43, 35, 80, .3); padding: 12px; display: flex; flex-direction: column; gap: 10px; border-top: 14px solid var(--c); }
+.rptop { display: flex; align-items: center; gap: 8px; }
+.rpn { width: 44px; height: 44px; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; font-size: 24px; border: 3px solid var(--ink); margin-right: auto; }
+.rpl { min-width: 42px; height: 44px; padding: 0 9px; border-radius: 12px; border: 3px solid var(--ink); background: color-mix(in srgb, var(--c) 22%, #fff); font-size: 28px; font-weight: 800; line-height: 36px; text-align: center; }
+.rpcover { position: relative; border: 4px solid var(--ink); border-radius: 16px; overflow: hidden; aspect-ratio: 1.25; min-height: 0; flex: 0 1 auto; }
+.rpcover svg.g1ra-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rpcover > span { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255, 253, 245, .94); border-top: 3px solid var(--ink); text-align: center; font-weight: 800; font-size: 17px; padding: 3px 4px; }
+.rpstops { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 8px; padding-bottom: 5px; }
+.rpstop { position: relative; min-height: 54px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; box-shadow: 0 4px 0 var(--ink); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 18px; font-weight: 800; padding: 2px 6px; }
+.rpstop i { font-style: normal; font-size: 22px; }
+.rpstop.did { background: #dff3df; }
+.rpstop.did::after { content: "✓"; position: absolute; right: -7px; top: -9px; width: 24px; height: 24px; border-radius: 50%; background: #3f9a4a; color: #fff; border: 2px solid var(--ink); font-size: 14px; line-height: 20px; }
+.rpstop.next { background: #ffe27a; animation: rpglow 1.3s ease-in-out infinite; }
+@keyframes rpglow { 50% { transform: scale(1.05); box-shadow: 0 4px 0 var(--ink), 0 0 0 8px rgba(255, 210, 31, .5); } }
+.rpletter { min-width: 1.5em; padding: 0 .25em .08em; font-size: clamp(76px, 22vmin, 170px); line-height: 1.2; font-weight: 800; border: 5px solid var(--ink); border-radius: 30px; background: #ffe9a8; box-shadow: 0 8px 0 var(--ink); }
+.rpmeet .g1left { flex-direction: row; align-items: center; justify-content: center; gap: clamp(14px, 4vmin, 40px); }
+.rppic { width: clamp(92px, 25vmin, 200px); aspect-ratio: 1; flex: 0 1 auto; padding: 0; border: 4px solid var(--ink); border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 6px 0 var(--ink); }
+.rppic svg { width: 100%; height: 100%; display: block; }
+.rppic.no { opacity: .35; } .rppic.right { border-color: #3f9a4a; box-shadow: 0 6px 0 #3f9a4a, 0 0 0 5px #bfe8bf; }
+.rpgo { visibility: hidden; } .rpgo.on { visibility: visible; }
+.rppics { display: flex; justify-content: center; gap: clamp(10px, 3vmin, 28px); padding-bottom: 7px; }
+.rpbig .g1opt { font-size: clamp(34px, 8vmin, 60px); min-width: 1.9em; line-height: 1.15; }
+.rpbig .g1ans { justify-content: center; } .rpbig .g1ans.short .g1opt { flex: 0 1 auto; }
+.rpw { background: none; padding: 0 .06em; border-radius: .2em; font: inherit; font-weight: 800; color: inherit; line-height: 1.25; }
+.rpw span { border-radius: .16em; transition: background .12s; }
+.rpw span.now, .rpw.now span { background: #ffe27a; color: #c4302b; }
+.rpw.huge { align-self: center; font-size: clamp(64px, 17vmin, 130px); letter-spacing: .04em; border-bottom: 5px dotted #8fb4dc; border-radius: 0; }
+.rpletter.now, .g1line.now .g1tile, .g1tile.now { background: #ffe27a; }
+.rpg { white-space: nowrap; }
+.g1book.rpbook { width: min(100%, 1000px); padding: clamp(10px, 2vmin, 20px); border-radius: 22px; display: flex; flex-direction: column; align-items: stretch; }
+.g1book.rpbook::before, .g1book.rpbook::after { display: none; }
+.rpbook .g1left { flex: 0 1 auto; min-height: 0; align-items: center; } .rpbook .g1right { justify-content: center; }
+.rpart { width: min(100%, 52vh); aspect-ratio: 1; border: 4px solid var(--ink); border-radius: 18px; overflow: hidden; }
+.rpart svg.g1ra-scene { width: 100%; height: 100%; display: block; }
+.rptext { flex: 1; display: block; align-content: center; text-align: center; font-size: clamp(28px, 6.2vmin, 56px); line-height: 1.4; font-weight: 800; }
+.rptitle { font-size: 1.15em; color: #1d5fbf; line-height: 1.15; } .rphint { font-size: 18px; margin: 14px 0 6px; font-weight: 700; }
+.rpknow { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.rpw.chipw { border: 3px solid var(--ink); border-radius: 14px; background: #f3eefc; padding: 2px 14px; min-height: 50px; font-size: .8em; }
+.rpnav { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-bottom: 5px; }
+.rpturn { width: 70px; height: 60px; border: 4px solid var(--ink); border-radius: 20px; background: #fff; box-shadow: 0 5px 0 var(--ink); font-size: 26px; padding: 0; } .rpturn.next { background: #7fd27f; }
+.rpq { font-size: 1.4em; text-align: center; }
+@media (orientation: landscape) {
+  .g1book.rpbook { flex-direction: row; gap: clamp(14px, 3vmin, 30px); }
+  .rpbook .g1left { flex: 0 0 auto; } .rpbook .g1right { flex: 1; } .rpart { width: min(56vh, 46vw); }
+}
+@media (orientation: portrait) {
+  .rprow { flex-direction: column; align-items: center; justify-content: flex-start; }
+  .rpcard { flex: 0 0 auto; width: 100%; max-width: 640px; display: grid; grid-template-columns: 38% 1fr; }
+  .rpcover { grid-row: 1 / 3; grid-column: 1; } .rptop { grid-column: 2; } .rpstops { grid-column: 2; }
+}
+@media (max-width: 480px) { .rppic { width: 27vw; border-width: 3px; border-radius: 14px; } .rpstop { font-size: 15px; gap: 3px; min-height: 48px; } .rpstop i { font-size: 18px; } .rpcover > span { font-size: 13px; } .rpcard { padding: 8px; gap: 8px; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .rpcard { padding: 6px; gap: 5px; border-top-width: 7px; border-radius: 16px; } .rpcover { aspect-ratio: auto; flex: 0 0 auto; border-width: 2px; border-radius: 10px; } .rpcover svg.g1ra-scene { display: none; } .rpcover > span { position: static; border: 0; display: block; }
+  .rprow { padding: 6px; gap: 8px; } .rpstop { min-height: 40px; font-size: 14px; border-radius: 12px; } .rpstop i { font-size: 16px; } .rpstops { gap: 6px; }
+  .rpn, .rpl { height: 30px; font-size: 18px; line-height: 22px; min-width: 30px; } .rpn { width: 30px; } .rpcover > span { font-size: 15px; padding: 2px; }
+  .rppic { width: 82px; } .rpletter { font-size: 74px; } .rpw.huge { font-size: 60px; } .rptext { font-size: 24px; } .rpart { width: min(54vh, 40vw); }
+  .rpturn { height: 46px; width: 60px; } .rphint { margin: 4px 0; font-size: 14px; } .rpw.chipw { min-height: 44px; padding: 0 10px; }
+}
