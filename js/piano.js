@@ -449,7 +449,7 @@ function softStart() {
 }
 function softStop() {
   const g = softly.out; clearTimeout(softly.next); clearInterval(softly.dip); softly.out = null; if (!g) return;
-  g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .12); setTimeout(() => g.disconnect(), 900);
+  g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .12); setTimeout(() => { const r = muRooms.get(g); if (r) r.shut(); g.disconnect(); }, 900);
 }
 /* each new page says whether it is one of the quiet-music pages */
 function softPage(node) { softly.want = node.matches(".hm, .bk, .tw, .tr"); if (softly.want) softStart(); else softStop(); }

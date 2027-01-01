@@ -97,6 +97,8 @@ function paintBook(r, place) {
 
 /* Cut a shelf into stretches of nearly equal length, never more than eight. */
 function trailParts(acts) {
+  /* a shelf of maps: one page for each map */
+  const of = a => (a.act || a).part; if (acts.length > 8 && acts.every(of)) { const o = []; acts.forEach(a => { const l = o[o.length - 1]; if (l && of(l[0]) === of(a)) l.push(a); else o.push([a]); }); return o; }
   const n = Math.ceil(acts.length / 8), out = [];
   for (let i = 0, at = 0; i < n; i++) { const len = Math.floor(acts.length / n) + (i < acts.length % n ? 1 : 0); out.push(acts.slice(at, at + len)); at += len; }
   return out;

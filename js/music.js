@@ -86,6 +86,8 @@ function muRoom(C, out) {
     const len = Math.round(C.sampleRate * 1.1), key = "room" + C.sampleRate, b = muStore.get(key) || C.createBuffer(2, len, C.sampleRate);
     if (!muStore.has(key)) for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let s = 0; for (let i = 0; i < len; i++) { const t = i / C.sampleRate; s += (Math.random() * 2 - 1 - s) * (.5 * Math.exp(-t * 3) + .06); d[i] = t < .006 ? 0 : s * Math.exp(-t / .2); } }
     muStore.set(key, b); hall.buffer = b; r.connect(wood); wood.connect(out); wood.connect(hall).connect(wet).connect(out); muRooms.set(out, r);
+    /* taken apart when its music is over, so old rooms never pile up and make a slow tablet crackle */
+    r.shut = () => { [r, wood, hall, wet].forEach(n => { try { n.disconnect(); } catch (e) {} }); muRooms.delete(out); };
   }
   return r;
 }
@@ -94,9 +96,17 @@ function muPiano(C, out, f, t, v) {
   const a = muAnchor(f), s = C.createBufferSource(), w = C.createBiquadFilter(), g = C.createGain(), id = Math.round(f);
   s.buffer = muNoteBuf(C, a); s.playbackRate.value = f / muHz(a); w.type = "lowpass"; w.Q.value = .3; w.frequency.value = 2600 + 6400 * Math.min(1, v); g.gain.value = .41 * v;
   /* the same key again: the old sound is damped, as the felt does */
-  const old = muHeld.get(id); if (old && old.C === C && old.t < t) old.g.gain.setTargetAtTime(0, t, .035);
-  muHeld.set(id, { C, g, t }); s.connect(w).connect(g).connect(muRoom(C, out)); s.start(t);
+  const old = muHeld.get(id); if (old && old.C === C && old.t < t) muHush(old, t, .035);
+  /* a whole handful of keys at once: each extra one is a little softer, and only the newest twelve keep ringing, so it never crackles */
+  let live = muRinging.get(C); if (!live) muRinging.set(C, live = []);
+  for (let i = live.length - 1; i >= 0; i--) if (live[i].end < t) live.splice(i, 1);
+  const k = live.filter(x => Math.abs(x.t - t) < .07).length; if (k > 2) g.gain.value /= Math.sqrt(1 + (k - 2) * 1.2);
+  const now = live.filter(x => x.t <= t && !x.off); while (now.length > 11) muHush(now.shift(), t, .06);
+  const me = { C, g, t, s, end: t + s.buffer.duration / s.playbackRate.value };
+  live.push(me); muHeld.set(id, me); s.connect(w).connect(g).connect(muRoom(C, out)); s.start(t);
 }
+const muRinging = new WeakMap();
+function muHush(x, t, tc) { if (x.off) return; x.off = true; x.g.gain.setTargetAtTime(0, t, tc); x.end = t + tc * 8; try { x.s.stop(t + tc * 8); } catch (e) {} }
 /* get the notes ready a little at a time, so the first press is never late */
 function muWarm(lo, hi) {
   const q = []; for (let a = 3 * Math.round(lo / 3); a <= hi + 1; a += 3) if (!muStrings.has(a)) q.push(a);
@@ -137,18 +147,18 @@ function muSound(C, out, k, f, t, v = 1, len = .6) {
 function muCeil(C, out) {
   const down = C.createGain(), w = C.createWaveShaper(), c = new Float32Array(4097);
   for (let i = 0; i < 4097; i++) { const x = (i / 2048 - 1) * 3, a = Math.abs(x); c[i] = Math.sign(x) * (a < .7 ? a : .7 + .27 * Math.tanh((a - .7) / .27)); }
-  down.gain.value = 1 / 3; w.curve = c; down.connect(w).connect(out); return down;
+  down.gain.value = 1 / 3; w.curve = c; w.oversample = "2x"; down.connect(w).connect(out); down.shut = () => { try { down.disconnect(); w.disconnect(); } catch (e) {} }; return down;
 }
 let muOutNow = null;
 function muOut() {
   ac = ac || new (window.AudioContext || window.webkitAudioContext)();
   if (ac.state === "suspended") ac.resume();
-  if (!muOutNow) { const g = ac.createGain(), c = ac.createDynamicsCompressor(); g.gain.value = .85; c.threshold.value = -14; c.ratio.value = 5; g.connect(c).connect(muCeil(ac, ac.destination)); muOutNow = g; }
+  if (!muOutNow) { const g = ac.createGain(), c = ac.createDynamicsCompressor(), top = muCeil(ac, ac.destination); g.gain.value = .85; c.threshold.value = -14; c.ratio.value = 5; g.connect(c).connect(top); g.shut = () => { const r = muRooms.get(g); if (r) r.shut(); try { g.disconnect(); c.disconnect(); } catch (e) {} top.shut(); }; muOutNow = g; }
   return muOutNow;
 }
 const muPlay = (k, f = 261.63, at = 0, v = 1, len = .6) => { if (!store.sound) return; const o = muOut(); muSound(ac, o, k, f, ac.currentTime + .02 + at, v, len); };
 /* stop everything that is ringing or waiting to play */
-function muStop() { const g = muOutNow; muOutNow = null; if (g && ac) { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .03); } }
+function muStop() { const g = muOutNow; muOutNow = null; if (g && ac) { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .03); setTimeout(g.shut, 500); } }
 
 /* ================= the drawings ================= */
 const MU_INK = "#2b2350", muO = (w = 5) => `stroke="${MU_INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;

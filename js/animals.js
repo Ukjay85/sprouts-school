@@ -356,11 +356,11 @@ function anGo(node) {
 /* ================= Meet the animals: six in their own place. Tap to hear each name, then find them ================= */
 function meetAnimals(ctx, cfg) {
   const list = shuffle(ANIMAL_SETS[cfg.set]), finds = cfg.n || 4, total = 6 + finds, met = new Set();
-  const wrap = el("div", "zoo", anScene(cfg.set, true)), grid = el("div", "zoogrid"), cells = {};
+  const wrap = el("div", "zoo" + (cfg.float ? " zfloat" : ""), anScene(cfg.set, true)), grid = el("div", "zoogrid"), cells = {}, nm = k => (typeof zName === "function" ? zName(k) : k);
   let goal = null, found = 0, miss = 0, busy = false;
   const order = shuffle(list).slice(0, finds);
   list.forEach(k => {
-    const b = btn("zb", animalArt(k, "", true) + `<span class="zn">${k}</span>`, () => tap(k), k);
+    const b = btn("zb", animalArt(k, "", !cfg.float) + `<span class="zn">${nm(k)}</span>`, () => tap(k), nm(k));
     cells[k] = b; grid.append(b);
   });
   wrap.append(grid); ctx.stage.replaceChildren(wrap); ctx.pips(0, total);
@@ -371,21 +371,21 @@ function meetAnimals(ctx, cfg) {
     if (!goal) {
       anGo(b); sfx.pop();
       const again = met.has(k);
-      say(again ? ANIMAL_FACT[k] : k);
+      say(again ? ANIMAL_FACT[k] : nm(k));
       if (again) return;
       met.add(k); b.classList.add("met"); ctx.pips(met.size, total);
       if (met.size === 6) { busy = true; anAfter(ctx, 1500, ask); }
       return;
     }
-    if (k !== goal) { miss++; wrong(b); say(`That is the ${k}. Find the ${goal}!`); if (miss >= 2) cells[goal].classList.add("glow"); return; }
+    if (k !== goal) { miss++; wrong(b); say(`That is the ${nm(k)}. Find the ${nm(goal)}!`); if (miss >= 2) cells[goal].classList.add("glow"); return; }
     busy = true; cells[k].classList.remove("glow"); anGo(b); sfx.good(); burst(b); found++; ctx.pips(6 + found, total);
-    say(`You found the ${k}! ${ANIMAL_FACT[k]}`);
+    say(`You found the ${nm(k)}! ${ANIMAL_FACT[k]}`);
     anAfter(ctx, 1900, ask);
   }
   function ask() {
     if (found >= finds) return ctx.done();
     goal = order[found]; miss = 0; busy = false;
-    ctx.prompt(`Find the ${goal}!`);
+    ctx.prompt(`Find the ${nm(goal)}!`);
   }
 }
 

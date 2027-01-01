@@ -104,14 +104,14 @@ function whichWay(ctx, cfg) {
 
 /* ================= Neighbors: which country touches this one? Three bright ones to pick from ================= */
 function neighbors(ctx, cfg) {
-  const key = cfg.map, R = GEO[key], S = R.lands, speck = n => S[n].ib && !R.insets[S[n].j].link && S[n].ib[2] - S[n].ib[0] < 14;
-  const all = Object.keys(S).filter(n => !speck(n)), list = shuffle(all.filter(n => S[n].nb.length)).slice(0, cfg.n);
+  const key = cfg.map, R = GEO[key], S = R.lands, speck = n => S[n].dot || (S[n].ib && !R.insets[S[n].j].link && S[n].ib[2] - S[n].ib[0] < 14);
+  const all = Object.keys(S).filter(n => !speck(n)), nbs = n => S[n].nb.filter(m => !speck(m)), list = shuffle(all.filter(n => nbs(n).length)).slice(0, cfg.n);
   let i = 0, miss = 0, busy = false, open = [], ans;
   const M = geoPut(ctx, key, { tags: true }, tap); M.box.classList.add("in", "few"); ctx.stage.replaceChildren(M.box); ask();
   function ask() {
     ctx.pips(i, list.length); M.box.querySelectorAll(".seen2, .ask, .lit").forEach(g => g.classList.remove("seen2", "ask", "lit"));
     if (i >= list.length) return ctx.done();
-    const a = list[i]; ans = sample(S[a].nb, 1)[0]; open = shuffle([ans, ...sample(all.filter(n => n !== a && !S[a].nb.includes(n)), 2)]); miss = 0; busy = false; M.box.dataset.want = ans;
+    const a = list[i]; ans = sample(nbs(a), 1)[0]; open = shuffle([ans, ...sample(all.filter(n => n !== a && !S[a].nb.includes(n)), 2)]); miss = 0; busy = false; M.box.dataset.want = ans;
     Object.keys(S).forEach(n => M.of(n).forEach(g => { g.classList.toggle("on", open.includes(n) || n === a); g.classList.remove("glow"); }));
     M.of(a).forEach(g => g.classList.add("ask")); M.box.dataset.ask = a; ctx.prompt(`Which country touches ${gpThe(R, a)}?`);
   }
@@ -130,7 +130,7 @@ function capitals(ctx, cfg) {
   const M = geoPut(ctx, key, { tags: true }, () => {}), row = el("div", "gcrow");
   M.box.classList.add("in", "gcmap"); M.box.querySelector(".usbig").insertAdjacentHTML("beforebegin", `<g class="gclayer"></g>`);
   const layer = M.box.querySelector(".gclayer"); let i = 0, miss = 0, busy = false;
-  const star = n => { const [city, x, y] = S[n].cap, left = x > 880 || (x > 330 && x < 520);
+  const star = n => { const [city, x, y] = S[n].cap, left = GEO_LOOK[key].capLeft ? GEO_LOOK[key].capLeft(x) : x > 880 || (x > 330 && x < 520);
     layer.insertAdjacentHTML("beforeend", `<g class="gcstar" data-c="${n}" role="button" tabindex="0" aria-label="Star" transform="translate(${x} ${y})"><circle r="26" fill="transparent"/><path class="gcs" d="M0 -15L4.400 -5.200 15 -4.600 6.800 2.200 9.400 12.600 0 6.800-9.400 12.600-6.800 2.200-15 -4.600-4.400 -5.200Z" fill="#ffd21f" stroke="${AN_INK}" stroke-width="2.800" stroke-linejoin="round"/><text class="gccity" x="${left ? -18 : 18}" y="6" text-anchor="${left ? "end" : "start"}" font-size="19" font-weight="800">${city}</text></g>`);
     return layer.lastElementChild; };
   ctx.stage.replaceChildren(M.box, row); voxWarm(["Tap the star.", "Try again.", "Yes!"]); meet();
@@ -167,3 +167,17 @@ AGES.find(a => a.age === 6).acts.push(A("maps", gpPiece(usIcon(["Colorado", "Kan
 AGES.find(a => a.age === 8).acts.push(A("maps", gpPiece(geoIcon("northamerica", ["United States", "Mexico"])), "Country Puzzle: North America", mapPuzzle, { map: "northamerica", rounds: [3, 4, 5], min: 1200, pool: ["Canada", "United States", "Mexico", "Greenland", "Cuba", "Guatemala", "Belize", "Honduras", "El Salvador", "Nicaragua", "Costa Rica", "Panama"] }),
   A("maps", geoIcon("northamerica", ["Canada", "United States"]), "Neighbors: North America", neighbors, { map: "northamerica", n: 8 }),
   A("maps", geoIcon("northamerica").replace("</svg>", gpStar(196, 150, 3.400) + "</svg>"), "Capitals of North America", capitals, { map: "northamerica", n: 4 }));
+/* the same five games for every other continent (Australia and Oceania has no countries that touch, so no Neighbors there) */
+[["southamerica", 9, "South America", ["Brazil", "Argentina", "Chile", "Peru", "Colombia"], [3, 3, 4, 4, 6, 6, 0, 0], ["Brazil"], ["Argentina", "Chile"], ["Peru", "Bolivia"]],
+  ["europe", 9, "Europe", ["France", "Spain", "Italy", "Germany", "United Kingdom", "Norway", "Russia"], [3, 3, 4, 4, 6, 6, 8, 8], ["Italy"], ["France", "Spain"], ["Germany", "Poland"]],
+  ["africa", 10, "Africa", ["Egypt", "South Africa", "Madagascar", "Nigeria", "Kenya", "Algeria", "Morocco"], [3, 3, 4, 4, 6, 6, 8, 8], ["Madagascar"], ["Egypt", "Libya"], ["Kenya", "Tanzania"]],
+  ["asia", 10, "Asia", ["China", "India", "Japan", "Russia", "Saudi Arabia", "Mongolia", "Indonesia"], [3, 3, 4, 4, 6, 6, 8, 8], ["India"], ["China", "Mongolia"], ["Thailand", "Vietnam"]],
+  ["australia", 10, "Australia and Oceania", ["Australia", "New Zealand", "Papua New Guinea"], [3, 3, 4, 4, 6, 6, 0, 0], ["Australia"], ["Australia", "New Zealand"], null]
+].forEach(([map, age, name, easy, steps, one, two, pair]) => AGES.find(a => a.age === age).acts.push(...[
+  A("maps", geoIcon(map), "Countries of " + name, tapCountry, { map, n: 8 }),
+  A("maps", geoIcon(map, one), "Find the Country: " + name, findCountry, { map, steps, easy, first: 3 }),
+  A("maps", gpPiece(geoIcon(map, two)), "Country Puzzle: " + name, mapPuzzle, { map, rounds: [3, 4, 5], min: 1200 }),
+  pair && A("maps", geoIcon(map, pair), "Neighbors: " + name, neighbors, { map, n: 8 }),
+  A("maps", geoIcon(map).replace("</svg>", gpStar(170, 120, 3.400) + "</svg>"), "Capitals of " + name, capitals, { map, n: 4 })].filter(Boolean).map(a => Object.assign(a, { part: map }))));
+/* each map gets a page of its own on the Geography trail */
+AGES.find(a => a.age === 8).acts.forEach(a => { if (a.area === "maps") a.part = "northamerica"; });
