@@ -1,5 +1,5 @@
 "use strict";
-/*g1-wrapped*/ const [G1_MATH] = (() => {
+/*g1-wrapped*/ const [G1_MATH, G1M] = (() => {
 
 /* First-grade room (levels 1 to 3): the Math shelf.
    G1MQ makes the questions (plain data, no page needed, so it can be checked on its own).
@@ -825,5 +825,6 @@ const g1mMathShelf = lv => [
 const G1_MATH = { 1: g1mMathShelf(1), 2: g1mMathShelf(2), 3: g1mMathShelf(3) };
 Object.defineProperty(G1_MATH, "dbg", { value: g1Math });   /* for scripted play-throughs; not listed with the levels */
 
-return [G1_MATH];
+/* the tool box the 2nd and 3rd grade math (g2-math.js) builds on */
+return [G1_MATH, { Q: G1MQ, V: g1mV, N: G1MN, run: g1Math, opts: g1mOpts, K: g1mK, F: g1mF, ink: g1mInk, pal: g1mPal, gap: g1mGap, pad: g1mPad, sh: g1mSh, ball: g1mBall, clock: g1mClock, coin: g1mCoin, coins: g1mCoins, vis: g1mVis, vart: G1MVART, veh: g1mVeh, vehs: G1MVEH, part: g1mPart, tree: g1mTree, cloud: g1mCloud, frog: g1mFrog, bloom: g1mBloom, house: g1mHouse, stick: g1mStick, numTruck: g1mNumTruck, twoTrucks: g1mTwoTrucks }];
 })();

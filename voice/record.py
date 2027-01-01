@@ -48,7 +48,10 @@ def units(lines):
 def key(s): return hashlib.sha1(s.encode("utf-8")).hexdigest()[:16]
 
 SYM = {"+": " plus ", "−": " minus ", "–": " minus ", "×": " times ", "÷": " divided by ", "=": " equals ", "&": " and ", "%": " percent ", "→": " ", "/": " "}
+PLURAL = {2: "twos", 3: "threes", 4: "fours", 5: "fives", 6: "sixes", 7: "sevens", 8: "eights", 9: "nines", 10: "tens", 100: "hundreds"}
+def plurals(s): return re.sub(r"\b(\d+)s\b", lambda m: PLURAL.get(int(m.group(1)), m.group(0)), s)   # or "3s" is read as "three seconds"
 def speakable(s):
+    s = plurals(s)
     for a, b in SYM.items(): s = s.replace(a, b)
     s = re.sub(r"(\d+):(\d\d)", lambda m: m.group(1) + (" o'clock" if m.group(2) == "00" else " " + m.group(2)), s)
     s = "".join(c for c in s if ord(c) < 0x2000 or c in "’‘“”")          # drop pictures (emoji)
@@ -63,6 +66,7 @@ def num(n):
     return num(n // 1000) + " thousand" + (" " + num(n % 1000) if n % 1000 else "")
 SAME = {"ok": "okay", "to": "two", "too": "two", "for": "four", "ate": "eight", "won": "one", "its": "it's", "lets": "let's", "oclock": "o'clock"}
 def words(s):
+    s = plurals(s)
     s = re.sub(r"\d+", lambda m: " " + num(int(m.group())) + " " if len(m.group()) < 7 else m.group(), s.lower())
     s = s.replace("’", "'").replace("-", " ")
     w = re.findall(r"[a-z']+", s)

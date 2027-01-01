@@ -5,7 +5,7 @@ const AREAS = {
   life: ["🧺 Everyday Skills", "#f0a030"], kitchen: ["🍳 Kitchen", "#e2603a"], puzzle: ["🧩 Puzzles", "#4f67d8"], zoo: ["🦁 Animals", "#5f9e2f"], maps: ["🌎 Geography", "#1f8fc9"], sense: ["🌈 Senses", "#f06a9b"], lang: ["🔤 Letters & Words", "#3f86e0"],
   math: ["🔢 Numbers", "#e8574a"], stem: ["🔬 Science & Building", "#35a564"], art: ["🎨 Coloring & Art", "#1fa6a0"], music: ["🎵 Music", "#b8439c"], play: ["🎈 Games", "#8d5bd0"],
   /* shelves of the 7–8 room (first grade) */
-  read: ["📖 Reading", "#2f6fd6"], write: ["✏️ Writing", "#b96a24"], math1: ["🔢 Math", "#d3453a"], sci: ["🔬 Science", "#2c9957"], think: ["🧠 Thinking", "#7449c2"]
+  read: ["📖 Reading", "#2f6fd6"], write: ["✏️ Writing", "#b96a24"], math1: ["🔢 1st Grade Math", "#d3453a"], math2: ["🧮 2nd Grade Math", "#c2571a"], math3: ["✖️ 3rd Grade Math", "#a8327e"], sci: ["🔬 Science", "#2c9957"], think: ["🧠 Thinking", "#7449c2"]
 };
 /* Real-world versions of each shelf, shown to grown-ups and at break time. */
 const HOME_IDEAS = {
@@ -24,6 +24,8 @@ const HOME_IDEAS = {
   read: "Read a page of a picture book together, taking turns with each sentence.",
   write: "Write a shopping list or a short note together and read it back.",
   math1: "Count out coins, or add up the dots on two dice.",
+  math2: "Measure things around the home with a ruler, and count the change after buying something small.",
+  math3: "Share snacks fairly between plates, and work out the area of a table top in square tiles or sticky notes.",
   sci: "Go outside and look at your shadow in the morning and again in the afternoon.",
   think: "Build a marble run or a bridge from cardboard tubes and tape, test it, and fix what fails."
 };

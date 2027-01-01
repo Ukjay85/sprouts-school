@@ -21,7 +21,7 @@ function home() {
   setTimeout(() => { const i = pup.querySelector("img"); if (i && i.dataset.clip === "wave" && !PUP_STILL) { i.dataset.clip = "idle"; i.src = pupSrc("idle"); } }, PUP_CLIPS.wave[1]);
   const row = el("div", "hmrow"), bar = el("div", "homebar");
   GROUPS.forEach(gr => {
-    const b = btn("hmroom", `<span class="art">${gr.plant}</span><span class="age">${gr.label}</span>`, () => { sfx.pop(); room(gr); }, `Ages ${gr.say}`);
+    const b = btn("hmroom", `<span class="art">${gr.plant}</span><span class="age${gr.g1 ? " long" : ""}">${gr.label}</span>`, () => { sfx.pop(); room(gr); }, gr.g1 ? "First to third grade" : `Ages ${gr.say}`);
     b.style.setProperty("--c", gr.color);
     row.append(b);
   });
@@ -64,8 +64,8 @@ const GROUPS = [
   { label: "2–4", say: "2 to 4", plant: "🌱", color: "#dd8f00", ages: [2, 3, 4], g: 2 },
   { label: "5–6", say: "5 to 6", plant: "🌻", color: "#7a52c7", ages: [5, 6, 7], g: 5 },
   /* first grade: three levels (blossom, green apple, red apple), kept as "ages" 8, 9 and 10 inside the app */
-  { label: "7–8", say: "7 to 8", plant: "🍎", color: "#12908a", ages: [8, 9, 10], g: 6, g1: true, title: "Sprout's Orchard",
-    order: ["read", "write", "math1", "sci", "zoo", "maps", "think", "art", "music", "play", "kitchen", "puzzle"] }
+  { label: "1st–3rd", say: "first to third grade", plant: "🍎", color: "#12908a", ages: [8, 9, 10], g: 6, g1: true, title: "Sprout's Orchard",
+    order: ["read", "write", "math1", "math2", "math3", "sci", "zoo", "maps", "think", "art", "music", "play", "kitchen", "puzzle"] }
 ].filter(gr => gr.ages.every(age => AGES.some(x => x.age === age))).map(gr => {
   const seen = new Set(), names = new Set();
   gr.acts = [];
@@ -344,7 +344,7 @@ function parents() {
     <li><b>5:</b> building words, lowercase, adding and taking away, first coding</li>
     <li><b>6:</b> reading sentences, first cursive, sums to 20, magnets, balance</li>
     <li><b>7:</b> spelling, cursive capitals and words, times, fractions, circuits, space</li></ul>
-    <p>There are three rooms: ages 2 to 4, ages 5 to 6 and ages 7 to 8. In each one the activities go in order, from the easiest to the hardest.</p>
+    <p>There are three rooms: ages 2 to 4, ages 5 to 6, and first to third grade. In each one the activities go in order, from the easiest to the hardest.</p>
     <p>Every child is different. It is fine to work at any level. A child of 2 or 3 will do best with you beside them.</p>`);
   const s5 = el("div", "", `<h2>How the app is shaped by research</h2><ul>
     <li><b>Doing, not watching.</b> Children tap, drag, sort, build and write in every activity.</li>

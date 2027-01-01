@@ -174,7 +174,7 @@ const G1_MINE = {
 const g1Shelf = (name, lv) => { try { const s = (0, eval)(name); return (s && s[lv]) || []; } catch (e) { return []; } };
 [[8, "🌸", "#12908a"], [9, "🍏", "#2456b8"], [10, "🍎", "#c8402f"]].forEach(([age, plant, color], i) => {
   const lv = i + 1;
-  AGES.push({ age, plant, color, acts: [...g1Shelf("G1_READ", lv), ...g1Shelf("G1_WRITE", lv), ...g1Shelf("G1_MATH", lv), ...g1Shelf("G1_SCI", lv), ...g1Shelf("G1_THINK", lv), ...G1_MINE[lv]] });
+  AGES.push({ age, plant, color, acts: [...g1Shelf("G1_READ", lv), ...g1Shelf("G1_WRITE", lv), ...g1Shelf("G1_MATH", lv), ...g1Shelf("G2_MATH", lv), ...g1Shelf("G3_MATH", lv), ...g1Shelf("G1_SCI", lv), ...g1Shelf("G1_THINK", lv), ...G1_MINE[lv]] });
 });
 /* easier thinking games for the 5–7 room */
 [5, 6, 7].forEach(age => { const more = g1Shelf("G1_THINK_YOUNG", age); if (more.length) AGES.find(a => a.age === age).acts.push(...more); });
