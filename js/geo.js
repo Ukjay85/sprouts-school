@@ -114,8 +114,8 @@ function tapCountry(ctx, cfg) {
 function findCountry(ctx, cfg) {
   const key = cfg.map, R = GEO[key], all = Object.keys(R.lands), steps = cfg.steps;
   const easy = shuffle(cfg.easy), rest = shuffle(all.filter(n => !cfg.easy.includes(n)));
-  const tiny = n => (R.lands[n].j === 1 && R.lands[n].ib) || R.lands[n].dot, take = k => { const i = k ? rest.length - 1 : rest.findLastIndex(n => !tiny(n)); return i < 0 ? easy.pop() : rest.splice(i, 1)[0]; };
-  const order = steps.map((k, i) => i < cfg.first && easy.length ? easy.pop() : take(k));
+  const tiny = n => (R.lands[n].j === 1 && R.lands[n].ib) || R.lands[n].dot, take = k => { const i = k ? rest.length - 1 : rest.findLastIndex(n => !tiny(n)); return i < 0 ? easy.pop() || rest.pop() : rest.splice(i, 1)[0]; };
+  const order = steps.map((k, i) => i < cfg.first && easy.length ? easy.pop() : take(k)).filter(Boolean);
   let i = 0, miss = 0, busy = false, open = [], M;
   geoStart(ctx, key, order.length, () => { M = geoPut(ctx, key, {}, tap); M.box.classList.add("in"); ctx.stage.replaceChildren(M.box); ask(); });
   function ask() {

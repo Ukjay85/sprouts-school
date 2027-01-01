@@ -3278,7 +3278,7 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
 .uss.glow .wmland, .ustag.glow .uspill { animation: usglow 1s ease-in-out infinite; } @keyframes usglow { 50% { stroke: #fff; stroke-width: 8; } } .uss.shake, .ustag.shake { animation: usshake .4s; } @keyframes usshake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .usname { opacity: 0; transition: opacity .3s; fill: var(--ink); stroke: #fff; stroke-width: 3; stroke-opacity: .85; paint-order: stroke; stroke-linejoin: round; } .usname.on { opacity: 1; } .ussvg.names .usname { opacity: 1; } .ussvg.names .usname.on { fill: #fff; stroke: var(--ink); stroke-opacity: 1; stroke-width: 3.400; } .usbn { animation: popin .3s; transform-box: fill-box; transform-origin: 50% 50%; }
 .usmap.few .uss:not(.on) .wmland { fill: #d9d4e4; stroke-opacity: .4; } .usmap.few .uss:not(.on), .usmap.few .ustag:not(.on) { cursor: default; } .usmap.few .ustag:not(.on) { display: none; } .usmap.few .usdec { opacity: .35; }
-@media (orientation: landscape) and (max-height: 520px) { .play:is(.g-tapState, .g-findState, .g-tapCountry, .g-findCountry, .g-mapPuzzle, .g-neighbors, .g-capitals, .g-whichWay) .wmap { width: min(100%, calc((100vh - 96px) * 1.754)); } .play:is(.g-tapState, .g-findState, .g-tapCountry, .g-findCountry, .g-mapPuzzle, .g-neighbors, .g-capitals, .g-whichWay) .usmap { width: min(100%, calc((100vh - 96px) * 1.824)); } }
+@media (orientation: landscape) and (max-height: 520px) { .play:is(.g-tapState, .g-findState, .g-tapCountry, .g-findCountry, .g-mapPuzzle, .g-neighbors, .g-capitals, .g-whichWay) .wmap { width: min(100%, calc((100vh - 164px) * 1.754)); } .play:is(.g-tapState, .g-findState, .g-tapCountry, .g-findCountry, .g-mapPuzzle, .g-neighbors, .g-capitals, .g-whichWay) .usmap { width: min(100%, calc((100vh - 96px) * 1.824)); } }
 @media (prefers-reduced-motion: reduce) { .uss { transition: none; } .uss.glow .wmland, .ustag.glow .uspill, .uss.shake, .ustag.shake { animation: none; } .uss.glow .wmland, .ustag.glow .uspill { stroke: #fff; stroke-width: 7; } }
 
 /* ---------- Geography: puzzles, Which Way?, neighbors and capitals ---------- */
@@ -3336,3 +3336,9 @@ button.g1cmd { min-width: 46px; min-height: 46px; border: 3px solid transparent;
 @media (orientation: landscape) and (max-height: 520px) { .wicard { padding: 2px 12px 6px; align-self: center; } .wiclues { min-height: 3.2em; font-size: clamp(13px, 3.6vh, 17px); line-height: 1.2; } .wimore { margin-top: 2px; padding-top: 4px; padding-bottom: 4px; min-height: 0; } .wistar { width: 24px; } .play.sc.a-zoo .wi .opt.wiopt .animal { height: clamp(34px, 11vh, 62px); } .play.sc .wi .opt.wiopt { padding: 3px; } .wiopt .zn { font-size: 11px; border-width: 2px; }
   .ngboard { padding: 2px 18px 2px 6px; --who: 108px; } .ngtitle { font-size: 15px; margin: 0; } .ngtrack { height: clamp(18px, 6.2vh, 30px); } .ngwho .animal { width: 30px; height: clamp(18px, 6vh, 26px); } .ngticks { height: 1.2em; border-top-width: 3px; } .ngticks i { font-size: 11px; top: 0; } .ngunit { font-size: 12px; line-height: 1.1; } .play.sc .opt.ngnum { min-height: clamp(34px, 12vh, 56px); font-size: clamp(20px, 7vh, 30px); } .play.sc .ngopts { gap: 6px; min-height: 0; } .ng, .wi { gap: 8px; } }
 .play:is(.g-whoAmI, .g-animalNumbers) .stage { min-height: 0; gap: 10px; padding: 8px 12px 12px; }
+
+/* Truck Jam: the fire truck drives off the edge without pushing the page sideways */
+.play:has(.jv.fire) { overflow-x: clip; }
+
+/* the hidden side edge of a country must not catch taps meant for its neighbor */
+.uss:not(.up) .usedge { pointer-events: none; }

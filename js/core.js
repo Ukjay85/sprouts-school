@@ -168,7 +168,7 @@ function tone(f, at = 0, len = .25, type = "sine", vol = .2) {
   o.type = type; o.frequency.value = f;
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(.001, t + len);
-  o.connect(g).connect(ac.destination);
+  o.connect(g).connect(typeof muMaster === "function" ? muMaster().top : ac.destination);
   o.start(t); o.stop(t + len);
 }
 const sfx = {

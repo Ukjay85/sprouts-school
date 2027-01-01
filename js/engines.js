@@ -48,7 +48,9 @@ function lesson(ctx, cfg) {
     ctx.stage.replaceChildren();
     ctx.prompt(it.name, it.say || `This is ${an(it.name)}.`);
     const card = el("div", "big popin", it.html);
-    card.onclick = () => { sfx.pop(); say(it.name); card.animate([{ transform: "scale(1)" }, { transform: "scale(1.08) rotate(-2deg)" }, { transform: "scale(1)" }], 320); };
+    /* tapping the picture: the word alone if Sprout has it recorded, else the whole line again */
+    const word = () => [it.name, it.name + ".", it.name[0].toUpperCase() + it.name.slice(1) + "."].find(t => typeof VOX !== "undefined" && VOX && VOX[t]) || it.say || `This is ${an(it.name)}.`;
+    card.onclick = () => { sfx.pop(); say(word()); card.animate([{ transform: "scale(1)" }, { transform: "scale(1.08) rotate(-2deg)" }, { transform: "scale(1)" }], 320); };
     ctx.stage.append(card);
     if (it.fact) { ctx.stage.append(el("p", "fact", it.fact)); ctx.prompt(it.name, `${an(it.name)}. ${it.fact}`); }
     ctx.stage.append(ib("➡️", "Next", () => { i++; sfx.pop(); meet(); }));

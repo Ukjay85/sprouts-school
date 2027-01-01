@@ -102,6 +102,9 @@ function whichWay(ctx, cfg) {
   }
 }
 
+/* borders the map data misses (one country drawn inside or just beside another): never offered as a wrong answer */
+const gpDot = s => s.endsWith(".") ? s : s + ".";
+const GP_ALSO = [["Lesotho", "South Africa"], ["Morocco", "Mauritania"], ["Botswana", "Zambia"]], gpAlso = (a, b) => GP_ALSO.some(p => p.includes(a) && p.includes(b));
 /* ================= Neighbors: which country touches this one? Three bright ones to pick from ================= */
 function neighbors(ctx, cfg) {
   const key = cfg.map, R = GEO[key], S = R.lands, speck = n => S[n].dot || (S[n].ib && !R.insets[S[n].j].link && S[n].ib[2] - S[n].ib[0] < 14);
@@ -111,7 +114,7 @@ function neighbors(ctx, cfg) {
   function ask() {
     ctx.pips(i, list.length); M.box.querySelectorAll(".seen2, .ask, .lit").forEach(g => g.classList.remove("seen2", "ask", "lit"));
     if (i >= list.length) return ctx.done();
-    const a = list[i]; ans = sample(nbs(a), 1)[0]; open = shuffle([ans, ...sample(all.filter(n => n !== a && !S[a].nb.includes(n)), 2)]); miss = 0; busy = false; M.box.dataset.want = ans;
+    const a = list[i]; ans = sample(nbs(a), 1)[0]; open = shuffle([ans, ...sample(all.filter(n => n !== a && !S[a].nb.includes(n) && !gpAlso(a, n)), 2)]); miss = 0; busy = false; M.box.dataset.want = ans;
     Object.keys(S).forEach(n => M.of(n).forEach(g => { g.classList.toggle("on", open.includes(n) || n === a); g.classList.remove("glow"); }));
     M.of(a).forEach(g => g.classList.add("ask")); M.box.dataset.ask = a; ctx.prompt(`Which country touches ${gpThe(R, a)}?`);
   }
@@ -140,7 +143,7 @@ function capitals(ctx, cfg) {
     const n = set[i], g = star(n); busy = false; M.glow(n); g.classList.add("glow"); M.box.dataset.want = n;
     const go = () => { if (busy) return; busy = true; sfx.pop(); burst(g); g.classList.remove("glow"); g.classList.add("named"); M.glow(n, false); i++; anAfter(ctx, 900, meet); };
     g.addEventListener("click", go); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
-    ctx.prompt(`The capital of ${gpThe(R, n)} is ${S[n].cap[0]}. Tap the star.`);
+    ctx.prompt(`The capital of ${gpThe(R, n)} is ${gpDot(S[n].cap[0])} Tap the star.`);
   }
   function ask() {
     ctx.pips(i, total); const q = i - set.length;
@@ -150,7 +153,7 @@ function capitals(ctx, cfg) {
       const b = e.currentTarget; if (busy) return;
       if (c !== city) { miss++; sfx.soft(); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); say("Try again."); if (miss >= 2) [...row.children].find(x => x.textContent === city).classList.add("glow"); return; }
       busy = true; sfx.good(); burst(b); b.classList.add("right"); M.glow(n, false); layer.querySelector(`[data-c="${n}"]`).classList.add("named"); i++;
-      say(`Yes! The capital of ${gpThe(R, n)} is ${city}.`); anAfter(ctx, 2400, ask);
+      say(`Yes! The capital of ${gpThe(R, n)} is ${gpDot(city)}`); anAfter(ctx, 2400, ask);
     })));
     ctx.prompt(`What is the capital of ${gpThe(R, n)}?`);
   }

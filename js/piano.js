@@ -419,21 +419,21 @@ const softOk = () => softly.want && store.music && store.sound && !document.hidd
 /* A singing note for the quiet music: the same piano strings with a soft start, held up for the whole beat
    over a warm hum, and fading underneath the next note so the tune flows. */
 function softNote(C, out, f, t, len) {
-  const room = muRoom(C, out), a = muAnchor(f), s = C.createBufferSource(), w = C.createBiquadFilter(), g = C.createGain(), end = t + len, up = Math.min(len, 1.5);
+  const room = out, a = muAnchor(f), s = C.createBufferSource(), w = C.createBiquadFilter(), g = C.createGain(), end = t + len, up = Math.min(len, 1.5);
   s.buffer = muNoteBuf(C, a); s.playbackRate.value = f / muHz(a); w.type = "lowpass"; w.Q.value = .3; w.frequency.value = 2200;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.13, t + .05); g.gain.linearRampToValueAtTime(.13 + .16 * up, t + up); g.gain.setTargetAtTime(0, end, .3);
-  s.connect(w).connect(g).connect(room); s.start(t); s.stop(end + 2);
+  s.connect(w).connect(g).connect(room); s.start(t); s.stop(end + 1.2);
   [[1, .075], [2, .016]].forEach(([k, v]) => {
     const o = C.createOscillator(), h = C.createGain(); o.frequency.value = f * k;
     h.gain.setValueAtTime(0, t); h.gain.linearRampToValueAtTime(v, t + .1); h.gain.setValueAtTime(v, Math.max(t + .1, end - .02)); h.gain.setTargetAtTime(0, Math.max(t + .1, end - .02), .13);
-    o.connect(h).connect(room); o.start(t); o.stop(end + 1.2);
+    o.connect(h).connect(room); o.start(t); o.stop(end + .7);
   });
 }
 /* browsers keep quiet until the first touch, so the music begins then */
 function softStart() {
   if (softly.out || !softOk() || !(navigator.userActivation ? navigator.userActivation.hasBeenActive : softly.touched)) return;
   ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
-  const g = softly.out = ac.createGain(); g.gain.value = 0; g.connect(ac.destination);
+  const g = softly.out = ac.createGain(); g.gain.value = 0; g.connect(muMaster().top);
   const [text, up, beat] = PN_SOFT[softly.n], T = pnTune(text); let i = 0, when = 0;
   softly.dip = setInterval(() => { if (!softOk()) return softStop(); g.gain.setTargetAtTime(talking() ? softly.loud * .3 : softly.loud, ac.currentTime, .25); }, 150);
   const step = () => {
@@ -449,7 +449,7 @@ function softStart() {
 }
 function softStop() {
   const g = softly.out; clearTimeout(softly.next); clearInterval(softly.dip); softly.out = null; if (!g) return;
-  g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .12); setTimeout(() => { const r = muRooms.get(g); if (r) r.shut(); g.disconnect(); }, 900);
+  g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .12); setTimeout(() => g.disconnect(), 900);
 }
 /* each new page says whether it is one of the quiet-music pages */
 function softPage(node) { softly.want = node.matches(".hm, .bk, .tw, .tr"); if (softly.want) softStart(); else softStop(); }

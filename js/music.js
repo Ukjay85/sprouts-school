@@ -79,6 +79,7 @@ function muReady(list, then, live = () => true) {
 /* the wooden case and the room around it */
 const muRooms = new WeakMap();
 function muRoom(C, out) {
+  if (out.room) return out.room;
   let r = muRooms.get(out);
   if (!r) {
     r = C.createGain(); const wood = C.createBiquadFilter(), hall = C.createConvolver(), wet = C.createGain();
@@ -147,18 +148,24 @@ function muSound(C, out, k, f, t, v = 1, len = .6) {
 function muCeil(C, out) {
   const down = C.createGain(), w = C.createWaveShaper(), c = new Float32Array(4097);
   for (let i = 0; i < 4097; i++) { const x = (i / 2048 - 1) * 3, a = Math.abs(x); c[i] = Math.sign(x) * (a < .7 ? a : .7 + .27 * Math.tanh((a - .7) / .27)); }
-  down.gain.value = 1 / 3; w.curve = c; w.oversample = "2x"; down.connect(w).connect(out); down.shut = () => { try { down.disconnect(); w.disconnect(); } catch (e) {} }; return down;
+  down.gain.value = 1 / 3; w.curve = c; down.connect(w).connect(out); down.shut = () => { try { down.disconnect(); w.disconnect(); } catch (e) {} }; return down;
+}
+/* one loudness guard, ceiling and room for the whole app, built once: every sound goes through it, so nothing adds up past the top */
+let muPerm = null;
+function muMaster() {
+  if (!muPerm || muPerm.C !== ac) { const top = muCeil(ac, ac.destination), comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.connect(top); muPerm = { C: ac, top, comp, room: muRoom(ac, comp) }; }
+  return muPerm;
 }
 let muOutNow = null;
 function muOut() {
   ac = ac || new (window.AudioContext || window.webkitAudioContext)();
   if (ac.state === "suspended") ac.resume();
-  if (!muOutNow) { const g = ac.createGain(), c = ac.createDynamicsCompressor(), top = muCeil(ac, ac.destination); g.gain.value = .85; c.threshold.value = -14; c.ratio.value = 5; g.connect(c).connect(top); g.shut = () => { const r = muRooms.get(g); if (r) r.shut(); try { g.disconnect(); c.disconnect(); } catch (e) {} top.shut(); }; muOutNow = g; }
+  if (!muOutNow) { const M = muMaster(), g = ac.createGain(), r = ac.createGain(); g.gain.value = r.gain.value = .85; g.connect(M.comp); r.connect(M.room); g.room = r; g.shut = () => { try { g.disconnect(); r.disconnect(); } catch (e) {} }; muOutNow = g; }
   return muOutNow;
 }
 const muPlay = (k, f = 261.63, at = 0, v = 1, len = .6) => { if (!store.sound) return; const o = muOut(); muSound(ac, o, k, f, ac.currentTime + .02 + at, v, len); };
 /* stop everything that is ringing or waiting to play */
-function muStop() { const g = muOutNow; muOutNow = null; if (g && ac) { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .03); setTimeout(g.shut, 500); } }
+function muStop() { const g = muOutNow; muOutNow = null; if (g && ac) { [g, g.room].forEach(x => { x.gain.cancelScheduledValues(ac.currentTime); x.gain.setTargetAtTime(0, ac.currentTime, .03); }); setTimeout(g.shut, 500); } }
 
 /* ================= the drawings ================= */
 const MU_INK = "#2b2350", muO = (w = 5) => `stroke="${MU_INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
