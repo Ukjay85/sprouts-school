@@ -115,8 +115,20 @@ function muWarm(lo, hi) {
 }
 /* sound(audio, where it goes, instrument, pitch, when, loudness, how long) */
 function muSound(C, out, k, f, t, v = 1, len = .6) {
-  if (k === "piano") muPiano(C, out, f, t, v);
-  else if (k === "xylo") muRing(C, out, f * 2, t, v, [[1, .34, .55], [3.93, .1, .16], [9.2, .035, .06]], .002);
+  if (k === "piano") return muPiano(C, out, f, t, v);
+  /* every other instrument: each note gets its own little volume knob, so a fast-tapping hand can be thinned out the same way as the piano */
+  const bus = C.createGain(), sing = k === "violin" || k === "flute" || k === "trumpet", me = { t, bus, end: t + (sing ? len + 1 : k === "bell" || k === "triangle" ? 2.5 : 1.2) };
+  let live = muBusy.get(C); if (!live) muBusy.set(C, live = []);
+  for (let i = live.length - 1; i >= 0; i--) if (live[i].end < t) live.splice(i, 1);
+  const same = live.filter(x => Math.abs(x.t - t) < .07).length; if (same > 2) bus.gain.value = 1 / Math.sqrt(1 + (same - 2) * 1.2);
+  const now = live.filter(x => x.t <= t && !x.off); while (now.length > 9) { const x = now.shift(); x.off = true; x.bus.gain.setTargetAtTime(0, t, .05); x.end = Math.min(x.end, t + .5); }
+  if (now.length > 3) bus.gain.value /= Math.sqrt(1 + (now.length - 3) * .4);
+  live.push(me); bus.connect(out); if (C === ac) setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, Math.max(0, me.end - C.currentTime + .4) * 1000);
+  muVoice(C, bus, k, f, t, v, len);
+}
+const muBusy = new WeakMap();
+function muVoice(C, out, k, f, t, v, len) {
+  if (k === "xylo") muRing(C, out, f * 2, t, v, [[1, .34, .55], [3.93, .1, .16], [9.2, .035, .06]], .002);
   else if (k === "bell") muRing(C, out, f * 2, t, v, [[.5, .07, 2.4], [1, .22, 2.2], [1.19, .1, 1.5], [1.5, .06, 1.2], [2, .13, 1.3], [2.74, .07, .8], [3.76, .04, .5], [5.2, .02, .3]], .002);
   else if (k === "triangle") muRing(C, out, 1180, t, v, [[1, .1, 1.9], [2.31, .12, 1.7], [3.87, .08, 1.3], [5.43, .05, .9], [7.1, .025, .5]], .002);
   else if (k === "drum") {

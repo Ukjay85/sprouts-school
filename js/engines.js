@@ -694,7 +694,7 @@ function maze(ctx, cfg) {
       const [a, b] = pick(nb), k = b * S + a;
       open[c].add(k); open[k].add(c); seen.add(k); st.push(k);
     }
-    const W = Math.min(640, (ctx.stage.clientWidth || innerWidth) - 40, Math.max(280, innerHeight - 206)), cv = el("canvas", "board"), g = cv.getContext("2d"), q = W / S, dpr = devicePixelRatio || 1;
+    const W = Math.min(640, (ctx.stage.clientWidth || innerWidth) - 40, Math.max(280, innerHeight - 214)), cv = el("canvas", "board"), g = cv.getContext("2d"), q = W / S, dpr = devicePixelRatio || 1;
     cv.width = cv.height = W * dpr; cv.style.width = cv.style.height = W + "px"; g.scale(dpr, dpr);
     cv.tabIndex = 0; cv.setAttribute("aria-label", "Maze. Use arrow keys or drag.");
     let path = [0], won = false, told = 0, head = 0;

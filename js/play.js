@@ -148,62 +148,8 @@ const PETS_UP = [["🐱", "kitten"], ["🐦", "little bird"], ["🐿️", "squir
 const rescueQ = { make: F => { const [pet, name] = pick(PETS_UP), t = rnd(1, F); return { t, pet, say: `The ${name} is stuck up high. Raise the ladder to reach it, then press go.`, yes: `You reached the ${name}! Floor ${t}.` }; } };
 const rescueSumQ = { make: F => { const t = rnd(2, F), a = rnd(1, t - 1), plus = Math.random() < .6, b = rnd(1, 3); return { t, pet: "", show: plus ? `${a} + ${t - a}` : `${t + b} − ${b}`, say: `Which floor? Work it out, raise the ladder, then press go.`, yes: `Floor ${t}. Well done!` }; } };
 
-/* ---------- jigsaw: put the picture back together ---------- */
-const JIG = [
-  ["fire station", "linear-gradient(#a5defa 62%,#9aa0a8 62%)", [["🚒", 50, 66, .42], ["🏢", 22, 40, .4], ["☁️", 76, 18, .2], ["🌳", 84, 52, .28]]],
-  ["building site", "linear-gradient(#bfe7fb 66%,#d9a05b 66%)", [["🚜", 34, 68, .4], ["🏗️", 72, 42, .5], ["☀️", 16, 18, .22], ["🪨", 80, 84, .16]]],
-  ["farm", "linear-gradient(#a5defa 55%,#7dcf6a 55%)", [["🐄", 28, 70, .36], ["🏠", 70, 44, .4], ["🐔", 66, 82, .2], ["☀️", 18, 18, .22], ["🌳", 44, 40, .26]]],
-  ["pond", "linear-gradient(#a5defa 40%,#7dcf6a 40%)", [["🦆", 40, 66, .34], ["🐸", 72, 78, .24], ["🌷", 16, 82, .2], ["🌳", 80, 32, .34], ["☁️", 26, 14, .2]]],
-  ["garden", "linear-gradient(#bfe7fb 50%,#8ad16f 50%)", [["🌻", 24, 54, .42], ["🌷", 54, 70, .3], ["🦋", 62, 26, .24], ["🐞", 80, 82, .18], ["🐝", 86, 40, .16]]],
-  ["busy road", "linear-gradient(#a5defa 50%,#6b6f7a 50%)", [["🚌", 30, 68, .4], ["🚗", 74, 76, .28], ["🏠", 70, 32, .32], ["🌳", 22, 30, .3]]]
-];
-function jigsaw(ctx, cfg) {
-  const pics = sample(JIG, cfg.n || 2), C = cfg.cols, R = cfg.rows;
-  let r = 0;
-  (function round() {
-    ctx.pips(r, pics.length);
-    if (r >= pics.length) return ctx.done();
-    const SW = ctx.stage.clientWidth || innerWidth, [name, bg, things] = pics[r], wide = SW > innerHeight * 1.15;
-    const S = Math.round(Math.max(220, Math.min(wide ? innerHeight - 250 : innerHeight * .38, wide ? SW * .46 : SW - 36, 500)));
-    const pw = S / C, ph = S / R, f = Math.min(1, (wide ? 96 : SW < 500 ? (C * R > 12 ? 50 : 62) : 76) / Math.max(pw, ph));
-    const art = `<div class="jpic" style="width:${S}px;height:${S}px;font-size:${S}px;background:${bg}">${things.map(([e, x, y, k]) => `<span style="left:${x}%;top:${y}%;font-size:${k}em">${e}</span>`).join("")}</div>`;
-    const wrap = el("div", "jig" + (wide ? " wide" : "")), board = el("div", "jboard"), tray = el("div", "jtray");
-    board.style.cssText = `width:${S}px;height:${S}px`;
-    if (cfg.ghost) board.innerHTML = `<div class="jghost">${art}</div>`;
-    tray.style.maxWidth = wide ? Math.min(440, SW - S - 110) + "px" : S + 40 + "px";
-    let left = C * R;
-    const slots = [];
-    range(0, C * R - 1).forEach(i => {
-      const x = i % C, y = i / C | 0, s = el("div", "jslot");
-      s.style.cssText = `left:${x * pw}px;top:${y * ph}px;width:${pw}px;height:${ph}px`;
-      board.append(s); slots.push(s);
-    });
-    const cut = (i, k) => `<div class="jin" style="transform:scale(${k}) translate(${-(i % C) * pw}px,${-(i / C | 0) * ph}px)">${art}</div>`;
-    shuffle(range(0, C * R - 1)).forEach(i => {
-      const d = el("div", "jpiece popin", cut(i, f));
-      d.style.cssText = `width:${pw * f}px;height:${ph * f}px`;
-      let sx, sy;
-      d.onpointerdown = ev => { sx = ev.clientX; sy = ev.clientY; d.setPointerCapture(ev.pointerId); d.classList.remove("popin"); d.style.zIndex = 5; };
-      d.onpointermove = ev => { if (sx !== undefined) d.style.transform = `translate(${ev.clientX - sx}px,${ev.clientY - sy}px)`; };
-      d.onpointerup = d.onpointercancel = () => {
-        if (sx === undefined) return;
-        sx = undefined;
-        const b = d.getBoundingClientRect(), q = slots[i].getBoundingClientRect(), bb = board.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
-        if (Math.hypot(q.left + q.width / 2 - cx, q.top + q.height / 2 - cy) > Math.max(pw, ph) * .55) {
-          d.style.transform = ""; d.style.zIndex = "";
-          if (cx > bb.left && cx < bb.right && cy > bb.top && cy < bb.bottom) sfx.soft();
-          return;
-        }
-        slots[i].innerHTML = cut(i, 1); slots[i].classList.add("full"); d.remove(); sfx.pop(); left--;
-        if (!left) { board.classList.add("done"); r++; sfx.good(); say(`You made the ${name}!`); ctx.later(round, 2200); }
-      };
-      tray.append(d);
-    });
-    wrap.append(board, tray);
-    ctx.stage.replaceChildren(wrap);
-    ctx.prompt("Put the picture back together. Drag each piece to its place.");
-  })();
-}
+/* ---------- jigsaw: the drawn puzzles in jigsaw.js, with a set number of pieces for each age ---------- */
+const jigLater = { jigsaw: (ctx, cfg) => window.jigsaw(ctx, cfg) }.jigsaw;
 
 /* ---------- spot the difference ---------- */
 const SPOT_POOL = [..."🐶🐱🐰🐸🐥🦆🐞🦋🐝🌻🌷🌳🍎🍓🚗🚌🚜🚒🚂⛵⭐🏠"].concat(["☀️", "☁️"]);
@@ -451,7 +397,7 @@ addTo(3,
   A("stem", "🌱", "Grow a Garden", garden, { n: 2, hint: true }),
   A("play", "🛣️", "Build the Road", roadBuild, { kind: "line", gaps: 2, n: 3 }),
   A("play", "🚒", "Fire Truck Ladder", rescue, { ...rescueQ, floors: 3, n: 3 }),
-  A("play", "🧩", "Jigsaw", jigsaw, { cols: 2, rows: 2, n: 2, ghost: true }),
+  A("play", "🧩", "Jigsaw", jigLater, { small: true, pieces: 4 }),
   A("play", "🔍", "Spot the Difference", spotDiff, { cells: 6, diffs: 2, n: 3 }),
   A("play", "🦴", "Sprout's Maze", maze, { size: 3, pics: ["🐶", "🦴"], say: "Help Sprout get to her bone." }),
   A("play", "🐧", "Move Like an Animal", moveBreak, { n: 3, times: 5 }),
@@ -465,13 +411,13 @@ addTo(4,
   A("stem", "💧", "What Plants Need", sorting, PLANT_NEEDS),
   A("play", "🛣️", "Build the Bendy Road", roadBuild, { kind: "bends", gaps: 2, n: 3 }),
   A("play", "🚒", "Fire Truck Ladder", rescue, { ...rescueQ, floors: 5, n: 4, numbers: true }),
-  A("play", "🧩", "Bigger Jigsaw", jigsaw, { cols: 3, rows: 2, n: 2, ghost: true }),
+  A("play", "🧩", "Bigger Jigsaw", jigLater, { small: true, pieces: 6 }),
   A("play", "🔍", "Spot the Difference", spotDiff, { cells: 9, diffs: 3, n: 3 }),
   A("life", "🧸", "Tidy Up", sorting, TIDY3),
   A("life", "🍽️", "Set the Table", setTable, { things: [PLATE, CUP, SPOON], min: 3, max: 4, n: 2 }),
   A("sense", "💪", "Touch Your Elbow", bodyTap, { parts: Object.keys(BODYMAP), n: 6 }));
 addTo(5,
-  A("play", "🧩", "Jigsaw", jigsaw, { cols: 3, rows: 3, n: 2, ghost: true }),
+  A("play", "🧩", "Jigsaw", jigLater, { small: true, pieces: 9 }),
   A("play", "🔍", "Spot the Difference", spotDiff, { cells: 12, diffs: 3, n: 3 }),
   A("play", "🚒", "Fire Truck Ladder: Sums", rescue, { ...rescueSumQ, floors: 6, n: 4, numbers: true }),
   A("play", "🛣️", "Build the Road", roadBuild, { kind: "bends", gaps: 3, n: 3 }),
@@ -485,7 +431,7 @@ addTo(5,
   A("stem", "🗺️", "Town Map", quiz, { ...mapQ(false, 1), n: 6 }),
   A("sense", "🐟", "Shape Builder", shapePuzzle, { sil: true, pics: ["fish", "sailboat", "tree"], n: 2 }));
 addTo(6,
-  A("play", "🧩", "Bigger Jigsaw", jigsaw, { cols: 4, rows: 3, n: 2, ghost: true }),
+  A("play", "🧩", "Bigger Jigsaw", jigLater, { small: true, pieces: 12 }),
   A("play", "🔍", "Spot the Difference", spotDiff, { cells: 12, diffs: 4, n: 3 }),
   A("life", "🕜", "Set the Clock", setClock, { plan: [[30], [15], [15], [30], [15]] }),
   A("math", "🥪", "Halves and Quarters", quiz, { ...partQ(true), n: 6 }),
@@ -493,7 +439,7 @@ addTo(6,
   A("stem", "🧭", "Town Map: Compass", quiz, { ...mapQ(true, 1), n: 6 }),
   A("sense", "🐱", "Shape Builder", shapePuzzle, { sil: true, pics: ["cat", "fish", "sailboat", "tree"], n: 3 }));
 addTo(7,
-  A("play", "🧩", "Big Jigsaw", jigsaw, { cols: 4, rows: 4, n: 2, ghost: true }),
+  A("play", "🧩", "Big Jigsaw", jigLater, { small: true, pieces: 16 }),
   A("life", "🕒", "Set the Clock", setClock, { plan: [[15], [45], [30], [45], [15, 45], [45]] }),
   A("math", "📊", "Picture Graph", graph, { kinds: 4, max: 9, n: 3 }),
   A("stem", "🧭", "Town Map: Two Steps", quiz, { ...mapQ(true, 2), n: 6 }));
